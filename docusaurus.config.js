@@ -5,8 +5,8 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'SteamCore3 Documentation',
-  tagline: 'SteamCore3 Documentation',
+  title: 'SteamCore 3 Documentation',
+  tagline: 'SteamCore 3 Documentation',
   url: 'https://steamcore3.eeldev.com',
   baseUrl: '/',
   onBrokenLinks: 'throw',
@@ -22,7 +22,7 @@ const config = {
   deploymentBranch: 'deployment',
   trailingSlash: false,
   customFields: {
-    productName: 'SteamCore3',
+    productName: 'SteamCore 3',
   },
   stylesheets: [
     'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap',

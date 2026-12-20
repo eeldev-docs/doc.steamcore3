@@ -2,7 +2,7 @@
 
 const productSwitcher = `
 <details class="eel-product-switcher">
-  <summary>SteamCore3</summary>
+  <summary>SteamCore 3</summary>
   <div class="eel-product-switcher__menu">
     <a class="eel-product-switcher__item" href="https://aws.eeldev.com">AWS</a>
     <a class="eel-product-switcher__item" href="https://cls.eeldev.com">CommonLoadingScreen</a>
@@ -13,7 +13,7 @@ const productSwitcher = `
     <a class="eel-product-switcher__item" href="https://hostmigrationcore.eeldev.com">HostMigrationCore</a>
     <a class="eel-product-switcher__item" href="https://serveradmincore.eeldev.com">Server Admin Core</a>
     <a class="eel-product-switcher__item" href="https://steamcore-pro.eeldev.com">SteamCore PRO</a>
-    <a class="eel-product-switcher__item eel-product-switcher__item--active" href="/">SteamCore3</a>
+    <a class="eel-product-switcher__item eel-product-switcher__item--active" href="/">SteamCore 3</a>
     <a class="eel-product-switcher__item" href="https://steamcoreweb.eeldev.com">SteamCoreWeb</a>
     <a class="eel-product-switcher__item" href="https://thumbnailer.eeldev.com">Thumbnailer</a>
     <a class="eel-product-switcher__item" href="https://eeldev.com" target="_blank" rel="noopener noreferrer">All eelDev plugins ↗</a>
