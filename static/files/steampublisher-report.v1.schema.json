@@ -1,0 +1,1235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Steam Publisher report v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/result"
+    },
+    {
+      "$ref": "#/$defs/history"
+    }
+  ],
+  "$defs": {
+    "result": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "type",
+        "command",
+        "success",
+        "exitCode",
+        "errors",
+        "warnings",
+        "information",
+        "appId",
+        "buildMode",
+        "project",
+        "checks",
+        "packages",
+        "depots",
+        "issues",
+        "scripts",
+        "upload",
+        "steamCmd",
+        "profile",
+        "appIds",
+        "preview",
+        "history"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "result"
+        },
+        "command": {
+          "type": "string",
+          "enum": [
+            "",
+            "init",
+            "package-plan",
+            "validate",
+            "preview",
+            "generate",
+            "upload",
+            "profile",
+            "save",
+            "steamcmd",
+            "login",
+            "install-steamcmd",
+            "status",
+            "history",
+            "set-appid"
+          ]
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "exitCode": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "information": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "appId": {
+          "type": "integer"
+        },
+        "buildMode": {
+          "enum": [
+            "preview",
+            "upload",
+            null
+          ]
+        },
+        "project": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "file",
+                "engine",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "engine": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+(\\.[a-z]+)*$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "passed",
+                  "information",
+                  "warning",
+                  "error",
+                  "skipped"
+                ]
+              }
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "contentRoot",
+              "type",
+              "platform",
+              "configuration",
+              "depots",
+              "arguments"
+            ],
+            "properties": {
+              "contentRoot": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Game",
+                  "Client",
+                  "Server"
+                ]
+              },
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "Win64",
+                  "Linux",
+                  "LinuxArm64"
+                ]
+              },
+              "configuration": {
+                "type": "string",
+                "enum": [
+                  "Debug",
+                  "DebugGame",
+                  "Development",
+                  "Test",
+                  "Shipping"
+                ]
+              },
+              "depots": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "arguments": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "depots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "depotId",
+              "name",
+              "contentRoot",
+              "contentRootExists",
+              "build",
+              "fileCount",
+              "totalBytes",
+              "excludedFiles",
+              "notIncludedFiles",
+              "settingsRevision",
+              "contentRevision",
+              "exclusions",
+              "largestFiles",
+              "files",
+              "excluded"
+            ],
+            "properties": {
+              "depotId": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "contentRoot": {
+                "type": "string"
+              },
+              "contentRootExists": {
+                "type": "boolean"
+              },
+              "build": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "target",
+                      "type",
+                      "platform",
+                      "configuration"
+                    ],
+                    "properties": {
+                      "target": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "Game",
+                          "Client",
+                          "Server",
+                          "Other"
+                        ]
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "Win64",
+                          "Linux",
+                          "LinuxArm64"
+                        ]
+                      },
+                      "configuration": {
+                        "type": "string",
+                        "enum": [
+                          "",
+                          "Debug",
+                          "DebugGame",
+                          "Development",
+                          "Test",
+                          "Shipping"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "fileCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "excludedFiles": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "notIncludedFiles": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "settingsRevision": {
+                "type": "string"
+              },
+              "contentRevision": {
+                "type": "string"
+              },
+              "exclusions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "rule",
+                    "files"
+                  ],
+                  "properties": {
+                    "rule": {
+                      "type": "string"
+                    },
+                    "files": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "largestFiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "bytes"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "files": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "bytes"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "excluded": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "rule"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "rule": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "severity",
+              "check",
+              "code",
+              "message",
+              "location",
+              "depotId",
+              "file",
+              "line"
+            ],
+            "properties": {
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning",
+                  "information"
+                ]
+              },
+              "check": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(\\.[a-z0-9]+)*$"
+              },
+              "message": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "depotId": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upload": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "started",
+                "steamCmdExitCode",
+                "buildId",
+                "setLive",
+                "revision",
+                "content",
+                "description",
+                "branch",
+                "manifests"
+              ],
+              "properties": {
+                "started": {
+                  "type": "boolean"
+                },
+                "steamCmdExitCode": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "buildId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "steamworksBuilds": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "liveState": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "reported",
+                    "unconfirmed",
+                    "failed"
+                  ]
+                },
+                "contentAfter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "setLive": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": "string"
+                },
+                "manifests": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/manifest"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "steamCmd": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "path",
+                "source",
+                "loggedIn",
+                "log",
+                "installFolder",
+                "installSource"
+              ],
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "",
+                    "setting",
+                    "environment",
+                    "path",
+                    "folder"
+                  ]
+                },
+                "loggedIn": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "log": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "installFolder": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "installSource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "file",
+                "exists",
+                "revision",
+                "config",
+                "newDepot",
+                "choices"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "exists": {
+                  "type": "boolean"
+                },
+                "revision": {
+                  "type": "string"
+                },
+                "config": {
+                  "$ref": "#/$defs/settings"
+                },
+                "newDepot": {
+                  "$ref": "#/$defs/depotSettings"
+                },
+                "choices": {
+                  "type": "object",
+                  "required": [
+                    "configurations",
+                    "types",
+                    "platforms",
+                    "folders"
+                  ],
+                  "properties": {
+                    "configurations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "types": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "platforms": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "folders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "platform",
+                          "contentRoot"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "string"
+                          },
+                          "contentRoot": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "appIds": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "profile",
+                "expected",
+                "needsPackaging",
+                "builds",
+                "changes",
+                "otherProfiles"
+              ],
+              "properties": {
+                "profile": {
+                  "type": "integer"
+                },
+                "expected": {
+                  "type": "integer"
+                },
+                "needsPackaging": {
+                  "type": "boolean"
+                },
+                "builds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "build",
+                      "contentRoot",
+                      "platform",
+                      "configuration",
+                      "packaged",
+                      "project",
+                      "game"
+                    ],
+                    "properties": {
+                      "build": {
+                        "type": "string"
+                      },
+                      "contentRoot": {
+                        "type": "string"
+                      },
+                      "platform": {
+                        "type": "string"
+                      },
+                      "configuration": {
+                        "type": "string"
+                      },
+                      "packaged": {
+                        "type": "boolean"
+                      },
+                      "project": {
+                        "$ref": "#/$defs/appIdValue"
+                      },
+                      "game": {
+                        "$ref": "#/$defs/appIdValue"
+                      }
+                    }
+                  }
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "file",
+                      "line",
+                      "oldState",
+                      "oldValue",
+                      "newAppId"
+                    ],
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "oldState": {
+                        "enum": [
+                          "unknown",
+                          "missing",
+                          "invalid",
+                          "set"
+                        ]
+                      },
+                      "oldValue": {
+                        "type": "string"
+                      },
+                      "newAppId": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "otherProfiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "appId",
+                      "server"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "appId": {
+                        "type": "integer"
+                      },
+                      "server": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "time",
+                "report",
+                "settingsChanged",
+                "filesChanged",
+                "changedFiles"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "none",
+                    "verified",
+                    "differs",
+                    "outdated"
+                  ]
+                },
+                "time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "report": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "settingsChanged": {
+                  "type": "boolean"
+                },
+                "filesChanged": {
+                  "type": "boolean"
+                },
+                "changedFiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "history": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/history"
+          }
+        }
+      }
+    },
+    "depotSettings": {
+      "type": "object",
+      "required": [
+        "depotId",
+        "name",
+        "type",
+        "platform",
+        "contentRoot",
+        "include",
+        "exclude",
+        "installScript"
+      ],
+      "properties": {
+        "depotId": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "contentRoot": {
+          "type": "string"
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "installScript": {
+          "type": "string"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "appId",
+        "version",
+        "configuration",
+        "description",
+        "setLive",
+        "buildOutput",
+        "vdfOutput",
+        "defaultExclude",
+        "depots"
+      ],
+      "properties": {
+        "appId": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        },
+        "configuration": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "setLive": {
+          "type": "string"
+        },
+        "buildOutput": {
+          "type": "string"
+        },
+        "vdfOutput": {
+          "type": "string"
+        },
+        "defaultExclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "depots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/depotSettings"
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "depotId",
+        "file",
+        "fileCount",
+        "totalBytes",
+        "matches",
+        "onlyInSteamPipe",
+        "onlyInPreview",
+        "otherSize"
+      ],
+      "properties": {
+        "depotId": {
+          "type": "integer"
+        },
+        "file": {
+          "type": "string"
+        },
+        "fileCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matches": {
+          "type": "boolean"
+        },
+        "onlyInSteamPipe": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "onlyInPreview": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "otherSize": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "type",
+        "time",
+        "buildMode",
+        "outcome",
+        "preview",
+        "profile",
+        "project",
+        "appId",
+        "version",
+        "description",
+        "buildId",
+        "branch",
+        "errors",
+        "warnings",
+        "fileCount",
+        "totalBytes",
+        "depots"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "history"
+        },
+        "time": {
+          "type": "string"
+        },
+        "buildMode": {
+          "enum": [
+            "preview",
+            "upload"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "started",
+            "succeeded",
+            "unconfirmed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "preview": {
+          "enum": [
+            "none",
+            "verified",
+            "differs",
+            "outdated"
+          ]
+        },
+        "profile": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "appId": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "buildId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liveState": {
+          "type": "string",
+          "enum": [
+            "none",
+            "reported",
+            "unconfirmed",
+            "failed"
+          ]
+        },
+        "branch": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fileCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "depotId",
+              "name",
+              "build",
+              "fileCount",
+              "totalBytes",
+              "settingsRevision",
+              "contentRevision",
+              "manifest"
+            ],
+            "properties": {
+              "depotId": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "build": {
+                "type": "string"
+              },
+              "fileCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalBytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "settingsRevision": {
+                "type": "string"
+              },
+              "contentRevision": {
+                "type": "string"
+              },
+              "manifest": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/manifest"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "appIdValue": {
+      "type": "object",
+      "required": [
+        "state",
+        "appId",
+        "text",
+        "file",
+        "line"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "unknown",
+            "missing",
+            "invalid",
+            "set"
+          ]
+        },
+        "appId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
