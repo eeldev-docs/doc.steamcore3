@@ -19,7 +19,7 @@ Let your players talk to each other: in the lobby before the match, with everyon
 
 The microphone is never started by a widget, a component or a map. It starts when the player holds the talk button, starts the microphone test, or has chosen an open microphone and turned it on.
 
-This version is built for Unreal Engine 5.9 on Windows. It has not been tested with a real microphone and real Steam yet.
+This version is built for Unreal Engine 5.9 on Windows. Voice in the lobby and in the match has been tested on real Steam between two computers with generated sound. Recording from a real microphone and listening through real speakers have not been tested yet.
 
 ## 1. The way from one player to another
 
@@ -161,10 +161,12 @@ The player moves the slider
 - **Use Steam Microphone** goes back to the one in Steam's settings. That is where every player starts.
 - The choice and the gain are remembered for each Steam account on this computer.
 - The gain only works for a microphone that is chosen in the game.
-- To show a level meter, call **Start Microphone Test** and read **Input Level** from **Get Status**.
+- To show a level meter, call **Start Microphone Test** and read **Input Level** and **Input Peak** from **Get Status**, see below.
 - Choosing a microphone never starts a recording.
 - A microphone that is unplugged gives **Microphone Missing**. SteamCore tries again while the player talks. It does not change to another microphone by itself.
 - In local matchmaking and on a dedicated server there is nothing to choose, and **Can Choose Microphone** is false.
+
+**Input Level** and **Input Peak** are both 0 to 1, where 0 is -60 dB or less and 1 is the loudest sound that can be recorded. **Input Level** is the average, so it follows how loud the voice is. **Input Peak** is the loudest moment, so a short sound such as a knock shows there and hardly in the level. Draw the level as the bar and the peak as a line above it. A peak at 1 means that the microphone is too loud, and the voice may sound broken. Both fall evenly when it is quiet. Both are 0 again when the microphone test has ended, and when the microphone turns off after the player has talked.
 
 To mute a player from a scoreboard, use **Set Player Voice Muted by Player State**, **Is Player Voice Muted by Player State** and **Is Player Talking by Player State**.
 

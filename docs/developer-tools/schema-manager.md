@@ -421,7 +421,7 @@ The compiler gives no warning for an unknown name. Use this check before a relea
 
 ## 7. Local test players
 
-With **Enable Local Matchmaking in PIE**, local test players have example achievements, stats and leaderboards. Turn on **Use Schema Catalog for Local Test Players** in **Project Settings > SteamCore 3 > Play In Editor** to use the ones in your catalog instead. It takes effect the next time you press Play.
+With **Enable Local Matchmaking in PIE**, local test players have example achievements, stats and leaderboards. Turn on **Use Schema Catalog for Local Test Players** in **Project Settings > Plugins > SteamCore 3 > Play In Editor** to use the ones in your catalog instead. It takes effect the next time you press Play.
 
 - Types, limits, default values and progress are used.
 - A stat without a type works as INT. Limits that do not fit together, and **Increment Only** on an AVGRATE stat, are left out. Schema Manager says how many.

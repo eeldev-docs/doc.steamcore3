@@ -20,7 +20,7 @@ Web requests, web pages in your game, party beacons, Remote Play, Steam's game r
 | Play a video that is sold on Steam | **Request Video URL** | 8 |
 | Respect what a parent has locked | The nodes in **SteamCore > Parental Settings** | 9 |
 
-This version is built and tested in Unreal Engine 5.9 with a stand-in for Steam. It has not been tested on real Steam yet.
+This version is built and tested in Unreal Engine 5.9 with a stand-in for Steam. Parts of it, such as web requests and the web browser, have been tested on real Steam, but not every function. See section 12.
 
 You need the **SteamCore 3** plugin and your **Steam App ID**. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up.
 
@@ -730,6 +730,10 @@ Three things are good to know if you use the calls for web pages directly:
 
 What you create yourself, you release yourself: **Release HTTPRequest**, **Release Cookie Container**, **Remove Browser** and **Destroy Beacon**. If you forget, SteamCore does it when the game instance ends.
 
+**Do not call Set Game Performance Setting in a game that you release yet.** In our tests on real Steam, the Steam client itself closed with an error when a game ended some time after the call. We have not proven that this call is the reason. Your game gets nothing back from the call, so nothing is lost if you leave it out.
+
+**Set Dlc Context** was used in the same tests and has not been cleared. Call it only when the player really plays a DLC, and test the packaged game on real Steam: start and end it several times without restarting Steam.
+
 ## 11. When something does not work
 
 | Message or problem | Usual reason |
@@ -756,5 +760,5 @@ What you create yourself, you release yourself: **Release HTTPRequest**, **Relea
 
 ## 12. Not tested yet
 
-- Nothing in this guide has been tested on real Steam. Test the parts that you use in a packaged game before release, with two accounts for party beacons and Remote Play Together.
+- Only parts of this guide have been tested on real Steam. Web requests and web pages have been tested with a small web server on the same computer, but not with `https://` addresses. The finished **SteamCore Web Browser** widget has not been tested there. Adding events to the timeline has been tested, but not how they look in a recording. For music, parental locks and broadcasts, only reading the state has been tested. Showing or joining a party beacon, Remote Play with another screen, controlling the music and playing a video have not been tested. Cookies that the game sets itself did not reach the small web server in our tests. A direct call to Steam without SteamCore gave the same result. An ordinary web address has not been tried. Cookies that the web page sets work. Test the parts that you use in a packaged game before release, with two accounts for party beacons and Remote Play Together.
 - Web requests are made for dedicated servers too, through Steam's interface for game servers. That part has not been run on a server yet.

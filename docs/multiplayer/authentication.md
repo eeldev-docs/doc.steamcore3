@@ -10,12 +10,13 @@ Find out if a player really owns the Steam account that they say they have, and 
 
 | You want | Use | Section |
 |---|---|---|
-| Your server checks every player who joins | The setting **Verify Player Tickets** | 2 |
+| No player enters your IP server before Steam has verified them | The setting **Verify Players Before Entry on IP** | 2 |
+| Your server checks every player shortly after they have joined | The setting **Verify Player Tickets** | 2 |
 | Check a player with your own messages, or let two players check each other | **Create SteamCore Session Ticket** and **Verify SteamCore Ticket** | 3 |
 | Your web service knows who the player is | **Create SteamCore Web Ticket** | 4 |
 | Your own server checks a player without asking Steam each time | **Create SteamCore Encrypted Ticket** | 5 |
 
-This version is built in Unreal Engine 5.9. It is tested with a stand-in for Steam. It has not been tested on real Steam yet.
+This version is built in Unreal Engine 5.9. It is tested with a stand-in for Steam. Tickets between two players have been tested on real Steam with two accounts on two computers, in a Development build on Windows. **Verify Player Tickets** and **Verify Players Before Entry on IP** have been tested there on Unreal's IP driver, with a player as host and both computers on the same network. Steam approved both accounts, so a player whom Steam refuses at the door has not been tested there. A dedicated server, encrypted tickets, and a web ticket that a web service checks have not been tested there yet. Test the parts that you use on real Steam before release.
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up. How to run a server is described in [Dedicated Servers](dedicated-servers.md).
 
@@ -30,12 +31,12 @@ A **ticket** is a short piece of data that Steam makes for one player. The one w
 
 ### Is this needed when the game uses Steam's network?
 
-| Net driver | Without tickets | With **Verify Player Tickets** |
-|---|---|---|
-| **SteamCore3SocketsNetDriver** | Steam has already proved which account the connection belongs to. SteamCore refuses a player who says another one | The server also knows that the player owns the game and has no ban |
-| Unreal's IP driver | The server only knows what the player's game says. It can be false | The server knows who the player is, that they own the game and have no ban |
+| Net driver | Without tickets | With **Verify Player Tickets** | With **Verify Players Before Entry on IP** |
+|---|---|---|---|
+| **SteamCore3SocketsNetDriver** | Steam has already proved which account the connection belongs to, before the player enters. SteamCore refuses a player who says another one | The server also knows that the player owns the game and has no ban. This answer comes after the player has entered | Not used. The account is already proved |
+| Unreal's IP driver | The server only knows what the player's game says. It can be false | The server knows who the player is, that they own the game and have no ban. The player is in the game for a moment before the answer | The server knows all of that before the player enters |
 
-Turn the check on if your server uses the IP driver and trusts Steam IDs, for example for bans, progress or items.
+**Recommended:** turn on **Verify Players Before Entry on IP** if your server uses the IP driver and trusts Steam IDs, for example for bans, progress or items.
 
 ## 2. Check every player who joins
 
@@ -45,13 +46,44 @@ Turn the check on if your server uses the IP driver and trusts Steam IDs, for ex
 
 | Setting | What it does |
 |---|---|
-| **Verify Player Tickets** | The server asks every player who joins for a ticket. Off from the start |
+| **Verify Players Before Entry on IP** | On Unreal's IP driver, the server holds the login until Steam has verified the player. Off from the start |
+| **Verify Player Tickets** | The server asks every player for a ticket after they have joined. Off from the start |
 | **Player Ticket Timeout** | How long the player's game and Steam have together. 30 seconds from the start |
-| **Kick Unverified Players** | Removes a player whom Steam does not verify. On from the start |
+| **Kick Unverified Players** | For **Verify Player Tickets**: removes a player whom Steam does not verify. On from the start |
 
-This is all you need. It works on dedicated servers and when a player hosts. The player's game answers by itself, and you do not add anything to your player controller.
+This is all you need. It works on dedicated servers and when a player hosts. The player's game answers by itself, and you do not add anything to your player controller or game mode.
 
-### What happens
+The server decides. The settings on the player's computer do not matter, and a player cannot turn the check off.
+
+### Before entry, on the IP driver
+
+1. The player connects, and Unreal's login arrives at the server. SteamCore keeps it.
+2. The server asks for a ticket. The player's game makes one and sends it on the same connection.
+3. The server gives the ticket to Steam and waits for the final answer. A ticket that has arrived, or a check that has started, lets nobody in.
+4. Steam verifies the player: the login goes on to your game mode, unchanged, and the player enters as usual.
+5. Steam says no, or does not answer in time: the connection is closed with a reason. Your game mode never sees the login.
+
+Until step 4 the player has no player controller, no pawn, no replication and no events. **Pre Login**, **Login** and **On Post Login** have not run. Your game mode needs no check of its own, also when it does not call the parent function.
+
+- **Everybody needs this version.** A game without it is refused with *The server verifies players with Steam before they enter, and the player's game does not support it*. Update the game and the server together.
+- **There is no way around it.** If Steam cannot check tickets, nobody enters. SteamCore never goes back to the check after entry by itself.
+- **A server that is still logging on to Steam lets the player wait.** The check starts when the server is logged on. If that takes longer than **Player Ticket Timeout**, the player is refused and can try again.
+- **The account must be the same.** The ticket, Steam's answer and the Steam ID in the login must all belong to one player.
+- **It works on the first map too.** If the server opens a map before Steam has started, players who come too early are refused at once and can try again.
+- **When a verified player loses the approval**, for example because of a ban or because Steam says that the player has left, the player is always removed. **Kick Unverified Players** does not change that. Steam is followed as long as it runs on the server.
+- **Stop Server ends the checks.** Players who were verified before entry are then removed, because Steam no longer tells the server about them.
+
+A player who is refused gets the reason through Unreal's normal connection error. It contains no ticket.
+
+**Which address the players get.** When a player hosts a Steam session with Unreal's IP driver, SteamCore gives the other players the address on the network that the host's computer uses to reach the internet. Virtual adapters, for example from Hyper-V or VMware, are therefore not used. If you want another address, start the host with `-MULTIHOME=` and that address. Players outside the host's own network need a public address and an open port. SteamCore 3's own net driver needs none of this.
+
+### Together with a match password
+
+A match that a player hosts can also have a password, see [Match Passwords](match-passwords.md). With both on, the player must pass both. The host checks the password first and asks for a ticket after. A right password never makes a player verified, and a verified account never replaces the password.
+
+### After entry
+
+This is what **Verify Player Tickets** does when the other setting is off, and always with **SteamCore3SocketsNetDriver**.
 
 1. The player joins as before. The check starts after Unreal's login, so the player can already be in the game while Steam answers.
 2. The player's game makes a ticket that only works for this server, and sends it.
@@ -59,6 +91,25 @@ This is all you need. It works on dedicated servers and when a player hosts. The
 4. Steam answers. The player is verified, or is reported and removed.
 
 If a player should not do anything before the check is done, wait for **On Player Verified** before you give them a character.
+
+With both settings on, an IP server uses the check before entry and does not check the same ticket again.
+
+After **Stop Server**, players who were checked after entry stay in the game. They no longer count as verified, and they are not checked again.
+
+### See which check is used
+
+**Get Player Check** on the subsystem tells how this server verifies players right now. Diagnostics and Project Setup show the same thing.
+
+| Value | Meaning |
+|---|---|
+| **Before Entry** | Steam checks a ticket before the player enters |
+| **After Entry** | Steam checks a ticket after the player has entered |
+| **Steam Connection** | The Steam connection proves the Steam ID before entry. No ticket is checked |
+| **Steam Connection and Ticket** | The same, and Steam checks a ticket after entry |
+| **Lan Without Steam** | A LAN game. Steam does not verify anybody |
+| **Local Test** | A local test without Steam. Steam does not verify anybody |
+| **Unchecked** | Steam does not verify the players, so a player can claim any Steam ID |
+| **No Server** | The game is not a server now |
 
 ### Follow it in Blueprint
 
@@ -79,26 +130,31 @@ On Player Rejected (Player Controller, Session)
 | Node | Gives |
 |---|---|
 | **Get Player Session** | The state of one player, also after they were refused |
-| **Is Player Validation Enabled** | If new players are checked |
-| **Set Player Validation Enabled** | Turns the check on or off for the players who join after it |
-| **Is Player Verified** | If this player is verified now |
+| **Get Player Check** | How this server verifies players, from the settings and the connection. It does not say that Steam can answer now |
+| **Is Authentication Ready** | If Steam runs here, so that tickets can be made and checked. **Reason** says what is missing |
+| **Is Player Validation Enabled** | If one of the two settings is on. It does not say that this server can check anybody now. For that, **Is Authentication Ready** must be true, and on a dedicated server **Is Server Logged On** too |
+| **Set Player Validation Enabled** | Turns the check after entry on or off. On applies to the players who join after it. Off also ends the check of the players who are already in the game: **Is Player Verified** becomes false for them, and a later ban is not noticed. It never turns off the check before entry |
+| **Is Player Verified** | If this player is verified now. On a dedicated server it becomes false after **Stop Server**. If Steam ends in another way while the game runs, for example because another plugin shuts it down, the value stays as it was, and a later ban is not noticed |
 
-**Player Controller** in **On Player Rejected** can be on its way out. Use it for the name and the Steam ID, not to give the player anything.
+**On Player Verified** comes once for each player. With the check before entry it comes when the player has a player controller, and the player is then already verified in **On Post Login**.
+
+**Player Controller** in **On Player Rejected** can be on its way out. Use it for the name and the Steam ID, not to give the player anything. A player who was refused before entry has no player controller, so the pin is empty. **Session** has the Steam ID and the reason.
 
 With **Kick Unverified Players** off, the player stays and your game decides. The event comes in the same way.
 
 ### Who is not checked
 
 - The player who hosts, and players on the host's own screen.
-- Guests on a split screen. The first player on that computer is checked.
+- Guests on a split screen. The first player on that computer is checked. With the check before entry, a guest cannot use somebody else's Steam ID.
 - Players who were already in the game when you turned the check on.
+- Players in a LAN game, and players in a local test without Steam. **Get Player Check** says so.
 
 ### When a player comes back
 
 The player is checked again with a new ticket.
 
 - **With SteamCore3SocketsNetDriver** a player can join again at once. If the old connection is still open on the server, it is closed.
-- **With Unreal's IP driver** the new connection is refused as long as the old one is open, with the text *Another player on the server already uses this Steam ID*. Otherwise anybody could push a player out by using their Steam ID. The player can join when Unreal has noticed that the old connection is gone.
+- **With Unreal's IP driver** the new connection is refused as long as the old one is open, with the text *Another player on the server already uses this Steam ID*. Otherwise anybody could push a player out by using their Steam ID. The player can join when Unreal has noticed that the old connection is gone. With the check before entry, the new player waits about 5 seconds if the old connection is still active, and is then refused. If nothing comes from the old connection, the new player waits until Unreal has closed it, for at most **Player Ticket Timeout**.
 
 ## 3. Your own check, with a ticket for a server or another player
 
@@ -235,6 +291,7 @@ bool ReadPlayer(const TArray<uint8>& EncryptedTicket, int32 AppID, FSteamID& Out
 
 - **Check the age yourself.** Steam lets an encrypted ticket live for 21 days, so a stolen one works for a long time. Ten minutes is usually enough.
 - **Valve's library is not included.** Take `sdkencryptedappticket64` from `public/steam/lib` in the Steamworks SDK and put it on the server.
+- **Several readers can use the library at the same time.** Each reader keeps its own hold on it, and it is unloaded when the last one closes. If your own code also loads the same file, take your own reference with `LoadLibrary` or `GetModuleHandleEx`. Unreal's `GetDllHandle` does not add one on Windows for a file that is already loaded, so freeing it can unload the library for the readers.
 - **The key** is on the Steamworks website, in the settings of your app. Put it in a file outside the game's folder, with the 64 characters and nothing else.
 - The reader works on a dedicated server, in a commandlet and in the editor. A game client is refused, because it must never have the key.
 
@@ -278,7 +335,8 @@ void AMyPlayer::SignInToMyService()
 | `CreateEncryptedTicket` | **Create SteamCore Encrypted Ticket** |
 | `VerifyTicket` | **Verify SteamCore Ticket** |
 | `CancelTicket`, `CancelAllTickets`, `GetHeldTicketCount` | The nodes with the same names |
-| `IsPlayerVerified`, `GetPlayerSession` | The nodes with the same names |
+| `IsPlayerVerified`, `GetPlayerSession`, `GetPlayerCheck` | The nodes with the same names |
+| `IsConnectionVerified` | If Steam has approved a ticket from the player on this connection. It works before the player has a player controller, for example in your own **PreLogin** code or for your own control messages. It is about tickets, so it is false in a LAN game, and with **SteamCore3SocketsNetDriver** when **Verify Player Tickets** is off |
 | `GetReport` | The numbers that Diagnostics shows. It has no tickets, names or Steam IDs |
 
 Your function runs once, on the game thread. It does not run after the game instance has ended.
@@ -293,7 +351,7 @@ In C++ you can listen without a dynamic delegate. Each event comes just before t
 
 ### Stop waiting
 
-Every node in this guide that waits has the output **Async Action**. Save it in a variable and call **Cancel** on it, for example when the player closes a menu. The node then ends through **On Failure** with **Info > State** set to **Cancelled**. **Timeout Seconds** sets the longest wait. With -1 it is 60 seconds, or `AsyncTimeoutSeconds` in the section `[SteamCore3]` of `DefaultEngine.ini`.
+Every node in this guide that waits has the output **Async Action**. Save it in a variable and call **Cancel** on it, for example when the player closes a menu. The node then ends through **On Failure** with **Info > State** set to **Cancelled**. **Timeout Seconds** sets the longest wait. **Create SteamCore Encrypted Ticket** does not have that pin, and uses the ordinary limit. With -1 it is 60 seconds, or `AsyncTimeoutSeconds` in the section `[SteamCore3]` of `DefaultEngine.ini`.
 
 ## 7. Set up in Steamworks
 
@@ -306,6 +364,8 @@ Every node in this guide that waits has the output **Async Action**. Save it in 
 ## 8. How SteamCore protects secrets
 
 - Tickets, keys and tokens are never written to the log, to Diagnostics or to an exported report.
+- When a player is refused or Steam takes back an approval, the lines that start with **SteamCore Authentication** have only the last four digits of the Steam ID. Use **Get Player Session** or the event **On Player Rejected** if your game needs the whole ID.
+- With **SteamCore3SocketsNetDriver**, the player's address is `steam.<Steam ID>:<port>`. Lines in `LogSteamCore3Sockets` and in Unreal's own `LogNet` show it with the whole ID. Look through a log before you share it.
 - SteamCore overwrites its own copies when they are no longer needed. A ticket that you save in a variable, or a text that you make from it, is yours to clear.
 - A ticket is cancelled once, also when a node is cancelled or the game ends.
 - Files with keys or tokens are refused when they are inside the game's folder.
@@ -319,6 +379,12 @@ Do not print **Ticket Data** or the hex text yourself, not even in a test build.
 | Steam did not make a ticket. The player must be signed in to Steam and own the game | Check that Steam runs and is online, and that the account owns the App ID |
 | Local play with simulated players has no Steam tickets | Turn off **Enable Local Matchmaking in PIE**, or test in a packaged game |
 | The player's game sent no ticket in time | The player's game is an older version, or the connection is very slow. Raise **Player Ticket Timeout** |
+| The server verifies players with Steam before they enter, and the player's game does not support it | Update the player's game to the same version of SteamCore 3 as the server |
+| The server verifies players with Steam before they enter, and this login was not checked | Something let a player around the check, for example your own code that logs players in. The player is refused. Log players in through Unreal's normal connection |
+| The server cannot check tickets now | Steam is not running at the server. The text after the colon says why. On a dedicated server, see [Dedicated Servers](dedicated-servers.md) |
+| The server is not logged on to Steam, so it cannot check the player | The server did not log on to Steam within **Player Ticket Timeout**. Check its internet connection and its login token. The player can try again when the server is logged on |
+| Another player on the server already uses this Steam ID | The old connection is still open. The player can try again shortly |
+| Steam stopped on the server before it had checked the player | The server lost Steam during the check. The player can try again when Steam is back |
 | The server does not know the player's Steam ID | Set `DefaultPlatformService=SteamCore3`, or use **SteamCore3SocketsNetDriver** |
 | The ticket was made for another server | The ticket was sent to the wrong receiver, or **Receiver Steam ID** was wrong |
 | The ticket was made for another game | The game and the server have different App IDs |
@@ -339,32 +405,38 @@ The nodes in the category **SteamCore** do exactly what Steam's own functions do
 
 ### If you come from SteamCore PRO
 
-PRO checked players in a packet handler that you added to `DefaultEngine.ini`. SteamCore 3 needs no packet handler. Remove PRO's component from `[PacketHandlerComponents]` and turn on **Verify Player Tickets**. The game and the server must both use SteamCore 3.
+PRO checked players in a packet handler that you added to `DefaultEngine.ini`. SteamCore 3 needs no packet handler. Remove PRO's component from `[PacketHandlerComponents]` and turn on **Verify Players Before Entry on IP**. The game and the server must both use SteamCore 3.
 
 | PRO | SteamCore 3 |
 |---|---|
-| The packet handler component | **Verify Player Tickets** |
+| The packet handler component | **Verify Players Before Entry on IP** |
 | `GetAuthTicket`, `GetAuthTicketForWebApi` | **Create SteamCore Session Ticket**, **Create SteamCore Web Ticket** |
 | `RevokeTicket`, `RevokeAllTickets` | **Cancel Ticket**, **Cancel All Tickets** |
 | `AuthenticateUser`, `EndAuthentication`, `RemoveUser` | **Verify SteamCore Ticket**, **End Session** |
 | `MarkPlayerForKick` | **Kick Unverified Players** does it. To remove a player for another reason, use **Kick Player** on **SteamCore Player Access**, see [Blueprint Nodes and Helpers](../developer-tools/blueprint-nodes-and-helpers.md) |
 | The delegates with the result of a player | **On Player Verified** and **On Player Rejected**. **Session > Response** has Steam's answer |
 | The delegate that takes over a failure | Turn off **Kick Unverified Players** and decide in **On Player Rejected** |
-| `IsSessionAuthEnabled`, `IsSteamAuthEnabled` | **Is Player Validation Enabled** |
+| `IsSessionAuthEnabled`, `IsSteamAuthEnabled` | **Is Player Validation Enabled** for the setting, and **Get Player Check** for what the server does now |
 | `RequestEncryptedAppTicket`, `GetEncryptedAppTicket` and its delegate | **Create SteamCore Encrypted Ticket**, and **On Ticket Result** |
 | Console commands that wrote a ticket to the log | Not there. A ticket in a log can be used by others |
 
-Two things are stricter than in PRO. The ticket must belong to the same Steam ID that the player logged in with, and it only works for the server that asked for it.
+Three things are stricter than in PRO.
 
-One thing is different with Unreal's IP driver. PRO asked for the ticket while the connection was made. SteamCore 3 asks right after Unreal's login, so the player is in the game for a moment before the answer. See the first point in section 11.
+- The player waits for Steam's final answer. PRO let the player go on when the check had started, and removed the player later if Steam said no.
+- The ticket must belong to the same Steam ID that the player logged in with.
+- The ticket only works for the server that asked for it.
 
 ## 11. Limits
 
-- With Unreal's IP driver, a player is in the game for a moment before the check is done. Wait for **On Player Verified** before you give the player anything that matters.
+- With **Verify Player Tickets** on Unreal's IP driver, a player is in the game for a moment before the check is done. Turn on **Verify Players Before Entry on IP**, or wait for **On Player Verified** before you give the player anything that matters.
+- **An ordinary IP connection is not encrypted.** The ticket and the game's traffic can be read by somebody who controls the network between the player and the server. SteamCore limits what a stolen ticket can do: it is made for one server, it is used at once, and it is cancelled when the player leaves. It does not hide it. Somebody who can also change the traffic can take over a connection after the check. Only encryption prevents that. If you need it, use **SteamCore3SocketsNetDriver**, or add an encryption component from Unreal.
+- **On an ordinary IP connection the player cannot check who the server is.** A false server can ask for a ticket for another server and try to use it there. Let players find your servers through Steam's server list, or use **SteamCore3SocketsNetDriver**, where Steam proves the server too.
+- The check before entry covers Unreal's game connection. A beacon has a connection of its own and is not covered. In your own control messages on an IP server, ask `IsConnectionVerified` first.
+- If your game also uses another voice system of Unreal, its voice packets can arrive before the login. SteamCore's own voice chat does not listen to a player before entry.
 - A player who has a ban from VAC or from you is refused. Cheating is not discovered by a ticket.
 - Steam must be reachable. When Steam is down, new players cannot be verified. With **Kick Unverified Players** on they are then removed.
 - Diagnostics counts verified and refused players, but does not show who they are.
 
 ## 12. Leave the feature out
 
-Keep **Verify Player Tickets** off and do not use the nodes. Then no ticket is made, and players log in exactly as before.
+Keep **Verify Players Before Entry on IP** and **Verify Player Tickets** off and do not use the nodes. Then no ticket is made, and players log in exactly as before.

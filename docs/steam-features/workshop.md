@@ -20,7 +20,7 @@ Let players find, download and use items that other players made, and let them p
 | Your own rules for what may be published | The settings in section 9, or a C++ function | Only for the function |
 | Every function of ISteamUGC | The nodes under **SteamCore > UGC** | No |
 
-This version is built in Unreal Engine 5.9. Its automatic tests use a local Workshop. It has not been tested on the real Steam Workshop yet, see section 12.
+This version is built in Unreal Engine 5.9. Its automatic tests use a local Workshop. On real Steam, searching has been tested with an app that has no Workshop items, so the lists were empty. Showing, subscribing to, downloading and publishing real items have not been tested there yet, see section 12.
 
 ## 1. A minimal example
 
@@ -432,6 +432,8 @@ The nodes under **SteamCore > UGC** are the functions of ISteamUGC, one to one. 
 
 - A query handle that you create must be released with **Release Query UGCRequest**, also when the query failed. SteamCore releases a forgotten handle when the game instance ends. A handle that is released or unknown is refused with a message.
 - The nodes do not check your files. The rules in section 7 are only for the subsystem and the uploader.
+- Read items only after **Send Query UGCRequest** has succeeded, with an index from 0 to **Num Results Returned** minus 1. **Total Matching Results** is the number on all pages, not on this one. SteamCore refuses an index outside the result with a message, and nothing is sent to Steam.
+- **Get Num Supported Game Versions** and **Get Supported Game Version Data** only work for a query that was sent with SteamCore and has succeeded. Code that sends the query directly with the Steamworks SDK must read these two values with the SDK too.
 - Do not publish with the subsystem and the direct nodes at the same time.
 
 ### If you come from SteamCore PRO

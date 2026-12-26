@@ -1,6 +1,6 @@
 ---
 sidebar_label: Project setup
-sidebar_position: 1
+sidebar_position: 2
 format: md
 ---
 
@@ -10,9 +10,13 @@ Project Setup prepares your project for the SteamCore multiplayer menu, without 
 
 You can use it in a new project and in a game that already has its own network settings.
 
+This version has been built and tested in Unreal Engine 5.9 on Windows. Section 12 says what applies to other versions.
+
+Add the plugin first, see [Installation](installation.md).
+
 ## 1. Quick start
 
-1. Open **Edit > Plugins**, find **SteamCore 3**, turn it on and restart the editor. Project Setup is part of the plugin, so the plugin has to be on first. If the plugin is already enabled, check the plugin status in Project Setup.
+1. Open **Edit > Plugins**, find **SteamCore 3**, turn it on and restart the editor. Project Setup is part of the plugin, so the plugin has to be on first. Do this even if the plugin already looks on, so that the choice is saved in your project file.
 2. Open **Project Settings > Plugins > SteamCore 3**. **Project Setup** is at the top of the page. You find the same page under **Tools > SteamCore 3 > Project Setup**.
 3. Choose **Configure Project…**
 4. Select **Local multiplayer in PIE**. Select **Steam multiplayer** as well if you want to prepare the project for Steam now. You can do that later too.
@@ -183,6 +187,10 @@ Local matches connect with `IpNetDriver` on this computer. They show that your m
 - [ ] Package the game and test it with two Steam accounts on two computers. Section 9 in [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md) describes what the test needs.
 
 If Unreal cannot use the Steam driver it can fall back to IP. SteamCore does not accept that for a game on Steam: the menu stops and says that multiplayer is not set up correctly.
+
+**A game that is started outside Steam.** Turn on **Restart Through Steam** under **Project Settings > Plugins > SteamCore 3** if the finished game should start again through Steam when a player starts it in another way, for example from its folder. Only Shipping builds do this, and the App ID must be set. It is off from the start.
+
+**Who checks the players?** Open the row for the net driver and then **Technical details**. The line that begins with **Player identity** says it. With `SteamCore3SocketsNetDriver`, Steam proves every player's Steam ID before the player enters. If you choose to run your servers on ordinary IP instead and rely on Steam IDs there, turn on **Verify Players Before Entry on IP** under **Project Settings > Plugins > SteamCore 3 > Authentication**. The wizard tells you how it is set but does not change it, because the game and the server must get the same version first. See [Steam Authentication](../multiplayer/authentication.md).
 
 ## 10. Do it by hand
 

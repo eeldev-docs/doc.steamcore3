@@ -112,12 +112,13 @@ The node uses the standard menu. To change it, call the setters on the menu that
 | Max Players | The largest number of players, including the host |
 | Start Mode | **Direct Join** opens the map at once when a player hosts. **Lobby Before Match** opens a lobby first, see [SteamCore Multiplayer Lobby](lobbies.md) |
 | Show Invites | The menu shows an invite from a friend, with **Accept** and **Decline**. Turn it off if you show invites yourself, see [Friends and Invitations](friends-and-invitations.md) |
+| Show Password Option, Show Password Prompt, Password Prompt Widget Class | A match with a password, and the question to the players who join. The choice is off until the player turns it on. See [Match Passwords](match-passwords.md) |
 | Show Workshop | Adds a page where players find and download items, see [Workshop](../steam-features/workshop.md). It is off from the start |
 | Show Close Button | Turn it off when the menu is the whole screen. The player then cannot close it, not even with Escape |
 | Host Automatically | Turn it off to handle Host yourself, see section 6 |
 | Return Map | Where players go when they leave. Empty means the map they came from |
 | Host Game Widget Class, Server Browser Widget Class | Replace a whole page with your own widget, see below |
-| Travel Options | Added to the map's address when hosting, for example `?game=/Game/MyMode.MyMode_C` |
+| Travel Options | Added to the map's address when hosting, for example `?game=/Game/MyMode.MyMode_C`. Also used when this player becomes the host of a lobby that somebody else created, so give every player's menu the same value |
 | Session Settings | Extra texts that other players can read in their server list. For numbers, Booleans and search filters, use **Session Properties** in the host options, see section 7 |
 | Max Results, Auto Search, Hide Full Sessions, Columns, Sort By | How the server list works |
 | Mode, Start with, Dedicated Search | Shows dedicated servers instead of lobbies, or both. See [Server List](server-list.md) |
@@ -182,7 +183,7 @@ Turn off **Join Automatically**. The browser then only tells you what the player
 
 ```text
 On Join Requested (Server)
-  > your own check, for example a password or the player's level
+  > your own check, for example the player's level
   > Join Server            Target: Get SteamCoreMultiplayerSubsystem
                            Server: the same Server
 ```
@@ -199,6 +200,8 @@ On Host Requested (Options)
   > Host Game              Target: Get SteamCoreMultiplayerSubsystem
                            Options: the changed options
 ```
+
+If the player chose a password, **On Protected Host Requested** comes instead, with the options and the password. Call **Host Game with Password** there. The form only offers a password when you listen to that event.
 
 ## 7. A menu that is completely yours
 
@@ -233,7 +236,7 @@ Leave button
 
 - **Get Last Error Message** is for the player. When the host removes or refuses a player with a reason, for example with **Kick Player**, **Ban Player** or your join rule, the message is that reason. SteamCore does not write the reason in its own log or in Diagnostics, but Unreal's own log category `LogNet` has it. Do not put anything private in a reason.
 - **Get Last Error Details** has the technical reason, for you and not for the player. It is also in the log, in the category `LogSteamCoreMultiplayer`.
-- **Retry** repeats the action that failed. **Cancel** stops a search, a host or a join.
+- **Retry** repeats the action that failed. **Cancel** stops a search, a host or a join. While the game creates, opens the map, joins, waits for the host or connects, **Leave Game** returns false and does nothing. Call **Cancel** then. The log category `LogSteamCoreMultiplayer` says `LeaveGame was ignored, because the state is` and the name of the state. An answer from Steam that comes later does not start a travel.
 - **Get State** and **Is Busy** tell a new widget what is going on. The subsystem lives as long as the game, so it survives a map change.
 - A server from an old search is refused. Always use the servers from the latest **On Search Finished**.
 - To search for your own values, fill **Session Properties** in the host options and use **Find Games with Filters**. They hold numbers, Booleans and texts. **Get Session Property** reads them from the **Session Result** of a server. A filter that cannot work gives the error **Invalid Settings**, and Steam is not asked. See [Blueprint Nodes and Helpers](../developer-tools/blueprint-nodes-and-helpers.md).
@@ -247,6 +250,7 @@ In C++, add `SteamCore3MultiplayerUI` to your `Build.cs`, include `SteamCoreMult
 - **Show Steam Multiplayer Menu** puts the menu above your own widgets, shows the mouse cursor and gives the menu focus. When the menu closes, your input mode, cursor and focus are restored. If you show another widget and set **Input Mode UI Only** while the menu is open, set your input mode again after the menu has closed.
 - A component that you place in your own widget never changes the input mode or the cursor. Show the cursor yourself, and call **Focus First Control** on the component if players use a gamepad or a keyboard.
 - Arrows, Tab, the D-pad and the left stick move between the controls. Enter, Space and the gamepad's accept button press them. Escape and the gamepad's back button go back.
+- In Steam's Big Picture and on a Steam Deck, the text fields open Steam's own keyboard when they get the focus. For your own text fields, use **SteamCore Text Box**, see [Steam Utilities](../steam-features/utilities-and-screenshots.md).
 
 ## 9. In the editor and on Steam
 
@@ -274,7 +278,7 @@ You can also open the Output Log and search for `LogSteamCoreMultiplayer`. In th
 |---|---|
 | Multiplayer is not available right now. | `DefaultPlatformService` is not `SteamCore3`. Choose **Validate Setup** in Project Setup, see section 1 |
 | Steam is not available. | Steam is not running or not signed in, a Shipping build was not started from the Steam library (section 9), or local matchmaking is off in the editor |
-| Multiplayer is not set up correctly. | The `GameNetDriver` line is missing or changed. SteamCore refuses to continue over IP in a Steam game. **Configure Project…** in Project Setup adds it |
+| Multiplayer is not set up correctly. | The `GameNetDriver` line is missing or changed. SteamCore refuses to continue over IP in a Steam game. The error is **Wrong Transport**, and it also comes when a game that is meant to use IP opens an online match with the finished menu. **Configure Project…** in Project Setup adds it |
 | The map cannot be opened. | No map is chosen, or the map is not in the package. See step 5 in section 1 |
 | No games found. | The host's map is not open yet, the game is full, or the two games have different versions |
 | The host is not ready yet. | The host did not open the map in time, or left. SteamCore waits 15 seconds. Change it with `JoinSessionAddressTimeout` under `[OnlineSubsystemSteamCore3]` in `DefaultEngine.ini` |
@@ -282,6 +286,7 @@ You can also open the Output Log and search for `LogSteamCoreMultiplayer`. In th
 | Could not connect to the game. | The host left, or Steam refused the connection. The log has Steam's own text |
 | Dedicated servers need real Steam. | Local matchmaking is on. See [Server List](server-list.md) |
 | The server does not answer. | The dedicated server stopped, or a firewall blocks its query port |
+| The host did not let you in. | The player gave a wrong password too many times, or the password was not confirmed. The line below says which, see [Match Passwords](match-passwords.md) |
 
 | Problem | Do this |
 |---|---|
@@ -295,9 +300,10 @@ You can also open the Output Log and search for `LogSteamCoreMultiplayer`. In th
 
 - A game that a player hosts has one host who also plays. Games on dedicated servers have their own guides: [Server List](server-list.md) and [Dedicated Servers](dedicated-servers.md).
 - Hosting on the local network, also without Steam, has its own guide: [LAN Multiplayer](lan-multiplayer.md).
+- A game that a player hosts can have a password: [Match Passwords](match-passwords.md).
 - Split screen with several Steam accounts is not supported.
 - With **Direct Join**, every game is public. Friends-only and private games need **Lobby Before Match**.
-- Steam gives no ping for a lobby, so the **Ping** column shows `-`.
+- The **Ping** column is an estimate for a game that a player hosts. The host's game publishes its place in Steam's network in the lobby, and Steam compares it with the player's own. The column shows `-` until Steam has measured on both sides, so the first search can lack it. Search again after some seconds. It also shows `-` for a host with an older version of SteamCore, and in local matchmaking.
 - Steam does not list full games.
 - If you never use the widgets or the subsystem, the module does nothing: no calls, no tick, no Slate widgets. A dedicated server does not create the subsystem.
 - When the host closes the game, the other players return to their menu map with a message. The console command `disconnect` gives the same message, because Unreal does not tell them apart.

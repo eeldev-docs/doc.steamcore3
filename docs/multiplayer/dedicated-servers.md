@@ -17,7 +17,7 @@ Run a server for your game that players find on Steam, join through Steam and le
 | Players who join | **Join Server**, or the finished server list | 7 |
 | A server for the local network, without Steam | `-SteamCoreLan` | 8 |
 
-This version is built in Unreal Engine 5.9. The server code is tested in the editor with a stand-in for Steam. **It has not been run as a real dedicated server or on real Steam yet**, so test it well before you release.
+This version is built in Unreal Engine 5.9. The server code is tested in the editor with a stand-in for Steam. Steam's basic functions for a game server have been tested on real Steam from inside an ordinary game with two accounts. The server logged on without a token, the other account found it in the server list, and the server verified that player's ticket. **It has not been run as a real dedicated server yet**, so test it well before you release.
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up. The list where players choose a server is described in [Server List](server-list.md).
 
@@ -36,10 +36,10 @@ A game that a player hosts never becomes a Steam game server. If you try, you ge
 
 ### The client and the server need the same way to connect
 
-Both read the net driver from `Config/DefaultEngine.ini`:
+Both read the net driver from `Config/DefaultEngine.ini`. [Project Setup](../getting-started/project-setup.md) writes it for you:
 
 ```ini
-[/Script/Engine.GameEngine]
+[/Script/Engine.Engine]
 @NetDriverDefinitions=DefName
 +NetDriverDefinitions=(DefName="GameNetDriver",DriverClassName="/Script/SteamCore3Sockets.SteamCore3SocketsNetDriver",DriverClassNameFallback="/Script/OnlineSubsystemUtils.IpNetDriver")
 
@@ -47,10 +47,12 @@ Both read the net driver from `Config/DefaultEngine.ini`:
 DefaultPlatformService=SteamCore3
 ```
 
+If your project also has `NetDriverDefinitions` in `[/Script/Engine.GameEngine]`, make the same change there. That list replaces the one in `[/Script/Engine.Engine]` in the packaged game and the server, see [Project Setup](../getting-started/project-setup.md#10-do-it-by-hand).
+
 | Net driver | Address of the server | Good to know |
 |---|---|---|
 | **SteamCore3SocketsNetDriver** | `steam.<the server's Steam ID>:<port>` | The traffic goes through Steam. Players do not see each other's IP address, and Steam proves who each player is |
-| Unreal's **IpNetDriver** | `<IP address>:<port>` | The port must be open in the firewall. Turn on **Verify Player Tickets**, see [Steam Authentication](authentication.md) |
+| Unreal's **IpNetDriver** | `<IP address>:<port>` | The port must be open in the firewall. Turn on **Verify Players Before Entry on IP**, see [Steam Authentication](authentication.md) |
 
 SteamCore never changes from Steam to IP by itself. If the server and the game differ, the player reads why.
 
@@ -240,7 +242,14 @@ All of these are on **Get SteamCoreGameServerSubsystem**. They return false with
 | **Get Server Address** | What a player needs to join, or the reason why there is no address yet |
 | **Get Server Config**, **Get Player Count** | The current values |
 
-**Password.** Steam only shows that there is one. Your game checks it, for example in **PreLogin** of the game mode. [Server List](server-list.md) shows how the player writes it.
+### A password on the server
+
+Steam only shows that there is one. SteamCore does not check it, and [Match Passwords](match-passwords.md) never turn themselves on for a dedicated server. A server that already has its own check keeps it, unchanged.
+
+- **Set Password Protected** only shows the lock in the list.
+- Your server decides who comes in, for example with your own web service, a list of accounts, or a join rule. Use a verified Steam account when you can, see [Steam Authentication](authentication.md).
+- A password in the address of the server, which **PreLogin** can read, is written to the log by Unreal and is not encrypted over IP. Use it only if that is good enough for your game.
+- Players who join from the finished list get no question from SteamCore. Ask in your own menu, see [Server List](server-list.md), section 5.
 
 **Two rules belong to SteamCore:** `SteamCoreTransport` and `SteamCorePort`. They tell players how to join, and you cannot change them.
 
@@ -313,6 +322,47 @@ If you already have an address, for example from your own service, use **Join Se
 - **Can Join Server** gives the same answer without joining. Use it to turn a button off.
 - **Return Value** True means that the journey started. If the server then does not answer, Unreal tells it through its own events **Network Error** and **Travel Error**.
 - Do not put secrets in **Travel Options**. Unreal writes the whole address to its log.
+
+### Friends follow to the server
+
+The finished menu does this by itself for a player on a dedicated server:
+
+- The player can invite friends, with the friends list or with the Steam overlay.
+- Friends see **Join Game** in Steam's friends list.
+- A friend who accepts joins the server. If the friend is in another game, the menu asks before it leaves it.
+
+The server decides if this is allowed. A server with one of Unreal's own sessions follows `bAllowInvites` in the session settings. A server without a session allows it. A player who joined with only an address, for example through an invitation, does not know the server's choice, and SteamCore then allows invites. The server still decides who may enter.
+
+With your own menu, use these nodes:
+
+```text
+Invite pressed
+  > Can Invite to Server         Address: the server the player is on
+      Return Value False > show Problem
+      Return Value True
+        > Invite User to Game    Connect String: Make Server Invite (Address)
+
+On Rich Presence Join Requested (Connect)
+  > Read Server Invite           Connect Text: Connect
+      Return Value True  > Join Server (Address)
+      Return Value False > the text is your own, or not valid
+```
+
+- With the finished menu, do not join in **On Rich Presence Join Requested**. The menu already does it. To join yourself, call **Set Join Accepted Invites** with off.
+- A server with an IP address on the local network cannot be offered through Steam. Friends find it with a LAN search. A server with **SteamCore3SocketsNetDriver** has a Steam address and can be offered from any network.
+- An invitation never has a password. A server with a password of its own refuses the friend, and its text is shown. SteamCore's password box is for matches that players host, see [Match Passwords](match-passwords.md). For your server, ask in your own menu, see [Server List](server-list.md), section 5.
+- Local matchmaking in the editor cannot join a real server. Test this on Steam with two accounts.
+
+**Join Game in Steam.** With the finished menu or Unreal's own sessions, SteamCore sets the presence value `connect` while the player is connected to the server, and removes it when the player leaves or loses the connection. If your game moves the player to another server without the menu, the first server is no longer offered. If your menu uses **Join Server**, do it yourself: **Set Presence Value** with the key `connect` and the text from **Make Server Invite**, and an empty text when the player leaves.
+
+Your game always wins:
+
+| Your game | What SteamCore does |
+|---|---|
+| Has not set `connect` | Sets it to the server, if the server allows invites and does not have an IP address on the local network |
+| Has set `connect` | Leaves your value alone |
+| Sets `connect` to an empty text with **Set Presence Value** | Keeps it empty, until your game sets a value again |
+| Uses all 30 presence values | Gives up its own value to make room for yours |
 
 ## 8. Unreal's own sessions
 
@@ -410,14 +460,20 @@ void UMyGameInstance::OnInviteAccepted(const bool bSucceeded, const int32 LocalU
 - After `JoinSession`, travel to the address from `GetResolvedConnectString`, as after a search. Destroy the player's old session first if there is one.
 - The result has only the address of the server. Its number of places, its settings and its ping are not known until the player is there.
 - If the game is not running, Steam starts it with `+connect_server` and the address. The event comes when the player is signed in and your game has bound it.
-- The address comes from outside your game. SteamCore only accepts a complete Steam or IP address, never a map or an option. A server with a password still asks for it.
-- The finished widgets do not join such an invitation, because they join servers without an Unreal session. They leave it to your game.
-- SteamCore never changes the presence value `connect`. It belongs to your game. An invitation text that does not start with `+connect_server` is left to your game too, in **On Rich Presence Join Requested**.
+- The address comes from outside your game. SteamCore only accepts a complete Steam or IP address, never a map or an option. A server with a password still checks it.
+- The finished menu joins such an invitation too. It joins without an Unreal session. If your game joins with `JoinSession`, call **Set Join Accepted Invites** with off when your first menu opens. Otherwise both try to join.
+- A player who came with an invitation does not know if the server allows invites, because the result has only the address. SteamCore then allows them. To stop that, turn off `bAllowInvites` in the result before you call `JoinSession`.
+- While the player is in the session and connected to the server, SteamCore sets the presence value `connect`, so that friends see **Join Game** in Steam. Your game's own value always wins, see [section 7](#friends-follow-to-the-server).
+- An invitation text that does not start with `+connect_server` is left to your game, in **On Rich Presence Join Requested**. SteamCore never joins `+connect` and an address by itself.
 - Friends cannot be invited to a LAN session. Steam cannot reach it.
 
 ## 9. Let only real players in
 
-With **SteamCore3SocketsNetDriver**, Steam proves which account each connection belongs to, and SteamCore refuses a player who claims another one. With **Verify Player Tickets** the server also learns if the player owns the game or has a ban. It is one setting, described in [Steam Authentication](authentication.md).
+With **SteamCore3SocketsNetDriver**, Steam proves which account each connection belongs to, and SteamCore refuses a player who claims another one. With **Verify Player Tickets** the server also learns if the player owns the game or has a ban.
+
+With Unreal's **IpNetDriver**, turn on **Verify Players Before Entry on IP**. The server then keeps the login until Steam has verified the player, and your game mode never sees a player who is not verified. The Steam game server must run, so keep **Start Game Server Automatically** on, or start it before players come. A player who comes while the server is still logging on to Steam waits, and is refused if it takes longer than **Player Ticket Timeout**. Before the game server has started, players are refused at once.
+
+Both settings are described in [Steam Authentication](authentication.md).
 
 To kick or ban players, keep places free for your friends, or decide yourself who may join, use **SteamCore Player Access**. See [Blueprint Nodes and Helpers](../developer-tools/blueprint-nodes-and-helpers.md#8-decide-who-may-join).
 
@@ -428,7 +484,7 @@ To kick or ban players, keep places free for your friends, or decide yourself wh
 | What happens | What SteamCore does |
 |---|---|
 | **Stop Server**, or the server program ends | Takes the server out of the list, closes the players' connections through Steam, ends their ticket checks and logs off, in that order |
-| Players on the server | With Steam's network their connections are closed. With Unreal's IP driver they stay until the map or the program ends |
+| Players on the server | With Steam's network their connections are closed. With Unreal's IP driver they stay until the map or the program ends, but players who were verified before entry are removed, because Steam no longer follows them |
 | **Start Server** again in the same process | Works with the same ports, version, network address and VAC setting. Restart the program to change those |
 | The internet connection is lost | The state becomes **Reconnecting**. Steam connects again by itself, and players come back when they can |
 | Steam has a newer version | **On Restart Requested** runs. With **Exit When Steam Asks For Restart** the program ends when it is empty. Update it with SteamCMD and start it again |
@@ -472,7 +528,7 @@ The log category `LogSteamCore` says what happened and what to do. `LogSteamCore
 - Steam's server list shows at most 255 players for a server.
 - A server that logs on anonymously can get a new Steam ID when it connects again. Players who search again find it, but an old address does not work.
 - The server cannot start again in the same process after all of Steam has been shut down.
-- Not tested yet: a real Server build, real Steam, tokens, VAC, Steam's request for a restart, and Linux.
+- Not tested yet: a real Server build, a dedicated server on real Steam, tokens, VAC, Steam's request for a restart, and Linux.
 
 ## 14. Leave the feature out
 

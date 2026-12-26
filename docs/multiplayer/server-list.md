@@ -14,11 +14,12 @@ Find dedicated servers on Steam, show them in your game and join them. Players c
 | Lobbies and dedicated servers in the same list | The same component with **Lobbies and Dedicated Servers** | 2 |
 | Games on the local network, without Steam | **Show LAN Games**, or **Mode** set to **LAN Games** | 2 |
 | Our list with your own rows | **Server Entry Widget Class** on the browser | 4 |
-| Your own check before a player joins, for example a password | Turn off **Join Automatically** | 5 |
+| A game with a password | Nothing for games that players host. Your own check for dedicated servers | 5 |
+| Your own check before a player joins | Turn off **Join Automatically** | 5 |
 | A server list that is completely yours, with our way to join | The **SteamCore Multiplayer** subsystem | 6 |
 | Only the servers, without our menus | **Find SteamCore Servers** or the **SteamCore Server List** subsystem | 7 |
 
-This version is built in Unreal Engine 5.9. It has not been tested on real Steam yet.
+This version is built in Unreal Engine 5.9. Finding a game server in Steam's server list has been tested on real Steam between two accounts. Joining a server from the list, and a real dedicated server program, have not been tested there yet.
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up. How to run a server that players can find is described in [Dedicated Servers](dedicated-servers.md).
 
@@ -30,7 +31,8 @@ You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project 
 |---|---|---|
 | Who runs the game | One of the players | A separate program without a player |
 | Shown in | **SteamCore Server Browser** as **Lobbies** | **SteamCore Server Browser** as **Dedicated Servers** |
-| Ping and player list before joining | No | Yes |
+| Ping before joining | An estimate, when Steam has measured | Yes |
+| Player list before joining | No | Yes |
 | When the host leaves | The game ends | Does not apply |
 
 The browser shows lobbies until you change **Mode**. A menu that you made before this version works as it did.
@@ -75,7 +77,7 @@ The same options are in **Browser** on **SteamCore Multiplayer Menu**, so you ca
 | Start with | Which kind is shown first |
 | Dedicated Search | Where to search, which servers, how many and for how long. See section 8 |
 | Hide Empty Servers | The checkbox **Hide empty servers** is on from the start |
-| Hide Password Servers | The checkbox **Hide servers with a password** is on from the start |
+| Hide Password Servers | The checkbox **Hide servers with a password** is on from the start. It works for every kind of game |
 | Hide Full Sessions | The checkbox **Hide full servers** is on from the start |
 | Show Server Details | The player can open a page with players and rules. On from the start |
 | Auto Search | Searches when the list is shown and when the player changes between the two kinds |
@@ -95,7 +97,7 @@ The same options are in **Browser** on **SteamCore Multiplayer Menu**, so you ca
 |---|---|
 | `-` instead of a number | Not known. Zero is shown as 0, so an empty server and a silent server never look the same |
 | **Full** | There is no free place. **Join** is off |
-| **Password** | The server asks for a password |
+| **Password** and a lock | The game or the server needs a password, see section 5 |
 | **No answer** | The server is in Steam's list but did not answer. The player can still try to join |
 
 - The number of players is people. Bots are not counted, and a server with only bots is empty and never full.
@@ -127,7 +129,8 @@ A row that you made for lobbies also works for dedicated servers. [SteamCore Mul
 | **Get Server Host Text** | The host's name for a lobby, the address for a dedicated server |
 | **Get Server Players Text**, **Get Server Ping Text** | The number, or `-` when it is not known |
 | **Get Server Status Text** | **No answer**, **Full**, **Password** or nothing |
-| **Server Needs Password** | If the server asks for a password |
+| **Server Needs Password** | If the game or the server needs a password |
+| **Server Uses Match Password**, **Get Server Password Status** | If SteamCore asks for the password, see section 5 |
 | **Kind** in the server | **Lobby**, **Dedicated Server** or **LAN Game** |
 | **Dedicated Server** in the server | Everything that Steam said about it: tags, version, bots and so on |
 
@@ -135,23 +138,25 @@ If you show numbers yourself, check for `-1`. It means that the number is not kn
 
 ## 5. Passwords and your own checks
 
-SteamCore shows that a server has a password, but it does not ask for it. The password belongs to your game: your server checks it when the player arrives, for example in **PreLogin** of the game mode.
+There are two kinds of passwords. The list shows both with a lock and the word **Password**.
 
-Turn off **Join Automatically** and ask the player yourself:
+| The game is | Who checks the password | What the player sees |
+|---|---|---|
+| Hosted by a player, in a lobby or on LAN | SteamCore, in the host's game, before the player enters | **Join** asks for the password. See [Match Passwords](match-passwords.md) |
+| A dedicated server | Your game, in your own way | Only the lock. SteamCore does not ask, because it does not know how your server checks it |
+
+**Server Needs Password** is true for both. **Server Uses Match Password** is true only for the first kind.
+
+For a dedicated server with a password of your own, or any other check before a player joins, turn off **Join Automatically**:
 
 ```text
 On Join Requested (Server)
-  > Server Needs Password (Server)
+  > Server Needs Password (Server) and not Server Uses Match Password (Server)
       False > Join Server             Target: Get SteamCoreMultiplayerSubsystem
-      True  > show your own password box
-
-Your box is confirmed
-  > Join Dedicated Server             Target: Get SteamCoreMultiplayerSubsystem
-      Server           the same Server
-      Travel Options   ?Password=<what the player wrote>
+      True  > your own way to join your server
 ```
 
-SteamCore never writes travel options to the log, but Unreal itself writes the address that it opens, options included. Do not use a password that the player has somewhere else.
+**Never put a password in Travel Options.** They become a part of the address, and Unreal writes the address to the log on both computers. [Dedicated Servers](dedicated-servers.md#a-password-on-the-server) describes what a server with its own check needs.
 
 ## 6. Your own menu with our way to join
 
@@ -350,6 +355,8 @@ What a server says about itself can be wrong on purpose. Do not trust a name, a 
 | **Add Server to History** | Adds the server to the player's history |
 
 Search with **Source** set to **Favorites** or **History** to show them. Steam keeps the lists on the player's computer. SteamCore never changes them by itself, so call **Add Server to History** when a player has joined if you want a history.
+
+When the player has no saved servers, Steam never says that the search is finished. The search then ends as **Timed Out** with an empty list, after 20 seconds unless you set another **Timeout Seconds**. Show that as an empty list and not as an error. A shorter time makes the player wait less.
 
 Steam needs both ports of the server. A server from **Make Server from Address** has only one, so use **Details > Server** from **Get SteamCore Server Details** for it instead.
 

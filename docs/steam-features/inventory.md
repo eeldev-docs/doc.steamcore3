@@ -19,7 +19,7 @@ Show the Steam items of a player, and let the player use, split, combine, exchan
 | A server that checks what a player owns | **Create SteamCore Item Proof**, **Verify SteamCore Item Proof** | No |
 | Every function of ISteamInventory | The nodes under **SteamCore > Inventory** | No |
 
-This version is built and tested with made-up items in Unreal Engine 5.9. It has not been tested on real Steam yet.
+This version is built and tested with made-up items in Unreal Engine 5.9. On real Steam, only asking for item definitions and prices has been tested, with an app that has no items, so the answers were empty. Real items, item proofs and purchases have not been tested there yet.
 
 ## 1. A minimal example
 

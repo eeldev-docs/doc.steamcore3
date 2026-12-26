@@ -18,7 +18,7 @@ Send scores to Steam and show the best players, friends, or the players around y
 | A finished button that sends a score | **SteamCore Submit Score** in the UMG Palette | No |
 | Unreal's own leaderboard nodes and `IOnlineLeaderboards` | The online service **SteamCore3**, see section 9 | No |
 
-This version is built in Unreal Engine 5.9. Its automatic tests use a stand-in for Steam. It has not been tested on real Steam yet. Section 12 tells how to test it.
+This version is built in Unreal Engine 5.9. Its automatic tests use a stand-in for Steam. On real Steam, finding one leaderboard and reading its single score has been tested with Steam's basic calls. Sending scores has not been tested there yet, and the browser, the nodes in the table above and Unreal's own leaderboard functions have not been tested there with a real leaderboard. Section 12 tells how to test it.
 
 ## 1. A minimal example
 
@@ -359,6 +359,7 @@ Open **Tools > SteamCore 3 > Diagnostics** and look at **Leaderboards** on the p
 | Scores are sorted the wrong way | The sort method was chosen when the leaderboard was made. Change it in Steamworks |
 | A score does not come for several minutes | More than 10 scores in 10 minutes, see section 3 |
 | A name is missing | Steam has not sent it yet. The widgets show **Unknown player** until it comes |
+| An achievement no longer counts after the move from SteamCore PRO | It is linked to a stat that PRO changed when it wrote a score. Set the stat yourself, see section 14 |
 | Online columns are empty | They were written with other names, with another type, or by a game that used SteamCore PRO, see section 14 |
 
 ## 14. Differences from SteamCore PRO
@@ -375,7 +376,29 @@ Open **Tools > SteamCore 3 > Diagnostics** and look at **Leaderboards** on the p
 
 There is no automatic conversion of Blueprints. Replace the nodes one at a time.
 
-Scores that PRO's online service has written can be read, because the score itself is stored in the same way. Its other columns cannot, because they are in the player's stats. Read them with the stat nodes if you need them.
+### If your game used PRO's online service
+
+**Achievements can stop.** With PRO, writing a score through the online service also changed the player's stats: each column was stored in the stat `Board_Stat`, for example `HighScore_Kills`. SteamCore 3 stores the columns with the score and changes no stats. An achievement that is linked to such a stat in Steamworks therefore stops counting, without an error, until your game sets the stat itself.
+
+**Old columns are not read automatically.** The scores that PRO has written can be read, because the score itself is stored in the same way. The other columns are only in the player's stats. A score from PRO looks like any score without columns, so SteamCore 3 cannot know where it comes from. The stat has only the latest value, which may belong to another round than the best score, and 0 can mean that nothing was written.
+
+This is how you move:
+
+1. Keep the stats `Board_Stat` in Steamworks. Do not rename them.
+2. Look in Steamworks for achievements that use one of these stats as **Progress Stat**.
+3. For each of those stats, set the stat in your game when you write the score, with the same name and the same value that you gave PRO. See [Stats and Achievements](stats-and-achievements.md).
+
+```text
+The round is over
+  > write the score as before
+  > Set Stat                    Name: HighScore_Kills, Value: the same as in the column
+  > Store SteamCore Stats
+```
+
+4. Write new scores with SteamCore 3. The columns then follow the score.
+5. To show old columns, call **Request User Stats** and then **Get User Stat** for the players whose row has no columns. Tell the player that the value is the latest one, and not the one from the best score.
+
+SteamCore 3 never changes scores that are already on the leaderboard.
 
 The direct Steam nodes are still there under **SteamCore|UserStats** for everything that is not in this guide, for example attaching a Workshop file to a score.
 

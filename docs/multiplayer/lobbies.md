@@ -15,7 +15,7 @@ Let your players meet in a lobby before the match. They see each other, choose R
 | Our lobby with your own player rows | **Lobby Member Widget Class** on the menu or the lobby | No |
 | A lobby that is completely yours | The **SteamCore Lobby** subsystem | No |
 
-Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. It has not been tested on real Steam yet.
+Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. The lobby, the match, a change of host and removing a player have also been tested on real Steam with two accounts on two computers. More than two players have not been tested on real Steam.
 
 A menu without a lobby works as before. **Start Mode** is **Direct Join** until you change it.
 
@@ -67,7 +67,7 @@ Each game mode has three values:
 |---|---|
 | Id | A short name that you never change, for example `Teams` |
 | Display Name | The name the player reads. It can be localized |
-| Travel Options | Added to the map's address when the match starts, for example `?game=/Game/Modes/BP_Teams.BP_Teams_C` |
+| Travel Options | Added to the map's address when the match starts, for example `?game=/Game/Modes/BP_Teams.BP_Teams_C`. The **Travel Options** of the menu itself come first, from the menu of the player who hosts the match |
 
 The menu does the rest:
 
@@ -95,13 +95,15 @@ Give every menu in your game the same **Maps** and **Game Modes**, also a menu t
 - A new map, a new mode, a new host and a finished match set everyone to **Not Ready**. A new player starts as **Not Ready**.
 - If the start fails, everyone is still in the lobby and the host reads why.
 - If a player loses the connection to the match but not to the lobby, the player is back in the lobby and can choose **Join Match**.
-- If the host leaves a lobby, Steam makes another player the host. If the host leaves during a match, that match ends for everyone. The other players are still in the lobby, and the new host can start again.
+- If the host leaves a lobby, another player becomes the host. In a lobby with a password, only a player who has been let in can, see [Match Passwords](match-passwords.md), section 6. If the host leaves during a match, that match ends for everyone. The other players are still in the lobby, and the new host can start again.
 
 | Visibility | In Find Games | Friends can join from the friends list | By invitation |
 |---|---|---|---|
 | Public | Yes | Yes | Yes |
 | Friends Only | No | Yes | Yes |
 | Private | No | No | Yes |
+
+A lobby can also have a password, whatever its visibility is. A player who has not given it is shown as **Waiting for approval** and stays outside the match. When the host changes, the new host chooses a new password or opens the lobby. See [Match Passwords](match-passwords.md), section 6.
 
 The finished menu shows an incoming invitation between its title and its pages, and **Accept** leads to the lobby page, unless you turn off **Show Invites** on the menu. [Friends and invitations](friends-and-invitations.md) describes the rest.
 
@@ -219,6 +221,8 @@ On Error (Error, Message)
 
 Call **Set Allowed Choices** in every player's game, because another player can become the host.
 
+Call **Set Host Travel Options** in every player's game too, if your matches need travel options that are not in a game mode. They are used only if that player becomes the host of a lobby that somebody else created. The player who creates the lobby uses **Travel Options** in the options for **Host Game**. The options of the earlier host are never sent to anyone. The finished menu does this by itself with its own **Travel Options**.
+
 | The player wants to | Call | Ask first |
 |---|---|---|
 | Be ready, or not | **Set Ready** | **Can Set Ready** |
@@ -227,6 +231,7 @@ Call **Set Allowed Choices** in every player's game, because another player can 
 | Join a running match | **Join Match** | **Can Join Match** |
 | Go back from a match | **Return to Lobby** | **Can Return to Lobby** |
 | Invite a friend | **Invite Player** | **Can Invite** |
+| Choose a password, or open the lobby | **Set Password**, **Open Lobby** | **Is Local Player Host** and **Waits for New Password**, from **Get Lobby**. If **Host Not Approved** is true, show only **Leave Lobby** |
 | Manage another player | **Make Host**, **Remove Player** | **Is Local Player Host**, from **Get Lobby** |
 
 Every **Can** node gives a **Reason** that you can show to the player. Ask again in **On Changed**, and in **On State Changed** on the multiplayer subsystem.
@@ -236,7 +241,7 @@ Every **Can** node gives a **Reason** that you can show to the player. Ask again
 | On Entered | The player is in a lobby |
 | On Changed | Something about the lobby or its players changed |
 | On Member Joined, On Member Left | Another player came or left |
-| On Host Changed | Another player is the host |
+| On Host Changed | Another player is the host. It is not sent for a player that is refused as the host, see **Host Not Approved** |
 | On Message | A chat message, also from the player |
 | On Error | Something failed. The message is short and meant for the player |
 | On Left | The player is no longer in the lobby. **Reason** is **Left**, **Removed by Host** or **Connection Lost** |
@@ -245,7 +250,7 @@ Every **Can** node gives a **Reason** that you can show to the player. Ask again
 - The subsystem lives as long as the game. A new widget can read everything at once with **Get Lobby**, **Get Members** and **Get Messages**. The latest 100 messages are kept.
 - Closing or removing a widget never leaves a lobby. **Leave Lobby** does. **Leave Game** on the multiplayer subsystem leaves both the match and the lobby.
 - **Uses Lobby** on the multiplayer subsystem stays true during the whole match. **Get State** tells whether the player waits in the lobby, opens the map, connects or plays.
-- While the map opens or the game connects, **Leave Lobby** and **Return to Lobby** return false. Call **Cancel** on the multiplayer subsystem first. The player is then back in the lobby.
+- While the map opens or the game connects, **Leave Lobby**, **Return to Lobby** and **Leave Game** return false. Call **Cancel** on the multiplayer subsystem first. The player is then back in the lobby.
 - A chat message can have 1000 bytes in UTF-8. That is 1000 English letters, or about 330 Chinese characters. A longer message is not sent.
 - Show chat in an ordinary **Text** widget, never in a **Rich Text Block**, and never use it as a command. Another player wrote it.
 - For pictures, choose **Get SteamCoreAvatarSubsystem** and call **Get Avatar**. It gives nothing until Steam has loaded the picture. Then **On Avatar Changed** tells you to call it again.
@@ -293,6 +298,9 @@ Open the Output Log and search for `LogSteamCoreMultiplayer`.
 | The match has already started and no more players can join. | **Allow Join During Match** is off |
 | The host removed you from the game. | See section 7 |
 | The lobby could not be changed. Try again. | Steam did not accept the change. The log category `LogOnlineSession` gives the reason |
+| Choose a new password, or open the lobby for everyone. | The host has changed in a lobby with a password. See [Match Passwords](match-passwords.md) |
+| Enter the password first. | The host has not approved this player yet |
+| The host left, and the lobby went to a player who was not let in with the password. Leave the lobby. | See [Match Passwords](match-passwords.md), section 6 |
 | The connection to the game was lost. | The host left, or the player lost the connection to Steam |
 
 | Problem | Do this |
@@ -302,7 +310,7 @@ Open the Output Log and search for `LogSteamCoreMultiplayer`.
 | The host cannot change the map or the mode | There must be at least two in **Maps** or **Game Modes** |
 | Nobody finds the lobby in **Find Games** | The lobby is **Friends Only** or **Private**, or it is full |
 | The lobby is not shown after a match | Show the menu again in the menu map. It opens on the lobby page by itself |
-| The match starts in the wrong mode | Check **Travel Options** of the game mode. The class name ends with `_C` |
+| The match starts in the wrong mode | Check **Travel Options** of the game mode, and **Travel Options** in the menu of the player who is the host now. The class name ends with `_C` |
 
 ## 10. Good to know
 

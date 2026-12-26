@@ -11,13 +11,14 @@ Small Steam functions for your own game: the player's country and Steam's clock,
 | You want | Use | C++ needed |
 |---|---|---|
 | Steam's clock, the player's country, the battery, where the game runs | The nodes in **SteamCore > Utils** | No |
+| A text field that a player can fill in with a gamepad | **SteamCore Text Box** in the UMG Palette | No |
 | Clean chat messages and names | **Init Filter Text** and **Filter Text** | No |
 | A friend's picture in your own UI | **Get Large Friend Avatar**, **Read Image** and **Create Texture** | No |
 | Your own picture in the player's Steam library | **Write Screenshot from Colors** or **Add Screenshot to Library** | No |
 | Your own answer to the screenshot key | **Hook Screenshots** | No |
 | Friend messages, group chat, the items in a Workshop collection | **Get Friend Message**, **Get Clan Chat Message**, **Get Query UGCChildren** | No |
 
-This version is built and tested in Unreal Engine 5.9 with local matchmaking. It has not been tested on real Steam yet.
+This version is built and tested in Unreal Engine 5.9 with local matchmaking. Parts of it have also been tested on real Steam with two accounts on two computers, in a Development build on Windows: the nodes in section 1 that read a value, the player's own profile picture as a texture, and **Hook Screenshots** with **Trigger Screenshot**. **Filter Text** has only been tested there with a harmless text, which came back unchanged. Saving a picture in the Steam library, Steam's keyboards, friend messages, group chat and the items in a Workshop collection have not been tested there yet.
 
 You need the **SteamCore 3** plugin and your **Steam App ID**. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up.
 
@@ -46,8 +47,35 @@ The events are on a subsystem. Right-click in a graph and choose **Get SteamCore
 | On App Resuming from Suspend | The Steam Deck or the computer woke up from sleep. A good time to check connections |
 | On Steam Shutdown | Steam is about to close |
 | On Gamepad Text Input Dismissed | The player closed Steam's full screen keyboard, see below |
+| On Floating Gamepad Text Input Dismissed | Steam's small keyboard closed, see below |
 
 ### Text with a gamepad
+
+Steam has two keyboards for players without a keyboard. The small one floats above your game, and what the player writes goes straight into your text field. The large one covers the screen and gives you the text when the player is done.
+
+**The small keyboard.** Use **SteamCore Text Box** where you would use Unreal's own **Text Box** (`EditableTextBox`). It is in the **SteamCore 3** category in the Palette, and it has the same settings, functions and events. There is nothing to call.
+
+- The keyboard opens when the field gets the focus, if Steam runs in Big Picture or the game runs on a Steam Deck. On other computers nothing happens, and the player writes as usual.
+- It closes when the focus leaves the field, and when the field is removed, hidden or made read-only. A field never closes a keyboard that another field has opened.
+- A read-only field does not open it.
+- Set **Keyboard Type** to **Number** or **Email** for a keyboard that fits. Set it before the field is shown.
+- If the player closes the keyboard, it stays closed until the field gets the focus again. On a Steam Deck the player can also open it with the Steam button and X.
+
+The text fields in the finished widgets of SteamCore 3, for example the search in **SteamCore Server Browser** and the chat in **SteamCore Lobby**, work in the same way.
+
+For a text field of another kind, call the nodes yourself:
+
+```text
+On Focus Received (your own widget)
+  > Show Floating Gamepad Text Input
+      Keyboard Mode                 one line, many lines, e-mail or numbers
+      Text Field X, Y Position      the place of the field in the game window, in pixels
+      Text Field Width, Height      its size, in pixels
+On Focus Lost
+  > Dismiss Floating Gamepad Text Input
+```
+
+**The large keyboard.**
 
 ```text
 Where the player starts to write
@@ -59,7 +87,7 @@ On Gamepad Text Input Dismissed (Data)         Target: Get SteamCoreUtilsEvents
   > Get Entered Gamepad Text Input
 ```
 
-**Show Gamepad Text Input** gives false when Steam cannot show its keyboard. Let the player write in your own text box then.
+**Show Gamepad Text Input** and **Show Floating Gamepad Text Input** give false when Steam cannot show the keyboard. Let the player write in your own text box then.
 
 ## 2. Clean chat and names
 
@@ -277,7 +305,8 @@ On Game Connected Friend Chat Msg (Data)       Target: Get SteamCoreFriendsEvent
 | Friends' pictures | The player's initials, ready at once | The real pictures. A large one can take a moment |
 | Screenshots | Checked, numbered and answered with **On Screenshot Ready**. Nothing is saved | Saved in the player's library |
 | The screenshot key | Does nothing. Call **Trigger Screenshot** to test your own answer | Asks Steam, or your game after **Hook Screenshots** |
-| Steam's keyboard, VR dashboard, friend messages, group chat, Workshop, **Check File Signature** | Not available. The log says so | Works |
+| **SteamCore Text Box** | A normal text box. Steam's keyboard never opens | Opens Steam's keyboard in Big Picture and on a Steam Deck |
+| The nodes for Steam's keyboards, VR dashboard, friend messages, group chat, Workshop, **Check File Signature** | Not available. The log says so | Works |
 
 Two things only happen on real Steam. A large picture can give -1 first, so keep that part of your graph even though the editor never uses it. And only real Steam filters text.
 

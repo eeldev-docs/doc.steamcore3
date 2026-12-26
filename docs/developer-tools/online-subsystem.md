@@ -17,7 +17,7 @@ Unreal has a common language for friends, sessions, achievements, voice and othe
 
 Both ways use the same services inside SteamCore. You can mix them. A name, a status or a muted player is the same in both.
 
-This version is built in Unreal Engine 5.9. Its automatic tests use a stand-in for Steam. It has not been tested on real Steam yet.
+This version is built in Unreal Engine 5.9. Its automatic tests use a stand-in for Steam. Parts of it have been tested on real Steam: the signed-in player and tickets, sessions between two accounts, the friends list, the player's own presence, and reading achievements. Opening Steam's pages in the overlay, writing achievements, leaderboards with real scores, saving cloud files and talking through `IOnlineVoice` have not been tested there yet. Test the parts that you use in a packaged game before release.
 
 ## 1. Turn it on
 
@@ -106,6 +106,28 @@ Section 3 explains the `#`.
 | On Relationship Changed | Somebody became a friend, sent a request, was removed or was blocked |
 | On Presence Changed | A friend's presence changed |
 
+### Join Session waits for the host
+
+A host's lobby can be found before the host has opened the map. **Join Session** therefore answers when the host's address is known, and waits up to 15 seconds for it. If no address comes, SteamCore leaves the lobby and the answer is `CouldNotRetrieveAddress`.
+
+Change this in `Config/DefaultEngine.ini`:
+
+```ini
+[OnlineSubsystemSteamCore3]
+bWaitForHostAddress=True
+JoinSessionAddressTimeout=15.0
+```
+
+| Setting | Does |
+|---|---|
+| `bWaitForHostAddress` | With **False**, **Join Session** answers as soon as the player is in the lobby, for a lobby that players wait in. The address comes later, with `OnSessionSettingsUpdated` |
+| `JoinSessionAddressTimeout` | The longest wait in seconds, above 0 and at most 600 |
+
+Unreal's **Join Session** node does not check which session an answer is about:
+
+- A second **Join Session** for another lobby during the wait gets the answer of the first one. Wait for the pins before you join again.
+- If the node's map is closed during the wait, the node never answers. Call **Destroy Session**.
+
 ## 3. Presence in Steam
 
 **Presence** is the text in Steam that says what a player does in your game. Steam calls it rich presence.
@@ -129,6 +151,7 @@ A text for Steamworks can use your values. `"#InMatch" "In a match: %score%"` sh
 - SteamCore only removes values that were set with these nodes or with `IOnlinePresence`. Values from **Set Rich Presence** stay.
 - **Clear Presence** also happens by itself when the game ends.
 - The key `connect` adds **Join Game** in Steam's friends list, for a game that does not use lobbies. The friend's game then gets **On Rich Presence Join Requested**, see [Friends and Invitations](../multiplayer/friends-and-invitations.md). A game in a Steam lobby does not need it.
+- On a dedicated server, SteamCore sets `connect` if your game has not done it. Your own value always wins. **Get Own Presence Values** only shows your own values. See [Dedicated Servers](../multiplayer/dedicated-servers.md#friends-follow-to-the-server).
 - Never write private things in the presence. Friends can read all values.
 
 ## 4. The Steam overlay

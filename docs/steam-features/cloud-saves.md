@@ -20,7 +20,7 @@ Save the player's progress on the computer and in Steam Cloud, and continue on a
 | Let other players read a file | **Write Shared Cloud File**, **Read Shared Cloud File**, see section 14 | No |
 | Files through Unreal's online interfaces | `IOnlineUserCloud` and `IOnlineSharedCloud`, see section 14 | Yes |
 
-Nothing in this feature runs before your game uses it. This version is built for Unreal Engine 5.9. It has not been tested on real Steam yet.
+Nothing in this feature runs before your game uses it. This version is built for Unreal Engine 5.9. Saving, loading and sharing have not been tested on real Steam yet, because our test app has no space in Steam Cloud. **Get Steam Cloud Status** and **Get Steam Cloud Quota** have been tested there, and they correctly said that the app has no space. Do the test in section 15 before release.
 
 ## 1. A minimal example
 
@@ -96,7 +96,7 @@ Steam fetches files before the game starts and sends them at the latest after th
 | Disk Error | The disk is full, or the folder cannot be written | Tell the player. The earlier save is unchanged |
 | Steam Error | Steam said no or did not answer. **Steam Result Code** has its number | Try again later |
 | Cloud Not Available | The node needs Steam Cloud, and it cannot be used now | Read **Message** in **Get Steam Cloud Status** |
-| Account Changed | The player changed Steam account while the node was working | Load the saves for the new account |
+| Account Changed | The player changed Steam account while the node was working. Nothing is read from or written to the new account | Load the saves for the new account. For your own files, start the node again |
 | Cancelled | Your game stopped the node | **Message** says what had already happened |
 
 A save can be written on this computer and still give for example **Quota Exceeded**. **Save Game to Steam Cloud** then goes to **On Saved Locally**, and nothing is lost.
@@ -257,7 +257,7 @@ If the player's computer is offline but Steam is running, Steam still takes the 
 
 ### One folder for each player
 
-Each Steam account has its own folder, so players on the same computer do not see each other's saves. SteamCore checks the account in the file too.
+Each Steam account has its own folder, so players on the same computer do not see each other's saves. SteamCore checks the account in the file too. The counts in **Get Steam Cloud Status** are only for the account that is signed in now. They are 0 after a change of account until the saves have been read.
 
 If the game has not known the account since it started, for example because Steam was not running, the save is kept in a folder without an account. It is not mixed with the account's saves later, because it can belong to someone else. Ask the player:
 
@@ -550,6 +550,7 @@ When the player opens the level
 - **On Stored Locally** means that the file is safe on this computer, but that Steam does not send it. The usual reason is that the player has turned off Steam Cloud.
 - Calls for the same file run one at a time, in the order that you made them. Cloud files and Cloud Saves share the same queue.
 - **Compress** adds a small head to the file, so only SteamCore can read it. **Read Cloud File** sees by itself if a file is compressed. Leave it off for a file that another program or an older version of your game must read.
+- If the player changes Steam account while a node works, it ends through **On Failure** with the result **Account Changed**. A read gives no data. After a write, look at **Info > Steam Can Have File**: when it is on, the earlier account can have the new file.
 - The setting **Use Steam Cloud** is for Cloud Saves. It does not turn off cloud files.
 
 ### Cancel
@@ -584,6 +585,7 @@ The player who reads
 ```
 
 - **Share Cloud File** shares a file that is already in Steam Cloud.
+- If the Steam account changes before Steam has answered, you get no handle. Share the file again when the right player is signed in.
 - A handle is a number. It is not a secret and it cannot be taken back. Share only what everybody may see.
 - When you write the file again, share it again and send the new handle.
 - Set **Max Bytes** when you read files from strangers. A larger file then fails before it is downloaded into memory. 0 means Steam's limit, 200 MB.
@@ -814,7 +816,7 @@ Keep saves small. Large files take time to send, and Steam sends them when the p
 
 ## 18. Good to know
 
-- Wait for **On Success** or **On Saved Locally** before your game quits. If the game closes while it saves, SteamCore finishes the file on the disk first, for at most 10 seconds, and sends it the next time. Your graph gets no answer then.
+- Wait for **On Success** or **On Saved Locally** before your game quits. If the game closes while it saves, SteamCore finishes the files on the disk first, and sends them the next time. It waits about 10 seconds at most for all of them together, also when another program has the files open. The log names a save that was not written, or that may not have been. A disk that does not answer at all can hold the game longer, because Unreal waits for its own threads too. Your graph gets no answer then.
 - Every asynchronous node has the pin **Async Action**. Save it in a variable and call **Cancel** on it to stop the node, for example when the player leaves a menu. **Info: Message** says what had already happened. A save that has begun is finished on the disk.
 - Nodes for the same slot run one at a time, in the order that you called them. Different slots can run at the same time.
 - Compression, checksums and the disk do not stop the game. Unreal writes the object to memory on the game thread, so a very large object can take a moment there, as with Unreal's own nodes.

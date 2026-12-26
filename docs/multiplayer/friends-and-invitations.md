@@ -22,7 +22,7 @@ Let your players see their Steam friends, join them and invite them. The same wi
 
 The list shows the player's Steam friends. SteamCore has no friends system of its own. The list, **SteamCore Social** and `IOnlineFriends` read the same data, so they never show different things.
 
-Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. It has not been tested on real Steam yet.
+Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. The friends list has also been tested on real Steam with two accounts on two computers. There, each computer has been the host while the other one accepted an invitation in the game, declined one, and joined a friend with **Join Friend**. Accepting in the Steam overlay and **Join Game** in Steam's own friends list have not been tested yet.
 
 ## 1. The first invitation
 
@@ -147,6 +147,7 @@ Everyone in a lobby or a match can invite, not only the host. When a button is d
 | Friends Only | Yes | Yes |
 | Private | No | Yes |
 
+- **An invitation does not replace a password.** If the match has one, the friend is asked for it, also when the invitation started the game. The invitation does not contain it, so the host tells the friend. See [Match Passwords](match-passwords.md).
 - **Sent** means that Steam took the invitation, not that the friend has seen it.
 - The same friend can be invited again after 5 seconds.
 - Steam decides what a friend's status shows. A friend who hides it can look offline.
@@ -240,24 +241,26 @@ Pictures are shared between all widgets. At most 256 pictures or 16 MB are kept,
 |---|---|
 | An invitation to a lobby | Shows it and waits for the player's answer |
 | The player accepted in the Steam overlay, or chose Join Game in Steam's friends list | Joins without asking again. Only leaving a current game needs a confirmation |
+| The player accepted an invitation to a dedicated server, or chose Join Game for a friend who is on one | Sends **On Rich Presence Join Requested**, and joins the server. Only leaving a current game needs a confirmation |
 | A join through your own rich presence text | Only sends **On Rich Presence Join Requested**. You decide what to do |
-| An invitation to a dedicated server | Sends Unreal's event for an accepted invitation. Your game joins the server, see [Dedicated Servers](dedicated-servers.md) |
 
-To let friends join this way, set the presence value `connect` with **Set Presence Value**, see [Steam Online Subsystem](../developer-tools/online-subsystem.md). You do not need it when the game uses lobbies.
+On a dedicated server, friends are invited with the same buttons as in a lobby. SteamCore also sets the presence value `connect`, so that friends see **Join Game** in Steam. See [Dedicated Servers](dedicated-servers.md#friends-follow-to-the-server).
+
+For a text of your own, set `connect` with **Set Presence Value**, see [Steam Online Subsystem](../developer-tools/online-subsystem.md). SteamCore never changes your value. You do not need it when the game uses lobbies.
 
 The **Connect** text in the last event comes from outside your game. Never run it as a command, and never give it to **Open Level**.
 
-If your own code or another plugin already handles Unreal's event for an accepted invitation, call **Set Join Accepted Invites** with off when your first menu opens. Otherwise both try to join. Do not call it in the Game Instance's **Event Init**, because the subsystem does not exist yet.
+If your own code or another plugin already joins after an accepted invitation, to a lobby or to a server, call **Set Join Accepted Invites** with off when your first menu opens. Otherwise both try to join. Do not call it in the Game Instance's **Event Init**, because the subsystem does not exist yet.
 
 ### When the invitation starts the game
 
-If the game is not running, Steam starts it with `+connect_lobby` and the number of the lobby. SteamCore reads it once and joins that lobby without asking again.
+If the game is not running, Steam starts it with `+connect_lobby` and the number of the lobby, or with `+connect_server` and the address of the server. SteamCore reads it once and joins without asking again.
 
 This happens when the player is signed in and the first friends component is on the screen. The finished menu is enough if **Show Invites** is on. In your own UI, call **Refresh Friends** in the first menu.
 
-- The editor ignores `+connect_lobby`.
-- A rich presence text on the command line is not read.
-- **This has not been tested on real Steam yet.** Test it before release with two accounts and a build installed from the Steam library.
+- The editor ignores both.
+- Your own rich presence text on the command line is not read.
+- A start with `+connect_lobby` has been tested on real Steam with two accounts, but our test started the game, not Steam. **A game that Steam starts from an invitation, a start with `+connect_server`, and a build installed from the Steam library have not been tested yet.** Test them before release.
 
 ## 9. Input and focus
 
@@ -284,6 +287,9 @@ This happens when the player is signed in and the first friends component is on 
 |---|---|
 | Steam is not available. Start Steam, sign in and try again. | Steam is not running, or local matchmaking is off in the editor |
 | Host or join a game before you invite friends. | The player is not in a lobby or a match |
+| This server does not allow invites. | The server's session has `bAllowInvites` off |
+| This game is on your local network, so Steam friends cannot be invited to it. | Friends find it with a LAN search |
+| Local matchmaking cannot invite friends to a server. | Test it with real Steam |
 | This friend is not in a lobby that you can join. | The lobby is private, or the friend is not in one |
 | This lobby is no longer available. | Everyone has left it |
 | The match has started and does not accept new players. | **Allow Join During Match** is off |
@@ -293,6 +299,7 @@ This happens when the player is signed in and the first friends component is on 
 |---|---|
 | The invitation is seen twice | Turn off **Show Invites** on the menu, or remove your own notification |
 | Nothing is shown during a match | Add **SteamCore Invite Notification** to a widget that is on the screen during the match |
+| Accept leads nowhere, and the match has a password | The question is not on the screen. Put **SteamCore Password Prompt** beside the notification |
 | The buttons cannot be clicked | Show the cursor in **On Shown**, see section 3 |
 | Accept in Steam does nothing during a match | The player must confirm, but nothing asks. Show a notification, or handle **On Confirm Leave** |
 | The game joins twice after Accept in Steam | Two systems handle the event. See **Set Join Accepted Invites** in section 8 |

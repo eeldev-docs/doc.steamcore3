@@ -1,6 +1,6 @@
 ---
 sidebar_label: Diagnostics
-sidebar_position: 2
+sidebar_position: 3
 format: md
 ---
 
@@ -28,7 +28,7 @@ Diagnostics only reads. It does not start Steam, log in, change your settings, c
 | Network | Which net driver is used? Do the Steam sockets listen, or what do they wait for? Which route, ping, packet loss and send queue does each connection have? Why did the last one end? |
 | Operations | What happened, and in which order? |
 | Stats & Achievements | Are the stats ready, what waits to be stored, and what did Steam answer? |
-| Features | Which of voice chat, cloud saves, cloud files, authentication, game server, server list, inventory, leaderboards, Workshop, Steam Input, HTTP, the HTML browser, friends, Unreal's online service, the local network, bound Steam events, player access and the networking calls does the game use, and in what state are they? |
+| Features | Which of voice chat, cloud saves, cloud files, authentication, match password, game server, server list, inventory, leaderboards, Workshop, Steam Input, HTTP, the HTML browser, friends, Unreal's online service, the local network, bound Steam events, player access and the networking calls does the game use, and in what state are they? |
 
 Choose a player above the page, or **Everyone**. Operations can also be filtered by category, by name and with **Only problems**.
 
@@ -39,7 +39,8 @@ Choose a player above the page, or **Everyone**. Operations can also be filtered
 | Voice chat | If the microphone is on, which channels are ready, how many listen and talk, muted players, and packets that were sent, received, lost, too late or refused |
 | Cloud saves | If Steam Cloud can be used and why not, the number of saves, saves that wait for the cloud, conflicts, damaged saves and the space that is left |
 | Cloud files | If Steam Cloud can be used and why not, the number of files and their size, the bytes written and read, shared files, operations that failed or were cancelled, and the space that is left. File names are never shown |
-| Authentication | Tickets and players that are waiting, verified, refused or timed out |
+| Authentication | How this server verifies players, logins that wait before entry, and tickets and players that are waiting, verified, refused or timed out. On an IP server that lets anybody claim any Steam ID, the section says which setting to turn on |
+| Match password | If the player's own match is open, protected or waits for a new password, the net driver, players who wait, were let in or were refused, blocked players, the latest reason and the time it took. For a player who joins: how far the question has come and why it ended. Never the password |
 | Game server | The state of the login, if the server is listed and listens through Steam, players, rules and failed logins |
 | Server list | The state of the search, servers in the list, servers that answered, that were silent or that the filter left out |
 | Inventory | If the items are loaded, the number of items and definitions, requests that wait or failed, and icons that failed |
@@ -54,7 +55,7 @@ Choose a player above the page, or **Everyone**. Operations can also be filtered
 | Player access | Banned players, reserved places, if the game has a join rule, players that were checked, refused and removed, and the latest reason. Steam IDs and your reasons are not shown |
 | Networking calls | The relay network, connections, listen sockets, message sessions and received messages of the game's own calls. SteamCore's own connections are counted on a row of their own |
 
-In local Play In Editor some of these need real Steam. The section then says so as information, and it is not counted as a problem. Sound, file contents, tickets, web addresses and the names of saves and items are never shown here.
+In local Play In Editor some of these need real Steam. The section then says so as information, and it is not counted as a problem. Sound, file contents, tickets, passwords, web addresses and the names of saves and items are never shown here.
 
 ## 3. The lobby is not the match
 
@@ -117,7 +118,7 @@ Copy and Export JSON replace personal data with names such as **Player 1**, **Lo
 | Names of known services and net drivers | IP addresses, map names and file paths |
 | Steps, results, result codes and times | Messages in free text and chat |
 | Ping, packet loss and queues | Stat names and values |
-| Names of Steam functions | Keys, tokens, tickets and the command line |
+| Names of Steam functions | Keys, tokens, tickets, passwords and the command line |
 | For each feature: its state, numbers and yes or no | Voice, the content of files, save names, item names, server names, web addresses and the text of a problem |
 
 The window itself shows names, Steam IDs and addresses. Think of that before you share a picture of it.

@@ -19,7 +19,7 @@ These are the nodes that make everyday Steam work short: react to a Steam callba
 
 Do you come from SteamCore PRO? Section 10 has a table with every node and what to use instead.
 
-The nodes are built and compiled in Unreal Engine 5.9. Their automatic tests use a stand-in for Steam. They have not been tested on real Steam yet.
+The nodes are built and compiled in Unreal Engine 5.9. Their automatic tests use a stand-in for Steam. On real Steam, **Server Travel** has moved the host and a guest to a new map, with two accounts on two computers in a Development build on Windows. **Get Ping Data** has also been tested there. Our test called both from C++, not from a Blueprint. **Bind Steam Callback**, the nodes with a typed **Value**, **SteamCore Player Access** and most of the other nodes have not been tested on real Steam yet.
 
 ## 1. A first example
 
@@ -150,6 +150,10 @@ For a list, write the texts with a semicolon between them: `Arena;Harbour`.
 
 Steam itself compares Integer, Byte and Enum values, and texts and Booleans with **Equal** and **Not Equal**. SteamCore compares Integer64, Float and lists afterwards, in the sessions that Steam sent. Such a search can therefore miss a session when many are open. Use a filter that Steam compares for the most important value.
 
+### How far away
+
+**Distance** in the search options tells Steam how far from the player it searches for lobbies. **Worldwide** is the default. **Close** and **Default** search near the player, and **Far** searches about half the world. A dedicated server or a LAN game has no distance, so the option is not used there.
+
 ### Names
 
 - A name can be 255 bytes. Upper and lower case do not matter.
@@ -252,7 +256,8 @@ On Bans Changed (SteamCore Player Access)
 - **Your join rule must answer at once.** It cannot wait for a web server. The player sees the text that you return.
 - **Let the server decide.** When a player presses a kick button, send it to the server with a Server event, and check there that this player may do it.
 - The checks run before Unreal lets the player in. Your game mode's own **PreLogin** still runs, and so does Unreal's check for a full server.
-- With **SteamCore3SocketsNetDriver**, Steam has already proved which account the connection belongs to. With Unreal's IP driver, a changed game can say another Steam ID. Turn on **Verify Player Tickets** there. See [Steam Authentication](../multiplayer/authentication.md).
+- **If your game mode is written in C++ and overrides `PreLogin`, call `Super::PreLogin`.** Bans, reserved places and the join rule are checked there. Without the call, SteamCore checks them just after the player has entered and removes a player who may not be there, and the log says so once. The Steam check before entry does not depend on it.
+- With **SteamCore3SocketsNetDriver**, Steam has already proved which account the connection belongs to. With Unreal's IP driver, a changed game can say another Steam ID. Turn on **Verify Players Before Entry on IP** there. See [Steam Authentication](../multiplayer/authentication.md).
 - A player without a Steam ID, for example in a game on the [local network](../multiplayer/lan-multiplayer.md), cannot be banned by Steam ID.
 
 ### Keep data through a travel
@@ -387,7 +392,7 @@ Everything here is a new name. SteamCore 3 has no redirects from PRO, so an old 
 | Is Remote Player Talking, Is Local Player Talking | **Is Player Talking by Player State**, or **Is Player Talking** with a Steam ID | |
 | Get Audio Input Devices, Update and Get Voice Input Device | **Get Microphones**, **Set Microphone**, **Get Microphone** | Windows only. The change works at once |
 | Set and Get Microphone Input Gain | **Set Microphone Gain**, **Get Microphone Gain** | For a microphone chosen in the game. Steam has no gain for its own |
-| Microphone Level Meter | **Start Microphone Test** and **Input Level** in **Get Status** | |
+| Microphone Level Meter | **Start Microphone Test**, and **Input Level** and **Input Peak** in **Get Status** | Both use the scale -60 dB to 0. The floor and the fall time cannot be changed |
 
 More about voice is in [SteamCore Voice Chat](../multiplayer/voice-chat.md).
 
@@ -398,6 +403,7 @@ More about voice is in [SteamCore Voice Chat](../multiplayer/voice-chat.md).
 | Is Steam Available | **Is Steam Ready** | Asks for this game instance |
 | Is Steam Server Initialized | **Is Server Logged on** on **SteamCore Game Server** | |
 | Listen for Steam Messages | **Get Steam Status**, and [Steam Diagnostics](../getting-started/diagnostics.md) in the editor | The text says what is wrong and what to do |
+| Steam Editable Text Box | **SteamCore Text Box** in the UMG Palette | See [Steam Utilities](../steam-features/utilities-and-screenshots.md) |
 | Listen for Controller Change | **Bind Steam Callback** with **On Steam Input Device Connected** and **Disconnected** | See [Steam Input](../steam-features/steam-input.md) |
 | From Unix Timestamp | Unreal's own **From Unix Timestamp** | Times from SteamCore 3 are already dates |
 | String to Bytes, Bytes to String | **Text To Networking Message**, **Networking Message To Text** | UTF-8, so all languages work. The bytes can be used everywhere, not only in messages |

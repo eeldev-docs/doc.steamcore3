@@ -16,7 +16,7 @@ Let players on the same local network find each other and play together without 
 | C++ | `IOnlineSession` with `bIsLANMatch` and `bIsLanQuery` | 5 |
 | A dedicated server on the local network | `-SteamCoreLan` | 6 |
 
-This version is built in Unreal Engine 5.9. It has automatic tests with a made-up network, and it has been run as separate processes on one computer, with a player who hosts and with the editor started as a dedicated server. **It has not been run between two real computers yet**, so test it well before you release.
+This version is built in Unreal Engine 5.9. It has automatic tests with a made-up network, and it has been run as separate processes on one computer, with a player who hosts and with the editor started as a dedicated server. Matches where a player hosts, open and with a password, have also been run between two real computers on one network. **A dedicated server has not been run between two computers yet**, so test it well before you release.
 
 You need the **SteamCore 3** plugin with **DefaultPlatformService** set to `SteamCore3`. [SteamCore 3 Project Setup](../getting-started/project-setup.md) sets it up.
 
@@ -40,6 +40,8 @@ A game instance is in a Steam session or in a LAN session, never in both. SteamC
 A LAN player has an ID like `LAN-` followed by 32 characters. It is random and new each time the game starts. It can never be mistaken for a Steam ID, and a Steam session never accepts it.
 
 But it proves nothing. Everybody on the network can join, and the traffic can be read by others on the network. Do not use the ID for bans, purchases or saved progress.
+
+A host who wants to choose who comes in can use a password. It works on LAN without Steam, and it is never sent over the network. The game itself is still not encrypted. See [Match Passwords](match-passwords.md).
 
 ### What works where
 
@@ -313,7 +315,8 @@ There is nothing to restart. A LAN session must be closed before a Steam session
 - A host answers a limited number of questions per second.
 - Text from the network is only shown, never run as a command. Do not show it as rich text.
 - A LAN map lets in only players with a LAN ID from a local address. A Steam map never does.
-- **Verify Player Tickets** is about Steam players and does not apply to LAN games. On a Steam server with the **IP** net driver, that check is finished shortly *after* the player has come in. See [Steam Authentication](authentication.md).
+- The answer to a search says that a game has a password, and nothing more about it.
+- **Verify Players Before Entry on IP** and **Verify Player Tickets** are about Steam players and do not apply to LAN games. A LAN game works without Steam, so nobody proves who a player is. **Get Player Check** then says **Lan Without Steam**. See [Steam Authentication](authentication.md).
 
 ## 12. Differences from SteamCore PRO
 

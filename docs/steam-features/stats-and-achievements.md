@@ -19,7 +19,7 @@ Count things for a player, store them on Steam, and unlock and show achievements
 | The achievements of a friend | **Read Player Achievements** | No |
 | Unreal's own achievement nodes and `IOnlineAchievements` | The online service **SteamCore3**, see section 9 | No |
 
-This version is built and tested in Unreal Engine 5.9 with local matchmaking. It has not been tested on real Steam yet.
+This version is built and tested in Unreal Engine 5.9 with local matchmaking. Reading INT stats and achievements has been tested on real Steam. FLOAT and AVGRATE stats, saving stats and unlocking achievements have not been tested there yet.
 
 ## 1. A minimal example
 
@@ -344,7 +344,7 @@ With **Enable Local Matchmaking in PIE** on, every window has its own local play
 
 A local player can read the achievements of another local player with **Read Player Achievements**. Only what the other player has stored is shown, as on Steam. A player who is not in the game has nothing to read, and the call fails.
 
-Leaderboards have local test data too, see [Steam leaderboards](./leaderboards.md#11-in-the-editor).
+Leaderboards have local test data too, see [Steam leaderboards](leaderboards.md#11-in-the-editor).
 
 **Play In Editor does not show that your achievements work on Steam.** Test them as in section 12.
 

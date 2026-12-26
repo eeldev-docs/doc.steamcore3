@@ -16,8 +16,9 @@ Show the button that is bound right now, with the icon of the controller in the 
 | Your own actions, action sets and layers in Steam | **SteamCore Input** | No |
 | The actions of Steam in Enhanced Input | **On Forward Action**, see section 6 | No |
 | Prompts that are completely yours | **Get Action Prompt** and **On Prompts Changed** | No |
+| A text field that opens Steam's keyboard in Big Picture and on a Steam Deck | **SteamCore Text Box** in the UMG Palette, see [Steam Utilities](utilities-and-screenshots.md) | No |
 
-Nothing in this feature runs before your game asks for it. This version is built for Unreal Engine 5.9. It has not been tested with real controllers and real Steam yet.
+Nothing in this feature runs before your game asks for it. This version is built for Unreal Engine 5.9. On real Steam, starting Steam Input and reading the names and icons of buttons have been tested without a controller. Real controllers, your own actions and Steam's keyboard have not been tested yet.
 
 ## 1. A minimal example
 
@@ -490,6 +491,7 @@ In C++ you can give SteamCore controllers from another place, for example for au
 6. Use two controllers of different types with two local players. Each player sees the own icons.
 7. Try a controller without a layout for your game, and a type that you have not made a layout for.
 8. Test on a Steam Deck if your game supports it.
+9. In Big Picture or on the Steam Deck, move to a text field with the controller. Steam's keyboard opens by the field and does not cover it. Write something, and leave the field. The keyboard closes.
 
 ## 12. When something does not work
 

@@ -21,7 +21,7 @@ Send your own data between players through Steam: messages, connections, dedicat
 | Know the ping before the players connect | **Get Local Ping Location** and **Estimate Ping Time from Local Host** | 8 |
 | Keep an old game with `ISteamNetworking` running | The nodes marked **(Deprecated)** | 11 |
 
-This version is built in Unreal Engine 5.9. It has not been tested on real Steam yet.
+This version is built in Unreal Engine 5.9. Messages and connections between two players have been tested on real Steam with two accounts. Section 15 lists what has not been tested.
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up.
 
@@ -110,7 +110,7 @@ When the player joins
       On Failure  > Print String (Info.Message)
 ```
 
-In a lobby, **Get Lobby Owner** gives you the host's Steam ID.
+In a lobby, **Get Lobby Owner** gives you the host's Steam ID. Steam can still give an owner after the player has left the lobby, so do not use it to check whether the player is in the lobby. Use **Get Num Lobby Members** and **Get Lobby Member by Index**, and look for the player's own Steam ID.
 
 ### Both players
 
@@ -299,6 +299,7 @@ On Steam Networking Messages Session Request (SteamCoreNetworkingMessagesEvents)
 - The first message from a new player waits until you answer the request. Sending something back to the player also accepts it.
 - Only accept players that you expect. Anybody who owns your game can send a request.
 - The request also comes for players in SteamCore's lobby voice. Accepting them does no harm.
+- A conversation is shared by all channels. If lobby voice has already opened the conversation with a player, no request comes and your messages arrive at once. Check the sender of every message, and do not count on a request for each player.
 - Choose your own channel numbers. Lobby voice uses channel 3303. You find the number under **Project Settings > Plugins > SteamCore 3 > Voice**. If your game reads a channel that voice takes over, SteamCore stops reading it for you and writes a warning.
 - A channel is shared by everything that runs with the same Steam user. If two game instances read the same channel, each message goes to only one of them.
 - **Close Session with User** ends the conversation with a player and never disturbs voice. An idle conversation ends by itself after a few minutes, and the next message starts it again.
@@ -340,6 +341,8 @@ SteamCore reads at most 256 messages per frame, and takes turns between your con
 Four options are only for development, because they turn off protection or invent a ping: **IP Allow Without Auth**, **IPLocal Host Allow Without Auth**, **Unencrypted** and **SDRClient Fake Cluster Ping**. Never ship a game with them.
 
 Options that take a function are refused. SteamCore delivers those answers as events.
+
+**Enable Diagnostics UI** is off. SteamCore turns it off when Steam starts, because a game can crash inside Steam when it closes shortly after a connection has ended while this option is on. Steam's own network window therefore does not show the connections of your game. You can turn the option on with **Set Config Value** while you look for a problem. Do not do that in a game you ship.
 
 ## 6. Dedicated servers
 
@@ -422,6 +425,7 @@ The player, for each lobby in the list
 | **Is Measuring Ping** | If Steam measures now |
 | **Refresh Ping Data** | Starts a new measurement if the data is too old. It is *true* when the data is fresh enough |
 
+- **With Unreal's sessions or the finished menu you do not need this.** The host publishes its location in the lobby by itself, and each search result has the ping in **Ping in Ms**. Use the nodes for lobbies that you make yourself.
 - The result is an estimate in milliseconds. It is -1 when Steam does not know.
 - Measuring takes some seconds the first time, so start it in the menu.
 - Do not measure often. Five minutes is a good **Max Age Seconds**. The player's place in the network does not change during a game.
@@ -509,6 +513,7 @@ Nothing in this guide starts by itself. If you do not use the nodes, no connecti
 
 ## 15. Not tested yet
 
-- Nothing in this guide has been tested on real Steam. Test the parts that you use with two accounts on two computers before release.
-- Dedicated servers, fake IP and Valve's hosted servers have not been run.
+- Messages, sockets, a connection set up with custom signaling, and the older networking calls have been tested between two accounts on real Steam. A connection by IP address has only been tested inside one game on one computer. Not every node has been tested there. Test the parts that you use with two accounts on two computers before release.
+- Dedicated servers and Valve's hosted servers have not been run.
+- For fake IP, real Steam has given the game an address and ports, and a listen socket was opened on one of them. No player has connected to a fake IP address yet.
 - The format of **Get Game Coordinator Server Login** is not described in the Steamworks SDK. It has been compared with the header in Valve's Game Coordinator SDK, and every field, size and offset is the same. It has not been tested with a real login.
