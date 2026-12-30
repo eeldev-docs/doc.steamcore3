@@ -60,7 +60,8 @@
             "install-steamcmd",
             "status",
             "history",
-            "set-appid"
+            "set-appid",
+            "server-files"
           ]
         },
         "success": {
@@ -553,6 +554,29 @@
             }
           ]
         },
+        "serverFiles": {
+          "type": "object",
+          "required": [
+            "file",
+            "bytes",
+            "exists",
+            "downloaded"
+          ],
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "bytes": {
+              "type": "integer"
+            },
+            "exists": {
+              "type": "boolean"
+            },
+            "downloaded": {
+              "type": "boolean"
+            }
+          }
+        },
         "steamCmd": {
           "anyOf": [
             {
@@ -718,6 +742,9 @@
                 "profile": {
                   "type": "integer"
                 },
+                "fullGame": {
+                  "type": "integer"
+                },
                 "expected": {
                   "type": "integer"
                 },
@@ -757,6 +784,12 @@
                         "$ref": "#/$defs/appIdValue"
                       },
                       "game": {
+                        "$ref": "#/$defs/appIdValue"
+                      },
+                      "projectFullGame": {
+                        "$ref": "#/$defs/appIdValue"
+                      },
+                      "gameFullGame": {
                         "$ref": "#/$defs/appIdValue"
                       }
                     }
@@ -817,6 +850,9 @@
                         "type": "integer"
                       },
                       "server": {
+                        "type": "boolean"
+                      },
+                      "demo": {
                         "type": "boolean"
                       }
                     }
@@ -950,6 +986,17 @@
       "properties": {
         "appId": {
           "type": "integer"
+        },
+        "demo": {
+          "type": "object",
+          "required": [
+            "fullGameAppId"
+          ],
+          "properties": {
+            "fullGameAppId": {
+              "type": "integer"
+            }
+          }
         },
         "version": {
           "type": "string"

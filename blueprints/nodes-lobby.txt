@@ -1,0 +1,63 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name="ev_HostChangesMap"
+   CustomFunctionName="HostChangesMap"
+   NodeGuid=67BE5E9A252E3543EE69CE7487D08687
+   CustomProperties Pin (PinId=753549B2AB5B95FE18A84164BC179FE9,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=7BB5C84EFCC9552EB4F79CF1F82D6334,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 867EC90A7976332B0C1152B8BC59A0FF,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="n2"
+   VariableReference=(MemberName="LobbyId",MemberGuid=799180F5504DB7B76DB31B806FE78C98,bSelfContext=True)
+   NodePosX=240
+   NodePosY=91
+   NodeGuid=A129BCB265CE5D1E61C3E30E4E8C44DE
+   CustomProperties Pin (PinId=88B3D99E070683B928ABB7E663D2F346,PinName="LobbyId",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamID'",LinkedTo=(n3 2071BF5621566D02FD579A1803470065,),)
+   CustomProperties Pin (PinId=A42660B46027AD9656BF10A157723F87,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",bHidden=True,)
+End Object
+Begin Object Class=/Script/SteamCore3Nodes.K2Node_SteamCoreSetLobbyValue Name="n3"
+   ValueType=String
+   ResolvedType=String
+   NodePosX=400
+   NodePosY=15
+   NodeGuid=1BEA7EA75EC14A6513229E4A73E3CFA2
+   CustomProperties Pin (PinId=867EC90A7976332B0C1152B8BC59A0FF,PinName="execute",PinType.PinCategory="exec",LinkedTo=(ev_HostChangesMap 7BB5C84EFCC9552EB4F79CF1F82D6334,),)
+   CustomProperties Pin (PinId=8D236B5871A84D9C195170C22239D293,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=2071BF5621566D02FD579A1803470065,PinName="LobbyId",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreTypedValueLibrary:SetLobbyValue:LobbyId", "Lobby Id"),PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamID'",LinkedTo=(n2 88B3D99E070683B928ABB7E663D2F346,),)
+   CustomProperties Pin (PinId=318DC246CF5BF112C744E0D35747B7F6,PinName="Key",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreTypedValueLibrary:SetLobbyValue:Key", "Key"),PinType.PinCategory="string",DefaultValue="Map",)
+   CustomProperties Pin (PinId=423848E0E64AAA7ED3C7807C1EE57D66,PinName="Value",PinFriendlyName=NSLOCTEXT("SteamCoreNodes", "ValuePin", "Value"),PinType.PinCategory="string",DefaultValue="Harbour",)
+   CustomProperties Pin (PinId=42907BEC90DF464F1C23EAC420DBB9CD,PinName="ReturnValue",PinFriendlyName=NSLOCTEXT("SteamCoreNodes", "SetLobbyValueResult", "Success"),Direction="EGPD_Output",PinType.PinCategory="bool",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name="ev_PlayerOpensLobbyList"
+   CustomFunctionName="PlayerOpensLobbyList"
+   NodePosY=237
+   NodeGuid=C700692831155543A43751A7F427AAB2
+   CustomProperties Pin (PinId=ED3AAEC24325F08EE484BC10F40B6701,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=43B2A1164F887DAD13264698BB1FC1FF,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n5 2CF1C0BE83EEDE21DB37F86117D31F4A,),)
+End Object
+Begin Object Class=/Script/SteamCore3Nodes.K2Node_SteamCoreAddLobbyListFilter Name="n5"
+   ValueType=Integer
+   ResolvedType=Integer
+   NodePosX=256
+   NodePosY=252
+   NodeGuid=BA829A346DD735F070952C5280B50189
+   CustomProperties Pin (PinId=2CF1C0BE83EEDE21DB37F86117D31F4A,PinName="execute",PinType.PinCategory="exec",LinkedTo=(ev_PlayerOpensLobbyList 43B2A1164F887DAD13264698BB1FC1FF,),)
+   CustomProperties Pin (PinId=B366B2DB81081EA89BB3C646432D151A,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n6 E076E77BE399B03D509F3998CC48142E,),)
+   CustomProperties Pin (PinId=C5EEAE7DB5C243BFA5468D1E75EEDE76,PinName="Key",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreTypedValueLibrary:AddLobbyListFilter:Key", "Key"),PinType.PinCategory="string",DefaultValue="Level",)
+   CustomProperties Pin (PinId=C6CE4D8FCA579CF717C71289A4FE4974,PinName="Comparison",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreTypedValueLibrary:AddLobbyListFilter:Comparison", "Comparison"),PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCoreAPI.ESteamCoreFilterComparison'",DefaultValue="GreaterOrEqual",)
+   CustomProperties Pin (PinId=FC965265885DC4647DBD4D6E56BEE2F0,PinName="Value",PinFriendlyName=NSLOCTEXT("SteamCoreNodes", "ValuePin", "Value"),PinType.PinCategory="int",DefaultValue="10",)
+   CustomProperties Pin (PinId=776102F044925DDA40C7E079D071755B,PinName="ReturnValue",PinFriendlyName=NSLOCTEXT("SteamCoreNodes", "AddLobbyListFilterResult", "Success"),Direction="EGPD_Output",PinType.PinCategory="bool",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_AsyncAction Name="n6"
+   ProxyFactoryFunctionName="RequestLobbyList"
+   ProxyFactoryClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchmakingRequestLobbyListAction'"
+   ProxyClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchmakingRequestLobbyListAction'"
+   NodePosX=656
+   NodePosY=252
+   NodeGuid=70B3B6528AD2CE9D5144D23285320F90
+   CustomProperties Pin (PinId=E076E77BE399B03D509F3998CC48142E,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n5 B366B2DB81081EA89BB3C646432D151A,),)
+   CustomProperties Pin (PinId=01E24D1368F4630FAE2A2D10DFB8F6E4,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=AC5B6EDEE4D17AE8BD080BF6B9A30E56,PinName="AsyncTaskProxy",PinFriendlyName="AsyncAction",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchmakingRequestLobbyListAction'",)
+   CustomProperties Pin (PinId=FF9CBECD515D34697C6FECA9A8DE01C4,PinName="OnSuccess",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreMatchmakingRequestLobbyListAction:OnSuccess", "On Success"),Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=250EB87C5C7D49D85430753E416E633A,PinName="OnFailure",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreMatchmakingRequestLobbyListAction:OnFailure", "On Failure"),Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=85A1F2133C25AA2201CB89F0C7EA1914,PinName="Info",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreCallInfo'",PinType.bIsReference=True,PinType.bIsConst=True,)
+   CustomProperties Pin (PinId=7202CE42522EF6EF7B186BD6813CAB4A,PinName="Data",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreLobbyMatchList'",PinType.bIsReference=True,PinType.bIsConst=True,)
+   CustomProperties Pin (PinId=084E07D7C9EE35D603BF5898CDA042F8,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+End Object

@@ -1,0 +1,38 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="n1"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay")
+   bOverrideFunction=True
+   NodeGuid=DB6A0D9A016ABEBF0B142F9169CFB99E
+   CustomProperties Pin (PinId=61D89C31187CAB63DEA3C619B3B91960,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay"),)
+   CustomProperties Pin (PinId=C0F549131DA7B7D37DE37B0802870920,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 9BAE097897B81A80626440A64927F4B6,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n2"
+   bDefaultsToPureFunc=True
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.GameplayStatics'",MemberName="GetGameInstance")
+   NodePosX=224
+   NodePosY=76
+   NodeGuid=B2C38723C3A6608B678F76858E4151C5
+   CustomProperties Pin (PinId=9E4A578F3676EED9CABA5CD42CB0A19E,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.GameplayStatics'",DefaultObject="/Script/Engine.Default__GameplayStatics",bHidden=True,)
+   CustomProperties Pin (PinId=EB7E94673B0EDBF24553EF8D9F6FFDD9,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=E9705099375D3480C953D7ABD3CEEDB0,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.GameInstance'",LinkedTo=(n3 DEADA33B8E64E754CB0BB295FC0B0318,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_DynamicCast Name="n3"
+   TargetType="/Script/Engine.BlueprintGeneratedClass'/Game/BP_MyGameInstance.BP_MyGameInstance_C'"
+   PureState=Impure
+   NodePosX=432
+   NodeGuid=4897053ED8FD93F45CCD47DC22496728
+   CustomProperties Pin (PinId=9BAE097897B81A80626440A64927F4B6,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n1 C0F549131DA7B7D37DE37B0802870920,),)
+   CustomProperties Pin (PinId=8581A3379DEA0243DDB359353DE41B84,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n4 C6DD654B08A6F6C6F3E973A8A36956D9,),)
+   CustomProperties Pin (PinId=BA45C2CF725127BAFAEFB97BCA82FBC1,PinName="CastFailed",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=DEADA33B8E64E754CB0BB295FC0B0318,PinName="Object",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",LinkedTo=(n2 E9705099375D3480C953D7ABD3CEEDB0,),)
+   CustomProperties Pin (PinId=6D4F0759C7042ADEF354C9A5185C5104,PinName="AsBP My Game Instance",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/Engine.BlueprintGeneratedClass'/Game/BP_MyGameInstance.BP_MyGameInstance_C'",LinkedTo=(n4 C1CA2CE4E3EECC0FF83E23A84E9E5C91,),)
+   CustomProperties Pin (PinId=F68C78DB8F000D3AB1D76A6F3336FBB2,PinName="bSuccess",Direction="EGPD_Output",PinType.PinCategory="bool",bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n4"
+   FunctionReference=(MemberParent="/Script/Engine.BlueprintGeneratedClass'/Game/BP_MyGameInstance.BP_MyGameInstance_C'",MemberName="WatchRemotePlay",MemberGuid=F462828CB7C4814F912FE045B0B53A77)
+   NodePosX=768
+   NodePosY=-15
+   NodeGuid=192F9AF8A0530A238F636778BB737AC4
+   CustomProperties Pin (PinId=C6DD654B08A6F6C6F3E973A8A36956D9,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n3 8581A3379DEA0243DDB359353DE41B84,),)
+   CustomProperties Pin (PinId=0D88835124453DB4F1070648B49CAA79,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=C1CA2CE4E3EECC0FF83E23A84E9E5C91,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/Engine.BlueprintGeneratedClass'/Game/BP_MyGameInstance.BP_MyGameInstance_C'",LinkedTo=(n3 6D4F0759C7042ADEF354C9A5185C5104,),)
+End Object
