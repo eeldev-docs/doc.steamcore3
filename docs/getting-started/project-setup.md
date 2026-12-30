@@ -17,7 +17,7 @@ Add the plugin first, see [Installation](installation.md).
 ## 1. Quick start
 
 1. Open **Edit > Plugins**, find **SteamCore 3**, turn it on and restart the editor. Project Setup is part of the plugin, so the plugin has to be on first. Do this even if the plugin already looks on, so that the choice is saved in your project file.
-2. Open **Project Settings > Plugins > SteamCore 3**. **Project Setup** is at the top of the page. You find the same page under **Tools > SteamCore 3 > Project Setup**.
+2. Open **Project Settings > Plugins > SteamCore 3**. **Project Setup** is at the top of the page. You find the same page under **Tools > SteamCore 3 > Project Setup**. The **SteamCore 3** button in the toolbar of the level editor opens the same menu.
 3. Choose **Configure Project…**
 4. Select **Local multiplayer in PIE**. Select **Steam multiplayer** as well if you want to prepare the project for Steam now. You can do that later too.
 5. Choose **Review Changes** and read what will be changed.
@@ -25,6 +25,8 @@ Add the plugin first, see [Installation](installation.md).
 7. After the restart the page says **The setup is active after the restart** and **Local multiplayer in PIE: Ready to try**. Choose **Try Local Multiplayer** and follow the steps there.
 
 Local multiplayer needs no Steam account, no App ID of your own and no running Steam client.
+
+If your game used **SteamCore PRO** before, read [Moving from SteamCore PRO](moving-from-steamcore-pro.md) first. SteamCore 3 does not read its settings.
 
 ![Project Setup after restarting the editor](./images/passed.png)
 
@@ -42,6 +44,8 @@ Local multiplayer needs no Steam account, no App ID of your own and no running S
 | Ready to try | Local multiplayer can be used now |
 | Configured, not verified | The settings for Steam are in place. Only a packaged game with two Steam accounts shows that the connection works |
 | Steam is turned off, not verified | The settings are in place, but **Initialize Steam** is off, so the game does not connect to Steam when it starts |
+
+If you chose only Steam and its settings are in place, the next step is to test a packaged game with two Steam accounts. **Local multiplayer in PIE** then still says **Needs setup**. That is not an error. Choose **Configure Project** if you want local multiplayer too.
 
 Open a row in the list to see its effect, the value now, the expected value and what to do. **Technical details** shows three things that are easy to mix up:
 
@@ -63,8 +67,15 @@ For the net driver there is one more difference. A driver can be installed, it c
 | Online service | `DefaultPlatformService=SteamCore3` |
 | Game network driver | `SteamCore3SocketsNetDriver`, with `IpNetDriver` as the fallback |
 | Conflicting plugins | No other plugin that connects to Steam |
-| Local matchmaking in PIE | **Enable Local Matchmaking in PIE** is on, if you want to test in the editor |
+| Local matchmaking in PIE | **Enable Local Matchmaking in PIE** is on, if you want to test in the editor without Steam. See [Local matchmaking](local-matchmaking.md) |
 | Maps in the packaged game | Your menu map and your match maps are in the packaging list. You check this yourself |
+| App ID of the dedicated server | Only shown when the project has a packaged or built server. `steam_appid.txt` with your App ID is beside each server program. If Steam starts your server, you do not need the file. The wizard does not write it |
+
+The wizard looks for servers in `Binaries` and in `Saved/StagedBuilds`. If you packaged the server to another folder, check the file there yourself. [Dedicated Servers](../multiplayer/dedicated-servers.md#the-app-id-of-the-server) explains when a server needs it.
+
+### Dedicated server on Linux
+
+Expand this part under the checks if you make a dedicated server for Linux. **Get Steam Server Files** downloads Valve's file `steamclient.so` to your project, and the file is then added every time you package a Linux server. See [Dedicated Servers](../multiplayer/dedicated-servers.md#a-server-on-linux).
 
 ## 3. What the wizard changes
 
@@ -92,7 +103,9 @@ The wizard never changes:
 
 - the engine, other plugins, your maps, your packaging list or your Play settings,
 - **Initialize Steam**, because it can be off on purpose,
-- files that are write-protected or not checked out. It tells you what to do instead.
+- files that are write-protected. It tells you what to do instead.
+
+If a file is writable but not checked out in your source control, the wizard says so before you choose **Apply Changes**, and can still write it. It only knows this when the editor is connected to a source control that uses check out and already knows the state of the file.
 
 ## 4. In a project that already has network settings
 
@@ -122,7 +135,8 @@ The wizard leaves the drivers alone and explains why when it cannot be sure, for
 Only one plugin in a game can own the connection to Steam. Project Setup looks for Unreal's **OnlineSubsystemSteam**, **SteamSockets**, **SteamShared** and **SteamController**, and for **SteamCorePRO**. It also finds a plugin that is on only because another plugin needs it.
 
 - Unreal's general plugins **OnlineSubsystem** and **OnlineSubsystemUtils** are needed and stay on.
-- The wizard offers to turn off one of Unreal's four Steam plugins only when your project file turns it on with a plain entry, no other plugin needs it and your C++ code does not mention it. In other cases it explains what to change under **Edit > Plugins**.
+- The wizard offers to turn off one of Unreal's four Steam plugins only when your project file turns it on with a plain entry, no other plugin needs it and none of your build files (`*.Build.cs` and `*.Target.cs`) mentions it. In other cases it explains what to change under **Edit > Plugins**. A plain entry has only `Name`, `Enabled`, `Description` and `MarketplaceURL`. An entry with any other field, such as a rule for certain platforms or `Version`, is left to you. An entry that does not apply to the platform of your editor is not counted as a conflict and does not ask for a restart.
+- **The wizard does not search your C++ code.** Search it yourself for code that asks for a service by name, for example `IOnlineSubsystem::Get("Steam")` or `SteamController`. Such code gets nothing when the plugin is off.
 - SteamCorePRO is always up to you, because your Blueprints can use its nodes.
 
 ## 5. Backups
@@ -140,7 +154,7 @@ If a file did not exist before, the backup says so, and restoring removes the fi
 ## 6. Restore a backup
 
 1. Choose **Restore Backup…** on the Project Setup page.
-2. Select a backup. The newest is first. You see its date, its files and what would change now.
+2. Select a backup. The newest is first. You see its date, its files and what would change now. Each backup has a number, so the order is right even if the clock of the computer has been changed. Backups from earlier versions have no number. They can still be restored, and they come after the numbered ones.
 3. Choose **Restore These Files** and restart the editor.
 
 The files as they are just before the restore are saved in a new backup, so a restore can be undone too.
@@ -153,7 +167,7 @@ If you have run the wizard several times, restore the newest backup first and co
 
 Unreal reads the online service, the net drivers and the plugins when the editor starts. After a change the page therefore says **Restart required**, and the wizard does not try to switch anything in the running editor.
 
-- **Restart Editor** closes the editor and opens the project again. Unreal asks about unsaved work first. If you choose Cancel there, the editor stays open, and the changes are saved and used the next time it starts.
+- **Restart Editor** closes the editor and opens the project again. Unreal asks about unsaved work first. If you choose Cancel there, the editor stays open, and the changes are saved and used the next time it starts. The button is off while a play session is running.
 - **Restart Later** goes back to the status page.
 
 After the restart the editor checks the result once and shows it on the page and in the Output Log. The check does not contact Steam and opens no window.
@@ -166,10 +180,10 @@ After the restart the editor checks the result once and shows it on the page and
    - drag **SteamCore Multiplayer Menu** from the UMG Palette into your own widget and add the match map to **Maps**, or
    - call **Show Steam Multiplayer Menu** from **Event BeginPlay** in the Level Blueprint and choose the match map as **Map**.
 2. Open the menu next to the Play button. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**. In **Advanced Settings**, keep **Run Under One Process** on and **Launch Separate Server** off.
-3. Press Play. Each player gets a window and a name, for example Alice and Bob.
-4. Alice chooses **Host Game** and then **Host**. That window opens the match map.
-5. Bob chooses **Find Games**, selects Alice's match and chooses **Join**. Both are now in the same match.
-6. Open the menu again in the match, for example with the same node on a key, and choose **Leave Game**. Then let Bob host and Alice join.
+3. Press Play. Each player gets a window and a name, for example **Player 3F2A**.
+4. In the first window, choose **Host Game** and then **Host**. That window opens the match map.
+5. In the second window, choose **Find Games**, select the match and choose **Join**. Both are now in the same match.
+6. Open the menu again in the match, for example with the same node on a key, and choose **Leave Game**. Then let the second window host and the first one join.
 
 Use **Play Standalone**, not **Play As Listen Server**. With a listen server Unreal connects the players before your menu is shown. That is good for testing gameplay, but Host, Find and Join are never used.
 
@@ -182,7 +196,8 @@ Local matches connect with `IpNetDriver` on this computer. They show that your m
 **Configured, not verified** means that the settings are right. This is still yours to do:
 
 - [ ] Use your own App ID. With 480, searches can find sessions from other developers.
-- [ ] Add the menu map and every match map to **Project Settings > Packaging > List of maps to include in a packaged build**.
+- [ ] Add the menu map and every match map to **Project Settings > Packaging > Advanced > List of maps to include in a packaged build**.
+- [ ] Set **Project Settings > Maps & Modes > Game Default Map** to your menu map.
 - [ ] Keep **Initialize Steam** on, or start Steam from your game.
 - [ ] Package the game and test it with two Steam accounts on two computers. Section 9 in [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md) describes what the test needs.
 
@@ -210,6 +225,8 @@ DefaultPlatformService=SteamCore3
 bSimulateInPIE=True
 ```
 
+The name of the key is old. It turns on local matchmaking.
+
 **3. The net driver, for a game on Steam.** What you write depends on your project. Search the file for `NetDriverDefinitions` first.
 
 *There are no lines with `NetDriverDefinitions`, or only lines for other drivers.* Add these two lines at the end of the section. Create the section if it does not exist:
@@ -222,7 +239,7 @@ bSimulateInPIE=True
 
 *There already is a line for `GameNetDriver`.* Change only `DriverClassName` and `DriverClassNameFallback` in that line. Leave the rest of the line, the other drivers and any `ClearArray` as they are.
 
-*There are lines in `[/Script/Engine.GameEngine]` too.* That section is only read by the packaged game, and it replaces the whole list from `[/Script/Engine.Engine]`. Make the same change there.
+*There are lines in `[/Script/Engine.GameEngine]` too.* That section is only read by the packaged game, and it replaces the whole list from `[/Script/Engine.Engine]`. Make the same change there. Project Setup shows a note at **Game network driver** when that list lacks Unreal's `BeaconNetDriver` or `DemoNetDriver`. Online beacons need the first one and replays need the second. If your game uses either of them, move the lines to `[/Script/Engine.Engine]`, where Unreal has its own list. The wizard does not move them for you.
 
 Do not paste a block with `!NetDriverDefinitions=ClearArray` into an existing project. It removes every net driver that is not listed again after it.
 
@@ -248,7 +265,7 @@ Keep `IpNetDriver` as the fallback. Local matches in the editor use it.
 | Unreal has changes that are not saved yet | Save or discard them in Project Settings or in the Plugins window, then choose **Check Again** |
 | **A file has changed since you reviewed the changes** | Nothing was written. Look at the new differences and choose **Apply Changes** again |
 | The App ID is not valid | An App ID is a whole number from 1 to 2147483647. You find it in Steamworks. It is not a secret, and SteamCore 3 never asks for a Steam Web API key here |
-| Bob finds no games in the editor | See section 10 in [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md) |
+| The second window finds no games in the editor | See section 10 in [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md) |
 
 ## 12. Good to know
 

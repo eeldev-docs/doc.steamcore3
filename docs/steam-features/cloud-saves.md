@@ -15,6 +15,7 @@ Save the player's progress on the computer and in Steam Cloud, and continue on a
 | Let the player choose when two computers have different saves | **Resolve Steam Cloud Conflict** | No |
 | Bring back an earlier save | **Restore Game from Backup** | No |
 | Read saves from an older version of your game | The interface **SteamCore Cloud Save Game** | No |
+| Continue in the full game with a save from the demo | **Load Game from Another App**, see section 11 | No |
 | Know if Steam Cloud can be used, and how much space is left | **Get Steam Cloud Status**, **Get Steam Cloud Quota** | No |
 | Your own files in Steam Cloud, for example a level or settings | **Write Cloud File**, **Read Cloud File**, see section 14 | No |
 | Let other players read a file | **Write Shared Cloud File**, **Read Shared Cloud File**, see section 14 | No |
@@ -41,6 +42,10 @@ When the player saves
       On Failure         > Print String    Info: Message
 ```
 
+![Blueprint graph: A minimal example, When the player saves, part 1 of 2](images/bp-cloud-save-1.png)
+
+![Blueprint graph: A minimal example, When the player saves, part 2 of 2](images/bp-cloud-save-2.png)
+
 3. Load:
 
 ```text
@@ -53,7 +58,11 @@ When the player continues
       On Failure    > Print String    Info: Message
 ```
 
-In the editor the save goes to **On Saved Locally**, because local matchmaking has no Steam Cloud. The message says so. **Load Game from Steam Cloud** finds the save again, also after you have restarted the editor.
+![Blueprint graph: A minimal example, When the player continues, part 1 of 2](images/bp-cloud-load-1.png)
+
+![Blueprint graph: A minimal example, When the player continues, part 2 of 2](images/bp-cloud-load-2.png)
+
+In the editor the save goes to **On Saved Locally**, because the editor has no Steam Cloud without Steam. The message says so. **Load Game from Steam Cloud** finds the save again, also after you have restarted the editor.
 
 - The nodes wait for the disk and for Steam. Place them in an event graph, not in a function.
 - The values are copied when the node starts. You can change or reuse the object at once.
@@ -71,7 +80,7 @@ There are three places, and a game often mixes them up. **Info** has one value f
 | Accepted by Steam | Steam has the save and sends it in the background. It is not a proof that it has left the computer |
 | Seen on Another Computer | The save has been on another computer. It was made there, or a save that was made from it there has come back |
 
-Steam does not tell a game when an upload is finished, so no plugin can tell you either. SteamCore says what is known and never more. **Info: Message** has the same thing in words that you can show to the player.
+Steam does not tell a game when an upload is finished, so no plugin can tell you either. SteamCore says what is known and never more. **Info: Message** has the same thing in words, for you as the developer. Write your own text for the player from **Info: Result** in section 3.
 
 Steam fetches files before the game starts and sends them at the latest after the game has closed. A player who turns off the computer at once can come to the other computer before the save does. Section 4 is about that.
 
@@ -103,7 +112,7 @@ A save can be written on this computer and still give for example **Quota Exceed
 
 ## 4. Two different saves
 
-The player plays on the desktop without a network. Then on the laptop. Now there are two saves, and only the player knows which one to keep. SteamCore never chooses and never writes over one of them.
+The player plays on the desktop without a network. Then on the laptop. Now there are two saves, and only the player knows which one to keep. SteamCore asks when neither save was made from the other.
 
 ```text
 On Conflict (Info)
@@ -119,13 +128,19 @@ When the player has chosen
       On Failure    > Print String    Info: Message
 ```
 
+![Blueprint graph: Two different saves, On Conflict (Info), part 1 of 2](images/bp-cloud-conflict-1.png)
+
+![Blueprint graph: Two different saves, On Conflict (Info), part 2 of 2](images/bp-cloud-conflict-2.png)
+
 - The save that was not chosen is kept as a backup on this computer, see section 7.
 - The game can go on without an answer. Each new save is written on this computer, and **Load Game from Steam Cloud** with **Only This Computer** on reads it. Ask again when the player opens the menu.
 - **Saved at** is in UTC, and it comes from the clock of the computer that saved.
 - The save in the cloud can also be damaged, gone or deleted on another computer. **Info: Message** then says so. **Keep This Computer** sends the save on this computer again. When the save is gone or deleted, **Use Steam Cloud** deletes it here too.
 - The save on this computer can be damaged between the question and the answer. **Keep This Computer** then restores the newest backup, sends nothing and goes to **On Failure** with the result **Conflict**. Show both saves again, because the player chose another one.
+- Each save remembers the 16 saves before it. If one computer has its own save and the other computer is more than 16 saves ahead, SteamCore cannot see that they are different. The newer save is then used without a question, and the old one is kept as a backup. With **Backups** set to 0 there is no backup.
+- The player can get a question again after an earlier choice, for example when a third computer still has an old save.
 
-Steam can show its own question about different files before the game starts. The player chooses there which files Steam keeps. SteamCore still has the save on this computer, so the game can ask once more. That is on purpose: nothing disappears without a question.
+Steam can show its own question about different files before the game starts. The player chooses there which files Steam keeps. SteamCore still has the save on this computer, so the game can ask once more. That is on purpose.
 
 ## 5. A menu with saves
 
@@ -137,6 +152,8 @@ When the menu opens
             > Break SteamCoreCloudSave
             > add a row: Slot Name, State, Description, Saved at
 ```
+
+![Blueprint graph: A menu with saves, When the menu opens](images/bp-cloud-list.png)
 
 The list has the saves on this computer and those in Steam Cloud, the newest first. Nothing is loaded, so it is quick also with large saves.
 
@@ -172,6 +189,8 @@ When the player deletes
       On Failure           > Print String    Info: Message
 ```
 
+![Blueprint graph: Delete a save, When the player deletes](images/bp-cloud-delete.png)
+
 - The backups on this computer are deleted too. Ask the player first.
 - **On Conflict** means that Steam Cloud has a save that the player may not have seen. Call the node again with **Delete in Conflict** on to delete both.
 - A deleted save does not come back from another computer. SteamCore leaves a small mark in the slot, and the other computer deletes its copy when it sees the mark. It keeps that copy as a backup.
@@ -202,6 +221,8 @@ When the player has chosen a backup
       On Success  > Load Game from Steam Cloud
 ```
 
+![Blueprint graph: Backups and damaged files, Does Game Exist in Steam Cloud Slot Name: Slot 1](images/bp-cloud-backup.png)
+
 The save that was there becomes a backup, so the player can change their mind. Give autosaves a slot of their own. Otherwise they push out the backups.
 
 Backups are not sent to Steam Cloud and use no quota.
@@ -221,6 +242,8 @@ Migrate Save (From Version, To Version)
   > Return Node                    Return Value: on
 ```
 
+![Blueprint graph: New versions of your game, Migrate Save (From Version, To Version)](images/bp-cloud-migrate.png)
+
 - Return off if you cannot convert the save. The node goes to **On Failure** with **Migration Failed**, and the save on the disk is unchanged.
 - **Migrated from Version** in **Info** has the old number. The converted save is written the next time your game saves.
 - One node handles every step. Check **From Version** and do each step that the save needs, the oldest first.
@@ -235,8 +258,7 @@ Your graph is the same with and without Steam Cloud. **Get Steam Cloud Status** 
 | Availability | Meaning |
 |---|---|
 | Available | Steam Cloud is used |
-| Simulated | You play in the editor with local matchmaking |
-| Steam Not Ready | Steam is not running, or the player is not signed in |
+| Steam Not Ready | Steam is not running, you play in the editor with local matchmaking, or the player is not signed in |
 | Turned Off for Account | The player has turned off Steam Cloud in Steam, for all games |
 | Turned Off for App | The player has turned it off for your game, or it is not set up in Steamworks |
 | No Quota | The app has no space in Steam Cloud. See section 11 |
@@ -244,6 +266,18 @@ Your graph is the same with and without Steam Cloud. **Get Steam Cloud Status** 
 | Dedicated Server | A server has no Steam Cloud. The saves are kept on the server's disk |
 
 **Enabled for Account** and **Enabled for App** show the two switches that the player has. SteamCore never changes them. **Message** is a sentence that you can show.
+
+This tells the player where the saves are:
+
+```text
+Event Construct
+  > Get Steam Cloud Status     Target: Get SteamCoreCloudSubsystem
+  > Branch                     Availability equals Available
+      True  > Set Text         Saves are kept in Steam Cloud
+      False > Set Text         Message
+```
+
+![Blueprint graph: Event Construct](images/bp-more-cloudstatus.png)
 
 ### Send what waits
 
@@ -269,11 +303,13 @@ When the player wants one
   > Import Game Saved without Steam        Slot Name: Slot 1
 ```
 
+![Blueprint graph: One folder for each player, When Steam is ready](images/bp-cloud-withoutsteam.png)
+
 The slot must be empty in the account. Otherwise nothing is changed, and **Message** says so.
 
 ### In the editor
 
-With local matchmaking each player in the editor has saves of its own, and they are there the next time you play. Nothing reaches Steam. The files are in `Saved/SteamCore3/CloudSaves` in your project. Delete that folder to start from the beginning.
+With local matchmaking the saves are kept on this computer, as for a game without Steam, and all windows share them. Nothing reaches Steam. The files are in `Saved/SteamCore3/CloudSaves` in your project. Delete that folder to start from the beginning.
 
 ## 10. Settings
 
@@ -299,7 +335,14 @@ Do this once for your App ID. The page is **Steam Cloud** in App Admin, `https:/
 
 **Get Steam Cloud Status** then says **Available**, and **Total Bytes** is your quota. Turn off the developers option and publish again when your game is ready.
 
-**Shared cloud APP ID** lets a demo and the full game share the player's cloud files. SteamCore can load a save that was made by the other app when both use the same slot names and the same Save Game class.
+### A demo and the full game
+
+A demo has its own App ID, so its saves are in another folder and in another cloud. There are two ways to continue in the full game with a save from the demo. Both games must use the same Save Game class.
+
+- **Shared cloud APP ID** in the Steam Cloud settings of the demo lets the two apps share the player's cloud files. **Load Game from Steam Cloud** in the full game then also loads the demo's slots. Give the demo a slot name of its own, for example `Demo`, and never save in that slot in the full game.
+- **Load Game from Another App** reads a save of the demo from the same computer. **App ID** is the App ID of the demo. The node only reads. It changes nothing in the demo's folder and writes no save for the full game, so you decide what happens with the save that the player already has. The answer is **Local Only** when it worked.
+
+[DLC and Demo](dlc-and-demo.md#10-keep-the-progress-from-the-demo) has the whole flow, why the demo needs its own slot, and where the node can find the save.
 
 ## 12. Steam Auto-Cloud
 
@@ -312,6 +355,15 @@ Auto-Cloud is Steam's own way to copy a folder to the cloud without code. Use Cl
 ### Move from Save Game to Slot
 
 Your old saves are not changed. Load one with Unreal's **Load Game from Slot** and give the object to **Save Game to Steam Cloud**. Remove the Auto-Cloud path for the old folder when your players have moved over. The other way works too: an object from **Load Game from Steam Cloud** can be saved with **Save Game to Slot**.
+
+```text
+When your game finds an old save
+  > Load Game from Slot            Slot Name: Slot 1
+  > Is Valid
+      Is Valid > Save Game to Steam Cloud    Save Game: the object, Slot Name: Slot 1
+```
+
+![Blueprint graph: When your game finds an old save](images/bp-more-oldsave.png)
 
 ## 13. C++
 
@@ -486,7 +538,7 @@ void UCloudSaveComponent::AskPlayer(const FSteamCoreCloudSave& Save)
 ```
 
 - Every function gives an operation ID and answers once on the game thread, never before the function has returned. **Cancel** stops an operation.
-- The other functions are `DeleteGame`, `FindGame`, `ListGames`, `SyncGames`, `RestoreBackup` and `ImportGameSavedWithoutSteam`.
+- The other functions are `DeleteGame`, `FindGame`, `ListGames`, `SyncGames`, `RestoreBackup`, `ImportGameSavedWithoutSteam` and `LoadGameFromApp`.
 - If you cannot change the Save Game class, give the version and the conversion to the subsystem instead. Do it each time the game starts:
 
 ```cpp
@@ -537,6 +589,10 @@ When the player opens the level
       On Failure          > Print String    Info: Message
 ```
 
+![Blueprint graph: Write and read a file, When the player saves the level, part 1 of 2](images/bp-cloud-file-1.png)
+
+![Blueprint graph: Write and read a file, When the player saves the level, part 2 of 2](images/bp-cloud-file-2.png)
+
 | Node | Does |
 |---|---|
 | **List Cloud Files** | Gives the name, the size and the time of each file. **In Steam Cloud** is on when Steam also keeps the file outside this computer |
@@ -558,6 +614,19 @@ When the player opens the level
 Save **Async Action** in a variable and call **Cancel** on it. The node ends once, through **On Failure**, with the result **Cancelled**.
 
 A write cannot be taken back when Steam has started with it. Look at **Info > Steam Can Have File**. When it is off, nothing was sent. When it is on, Steam can have the new file.
+
+```text
+When the player continues
+  > Load Game from Steam Cloud     Slot Name: Slot 1, Save Game Class: BP_MySave
+      then        > Set Load Action     Async Action
+      On Failure  > Print String        Info: Message
+
+When the player presses Cancel
+  > Is Valid (Load Action)
+      Is Valid > Cancel             Target: Load Action
+```
+
+![Blueprint graph: When the player continues](images/bp-more-cloudcancel.png)
 
 ### File names
 
@@ -584,11 +653,16 @@ The player who reads
       On Failure     > Print String    Info: Message
 ```
 
+![Blueprint graph: Share a file with other players, The player who shares, part 1 of 2](images/bp-cloud-shared-1.png)
+
+![Blueprint graph: Share a file with other players, The player who shares, part 2 of 2](images/bp-cloud-shared-2.png)
+
 - **Share Cloud File** shares a file that is already in Steam Cloud.
 - If the Steam account changes before Steam has answered, you get no handle. Share the file again when the right player is signed in.
 - A handle is a number. It is not a secret and it cannot be taken back. Share only what everybody may see.
 - When you write the file again, share it again and send the new handle.
-- Set **Max Bytes** when you read files from strangers. A larger file then fails before it is downloaded into memory. 0 means Steam's limit, 200 MB.
+- Set **Max Bytes** when you read files from strangers. The limit counts twice: for the file that is downloaded, and for the data when SteamCore has unpacked it. A larger file fails with **Too Large** before memory is used for it, and **Data** is empty. 0 means 200 MB for both.
+- Wait for the answer of **Write Cloud File** before the game closes. A file that is still being written when the game ends is not saved. The log then says so, with the size of the file.
 - **Info > Shared by** is the player who shared the file. Treat the bytes as you treat everything from the network: check them before you use them.
 - For things that players browse, rate and subscribe to, use the Workshop instead, see [Steam Workshop](workshop.md).
 
@@ -636,7 +710,7 @@ Your function runs once, on the game thread, and never inside the call. It does 
 
 ### Unreal's online interfaces
 
-With `DefaultPlatformService=SteamCore3` the online subsystem offers the same files through Unreal's own interfaces. They use the same queue and the same protection for Cloud Saves.
+With `DefaultPlatformService=SteamCore3` the online subsystem offers the same files through Unreal's own interfaces. They use the same queue and the same protection for Cloud Saves. Add `OnlineSubsystem` and `OnlineSubsystemUtils` to your `Build.cs`.
 
 ```cpp
 #include "Interfaces/OnlineUserCloudInterface.h"
@@ -653,7 +727,7 @@ if (UserCloud.IsValid())
 **`IOnlineUserCloud`** has the player's private files.
 
 - Only the player who is signed in to Steam can be used. Another ID gives a failure in the delegate, and nothing is sent.
-- `EnumerateUserFiles`, then `GetUserFileList`. `ReadUserFile`, then `GetFileContents`. The contents stay in memory until you call `ClearFile` or `ClearFiles`.
+- `EnumerateUserFiles`, then `GetUserFileList`. `ReadUserFile`, then `GetFileContents`. The contents stay in memory until you call `ClearFile` or `ClearFiles`, or until you write or read the same file again. A write does not keep what it wrote in memory: call `ReadUserFile` before `GetFileContents`, or keep your own copy.
 - `WriteUserFile` with `bCompressBeforeUpload` compresses in the same way as **Compress**.
 - `CancelWriteUserFile` ends the write with `OnWriteUserFileComplete` and *false*. Then `OnWriteUserFileCanceled` comes once. It is *true* when nothing was sent. It is *false* when Steam can have the file, or when there was nothing to cancel.
 - `DeleteUserFile` with both flags deletes the file everywhere. Only the cloud flag removes it from Steam Cloud and keeps it on the computer. Only the local flag clears the copy in memory.
@@ -664,12 +738,14 @@ if (UserCloud.IsValid())
 
 - `WriteSharedFile` writes the file and then shares it. The delegate gives the handle.
 - The handle has a text form: `ToString()`. The other player makes it back with `FSharedContentHandleSteamCore3::FromString` from `OnlineSubsystemSteamCore3Types.h`. A text that is not a handle gives an empty pointer.
-- `ReadSharedFile`, then `GetSharedFileContents`. Clear what you no longer need with `ClearSharedFile` or `ClearSharedFiles`.
+- `ReadSharedFile`, then `GetSharedFileContents`. A write does not keep the contents in memory, so read the file first. Clear what you no longer need with `ClearSharedFile` or `ClearSharedFiles`.
 - `GetDummySharedHandlesForTest` gives nothing. Steam has no shared files that always exist. Share a file of your own for a test.
 
 ### In the editor
 
-With **Enable Local Matchmaking in PIE** on, each simulated player has their own files on this computer, and nothing is sent to Steam. A write ends through **On Stored Locally**. Shared files need real Steam, so those nodes fail with a clear message.
+With **Enable Local Matchmaking in PIE** on, these nodes fail with a message that says that there is no Steam.
+
+To test them, turn the setting off, start Steam and press Play again.
 
 ### Limits
 
@@ -686,6 +762,7 @@ With **Enable Local Matchmaking in PIE** on, each simulated player has their own
 | PRO | SteamCore 3 |
 |---|---|
 | Files up to 100 MB | Up to 200 MB |
+| `GetFileContents` and `GetSharedFileContents` gave the contents right after a write | They give false until you have called `ReadUserFile` or `ReadSharedFile` |
 | The compress flag did nothing | It compresses |
 | `CancelWriteUserFile` did nothing | It cancels, and says if Steam can have the file |
 | `RequestUsageInfo` always failed | It gives the used bytes and the quota |
@@ -795,7 +872,7 @@ Keep saves small. Large files take time to send, and Steam sends them when the p
 
 | Message or problem | Usual reason |
 |---|---|
-| Local Play In Editor uses the Steam simulator, which has no Steam Cloud | You play in the editor with local matchmaking. This is normal |
+| … local matchmaking in PIE runs without Steam … | You play in the editor with **Enable Local Matchmaking in PIE** on. The save is kept on this computer. This is normal |
 | Steam Cloud has no space for this app | The quota is 0, or the change is not published. See section 11 |
 | Steam Cloud is turned off for this game in Steam … or it is not set up for the app in Steamworks | The player's switch is off, or section 11 is not done. With the developers option on, only accounts with a developer license see the cloud |
 | Steam did not take the save. The number of files … can be used up | Raise **Number of files allowed per user** |
@@ -809,6 +886,7 @@ Keep saves small. Large files take time to send, and Steam sends them when the p
 | Steam Auto-Cloud also handles the folder | See section 12 |
 | SteamCore Cloud Saves belongs to a running game | The node was called without a game, for example from an editor tool. In C++, `Get` gives `nullptr` |
 | A save that was made without Steam is not in the list | Steam runs the game with another App ID than the one in Project Settings. The log says so when Steam starts. Each App ID has its own folder |
+| App ID … has no save in this slot on this computer | **Load Game from Another App** found nothing. The slot name or the account is different, or the two games do not use the same `Saved` folder. If the message also says that the Steam account is not known, call the node again when **Is Steam Ready** is on. See [where the node looks](dlc-and-demo.md#where-the-node-finds-the-demos-save) |
 | The file belongs to SteamCore Cloud Saves | You used the name of a save in a cloud file node. Give your own file another name |
 | Steam has no shared file with this handle | The handle is from another app, or the player has deleted the file |
 | Nothing came from Steam for 60 seconds, so the download was stopped | The connection is gone or Steam is busy. Read the shared file again |

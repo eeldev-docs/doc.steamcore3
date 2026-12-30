@@ -15,6 +15,8 @@ These are the nodes that make everyday Steam work short: react to a Steam callba
 | Read and write values of a lobby or a stat with the right type | **Get Lobby Value**, **Get Stat** and the nodes next to them | No |
 | Get a player's Steam ID, ping or connection | The nodes under **SteamCore 3 > Steam ID**, **Players** and **Networking** | No |
 | Kick, ban, keep places free, or keep data through a travel | **SteamCore Player Access** | No |
+| Know the team and the character of a player before the first spawn | **Get Approved Choices** on **SteamCore Match**, see [Player Choices and Map Vote](../multiplayer/player-choices-and-map-vote.md) | No |
+| Show who is in the match, chat, and let moderators remove a player | **SteamCore Match**, see [Match Players and Chat](../multiplayer/match-players-and-chat.md) | No |
 | Do the same in C++ | Section 9 | Yes |
 
 Do you come from SteamCore PRO? Section 10 has a table with every node and what to use instead.
@@ -35,6 +37,8 @@ Event Begin Play
       On Lobby Invite  >  Print String     In String: "You got an invite"
 ```
 
+![Blueprint graph: A first example, Event Begin Play](images/bp-nodes-first.png)
+
 The node has two white output pins. The upper one continues at once. The one with the name of the event runs every time Steam reports it, and the values of the event are on the pins below it.
 
 There is nothing to clean up in this example. The binding ends by itself when the player controller is removed.
@@ -53,6 +57,8 @@ The node is in the menu under **SteamCore 3 > Events**, once for each event.
 
 **It binds once.** If the node runs again in the same object, nothing is bound twice.
 
+**It follows a new name.** If a later version of SteamCore renames an event, your saved nodes find the new name by themselves.
+
 **It ends in four ways:** with **Unbind Steam Callback**, with **Unbind All Steam Callbacks**, when the object is removed or its level is unloaded, and when the game ends. An object that lives through a travel, for example the game instance, keeps its bindings.
 
 ```text
@@ -63,6 +69,8 @@ Event Construct
 The player turns off invites
   > Unbind Steam Callback      Binding: Invite Binding
 ```
+
+![Blueprint graph: Bind Steam Callback, Event Construct](images/bp-nodes-bind.png)
 
 **Is Steam Callback Bound** tells you if a binding is still active.
 
@@ -78,6 +86,8 @@ The events are also ordinary Blueprint events on subsystems. Get **SteamCore Mat
 | **Assign** or **Bind Event** on the subsystem | You work in a function, you want a custom event that already exists, or you want to bind several events from one subsystem |
 
 With **Assign** you unbind yourself. If you run it twice, the event runs twice.
+
+**SteamCore's own events are there too.** The menu lists the events of the finished features next to Steam's own, for example **On Quick Play Finished** and **On Reconnect Finished** under **Multiplayer**. Two names are easy to mix up: **Player Party** has the events of the group in [Parties](../multiplayer/parties.md), and **Parties** has the events of Steam's party beacons.
 
 ## 3. Nodes with a typed Value
 
@@ -113,6 +123,8 @@ The player hosts
       On Failure  >  Print String              Info > Message
 ```
 
+![Blueprint graph: Sessions with your own values, The player hosts](images/bp-nodes-host.png)
+
 ```text
 The player searches
   > Find Sessions With Filters
@@ -124,29 +136,75 @@ The player searches
                        Get Session Property     Name: Level   Value > your list row
 ```
 
+![Blueprint graph: Sessions with your own values, The player searches](images/bp-nodes-search.png)
+
 Join with Unreal's own **Join Session** node, or with the finished menu. **Destroy Session** is also Unreal's own.
+
+**Host while the game connects.** The player may choose Host while an earlier join still waits for its server. End the join first:
+
+- Your own graph started it, for example with **Join Session** or **Join Server by Address**: call **Leave Game** on **SteamCore Multiplayer** and wait for **On Left**. It ends the connection and removes the session.
+- **SteamCore Multiplayer** started it: call **Cancel**.
+- C++: call `GEngine->CancelPending(World)` before you open the map.
+
+**Destroy Session** removes the session but does not end the connection. If you open a map while the game connects, SteamCore 3 cancels the connection for you, so the map starts as it should.
+
+**Turn off the button while a session node waits.** Unreal's own **Create Session** node does not know which call an answer belongs to. If it is called twice, the first node can get the refusal of the second. **Create Session With Properties** does not have this problem: the second call fails with "There is already a session with the name", and the first goes on.
 
 | Node | What it does |
 |---|---|
 | **Update Session Properties** | Changes the values you name, removes the names in **Names to Remove**, and leaves everything else |
+| **Get Session Options** | Reads the options that the session has now: places, LAN, visibility, invites and joining a match in progress |
+| **Update Session Options** | Changes those options for a session that you host. **Use LAN** cannot be changed and is ignored |
+| **Start Session**, **End Session** | Says that the match has started or ended |
+| **Get Session Lobby ID** | The Steam ID of the session's lobby. False for a LAN session, on a dedicated server and when there is no session |
 | **Get Current Session Property** | Reads a value of the session that this player is in |
 | **Get All Session Properties**, **Get All Current Session Properties** | Lists all your values. SteamCore's own values are left out |
 | **Has Session** | If there is a session with this name |
 | **Is Player in Session**, **Get Session Players** | Who is registered in the session |
 | **Can Use Session Filter** | Tells you if a filter can be used, and why not |
 
+### Change the options of your session
+
+```text
+The host closes the match for new players
+  > Get Session Options            Session Name: GameSession
+  > Set members in SteamCore Session Options
+                                   Allow Join In Progress: false
+                                   Public Slots: 6
+  > Update Session Options         Options: the changed options
+      On Failure  >  Print String  Info > Message
+```
+
+![Blueprint graph: Change the options of your session, The host closes the match for new players](images/bp-nodes-options.png)
+
+- Start with **Get Session Options**, and change only what you want. An option that you leave at its default value is also sent.
+- The session cannot get fewer places than it has players.
+- The number of places in the session is changed, not **Max Players** in Unreal's **Game Session**. If you raise it above that number, raise **Max Players** too.
+- Do not use **Set Lobby Member Limit**, **Set Lobby Type** or **Set Lobby Joinable** on the lobby of a session. SteamCore writes them again when the session is updated, started or ended.
+
+### Start and end the match
+
+**Allow Join In Progress** only does something when the session has started. Who starts it depends on your game mode:
+
+| Parent of your game mode | Who starts and ends the session |
+|---|---|
+| **Game Mode** | Unreal, when the match starts and ends |
+| **Game Mode Base** | You, with **Start Session** and **End Session** on the host |
+
+Call **Start Session** when everybody who was invited is in. If **Allow Join In Progress** is off, nobody can join from then on, until **End Session**.
+
 ### Which comparisons work
 
 | Type | Equal, Not Equal | Greater, Less and so on | Near | In List, Not in List |
 |---|---|---|---|---|
-| Integer, Byte, Enum | Yes | Yes | Yes, in Steam lobbies | No |
+| Integer, Byte, Enum | Yes | Yes | Yes, for lobbies and on the local network | No |
 | Integer64, Float | Yes | Yes | No | No |
 | Boolean | Yes | No | No | No |
 | String, Name | Yes | No | No | Yes |
 
 For a list, write the texts with a semicolon between them: `Arena;Harbour`.
 
-**Near** does not remove any session. Steam puts the closest number first. It only works for lobbies, not for dedicated servers.
+**Near** does not remove any session. The closest number comes first. It works for Steam lobbies and on the local network. It does not work in Steam's list of dedicated servers.
 
 Steam itself compares Integer, Byte and Enum values, and texts and Booleans with **Equal** and **Not Equal**. SteamCore compares Integer64, Float and lists afterwards, in the sessions that Steam sent. Such a search can therefore miss a session when many are open. Use a filter that Steam compares for the most important value.
 
@@ -164,6 +222,8 @@ Steam itself compares Integer, Byte and Enum values, and texts and Booleans with
 
 The host options have **Session Properties**, and **Find Games with Filters** on the multiplayer subsystem searches with filters. See [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md).
 
+To search and join in one step, use **Quick Play**, or **Quick Play and Wait** when you want the result in the same graph. **Custom Filters** in the options takes the same filters. See [Quick Play](../multiplayer/quick-play.md).
+
 ## 5. Lobbies and stats
 
 A session is one way to use a lobby. If you work with Steam lobbies directly, use the lobby nodes:
@@ -177,16 +237,24 @@ The player opens the list of lobbies
   > Request Lobby List
 ```
 
+![Blueprint graph: Lobbies and stats, The host changes the map](images/bp-nodes-lobby.png)
+
 - Only the owner of the lobby can use **Set Lobby Value**. **Set Lobby Member Value** changes your own values.
+- To use these nodes on the lobby of your session, get its ID with **Get Session Lobby ID**.
 - **Get Lobby Value** reads what Steam has already sent. For a lobby that you are not in, call **Request Lobby Data** and wait for **On Lobby Data Update**.
 - Steam's list can filter an Integer with every comparison except lists. It can filter a Boolean, String or Name with **Equal** and **Not Equal**. It cannot filter an Integer64 or a Float.
 - A key can be 255 bytes and a value 8191 bytes.
+- A lobby that you make or join with these nodes is yours to leave. Call **Leave Lobby** when the player is done, and in **Event Shutdown** of your Game Instance. Otherwise Steam keeps the player in the lobby until the program closes. In the editor that means until the editor closes, so an old lobby can still be there the next time you press Play. Sessions and the finished menu leave their lobby themselves.
+- For friends who want to stay together from match to match, use **Create Party** and the other nodes under **SteamCore 3 > Party** instead of a lobby of your own. See [Parties](../multiplayer/parties.md).
+- **Join Party** is not for that party. It joins one of Steam's party beacons, see [More Steam services](../steam-features/more-steam-services.md). The node that takes a member into the match of the party is **Join Party Game**.
 
 ```text
 When the player wins
   > Add To Stat                Stat Name: NumWins     Value: 1
   > Store SteamCore Stats
 ```
+
+![Blueprint graph: Lobbies and stats, When the player wins](images/bp-nodes-stats.png)
 
 - **Set Stat** and **Add To Stat** change the value in the game. **Store SteamCore Stats** sends it to Steam. See [Stats and Achievements](../steam-features/stats-and-achievements.md).
 - **Get User Stat** reads another player's stat. Call **Request User Stats** for that player first.
@@ -210,7 +278,7 @@ To compare, print or save a Steam ID, use the ordinary nodes for the type: **Equ
 
 | Node | What it gives |
 |---|---|
-| **Get Connection Status** | Offline, connecting, connected, listen server or dedicated server. Also the address, the server's Steam ID, the ping, the number of players and if a travel is on its way |
+| **Get Connection Status** | Offline, connecting, connected, listen server or dedicated server. Also the address, the server's Steam ID, the ping, the number of players and if a travel is on its way. While the game connects to a server it is **Connecting**. The server's address is there when the connection has begun |
 | **Get Player Ping** | False when the ping is not known, for example for the host |
 | **Ping to Text** | `45 ms`, or `Unknown` for a ping below 0 |
 | **Can Server Travel** | If the server can travel to a map now, and why not |
@@ -227,38 +295,58 @@ The match is over (on the server)
       Return Value false  >  Print String    Problem
 ```
 
-**Server Travel** keeps a listen server open for its players. It uses seamless travel when your game mode has **Use Seamless Travel** on.
+![Blueprint graph: Connection, ping and travel, The match is over (on the server)](images/bp-nodes-travel.png)
+
+**Server Travel** keeps a listen server open for its players. It uses seamless travel when your game mode has **Use Seamless Travel** on. In Play In Editor, Unreal turns seamless travel off and writes a warning in the log. The players still follow, but in the ordinary way. To test seamless travel there, write `net.AllowPIESeamlessTravel 1` in the console before you travel.
+
+Leave **Absolute** off. An absolute travel opens the map on the default port, so a server that runs on another port would lose its players. SteamCore refuses that travel, and **Problem** says why.
 
 ## 8. Decide who may join
 
 Get **SteamCore Player Access** on the server. It works with your own game mode. You do not have to change its parent class.
 
+To keep a list of bans, create a Blueprint with the parent class **SaveGame** and give it a variable named `Bans`. Its type is **SteamCore Ban**, as an **Array**. To write a Steam ID by hand, use **Read Steam ID from Text**.
+
 ```text
-Event Init (your Game Instance)
-  > Set Bans                   Bans: from your save game
+Event BeginPlay (your Game Mode)
+  > load your save game        make a new one if there is none
+  > Set Bans                   Bans: the list from your save game
   > Set Reserved Slots         Slots: 2
   > Set Players with Reserved Slot     your friends or moderators
+  > Bind Event to On Bans Changed      Event: Save Bans
 
-On Bans Changed (SteamCore Player Access)
-  > your save game             Bans: Get Bans
+Save Bans (a custom event in the same Game Mode)
+  > Get Bans
+  > your save game             Bans: Return Value of Get Bans
 ```
+
+![Blueprint graph: Decide who may join, Event BeginPlay (your Game Mode)](images/bp-nodes-bans.png)
+
+**Target** on all of these nodes is **Get SteamCorePlayerAccessSubsystem**.
+
+- **Use the Game Mode, not Event Init in the Game Instance.** Unreal runs **Event Init** before the subsystems of the game instance exist. **Get SteamCorePlayerAccessSubsystem** is then empty, the nodes do nothing, and a banned player gets in. A Game Mode exists only on the server, and its **Event BeginPlay** runs before other players can enter.
+- **Set the list first, and bind the event after it.** Then the list in your save game is never replaced by an empty one.
+- **Save each change.** **Event BeginPlay** runs again in every map and reads the save game again.
+- In C++ you can do the same in your game instance's `Init()`, after `Super::Init()`.
 
 | Node | What it does |
 |---|---|
 | **Kick Player**, **Kick Player by Steam ID** | Removes a player and shows the reason. Only the server can do it, and the host cannot be removed |
-| **Ban Player** | Keeps a player out. **Duration Minutes** 0 is for ever. **Kick** also removes the player now |
+| **Ban Player** | Keeps a player out. **Duration Minutes** 0 is for ever. A negative number is an error: the node returns false and nobody is banned. **Kick** also removes the player now |
 | **Unban Player**, **Is Player Banned**, **Get Bans**, **Set Bans** | The list of bans |
 | **Set Reserved Slots**, **Set Players with Reserved Slot** | Keeps the last places for players in your list |
 | **Set Join Rule**, **Clear Join Rule** | Your own check. Return an empty text to let the player in, or the reason to refuse |
-| **On Player Refused**, **On Player Kicked** | Tells your server what happened |
+| **On Player Refused**, **On Player Kicked** | Tells your server what happened. **Refusal** on the first one has the kind of reason |
 
-- **The ban list is not saved for you.** Save **Get Bans** and give it back with **Set Bans** when the server starts.
+- **The ban list is not saved for you.** Save **Get Bans** in **On Bans Changed** and give it back with **Set Bans** in **Event BeginPlay** of your Game Mode, as above.
+- **Reserved places also count players who are on their way in.** A player who has been let in but is still loading the map takes a place. If the player never arrives, the place is free again when the connection ends. **Players** in your join rule is the number of players who are already in the match.
+- **A kicked player can join again.** Use **Ban Player** to keep the player out. In C++, `USteamCorePlayerAccessSubsystem` also has `RemovePlayer`, which keeps the player out until the host leaves the match, and its lobby if it has one. An invitation from the host with **Invite Friend** or **Invite Player**, or a call to `LetPlayerReturn`, lets the player back earlier. When a removed player tries to come back, **On Player Refused** comes with **Refusal** set to **Removed**. A dedicated server never leaves its match, so call `LetPlayerReturn` or `ForgetRemovedPlayers` there. **Begin Match** on **SteamCore Match** also lets removed players back, except when a player hosts and the lobby is still there.
 - **Your join rule must answer at once.** It cannot wait for a web server. The player sees the text that you return.
-- **Let the server decide.** When a player presses a kick button, send it to the server with a Server event, and check there that this player may do it.
+- **Let the server decide.** When a player presses a kick button, send it to the server with a Server event, and check there that this player may do it. **Request Kick** and **Set Kick Rule** on **SteamCore Match** do this for you, see [Match Players and Chat](../multiplayer/match-players-and-chat.md#6-remove-a-player).
 - The checks run before Unreal lets the player in. Your game mode's own **PreLogin** still runs, and so does Unreal's check for a full server.
 - **If your game mode is written in C++ and overrides `PreLogin`, call `Super::PreLogin`.** Bans, reserved places and the join rule are checked there. Without the call, SteamCore checks them just after the player has entered and removes a player who may not be there, and the log says so once. The Steam check before entry does not depend on it.
 - With **SteamCore3SocketsNetDriver**, Steam has already proved which account the connection belongs to. With Unreal's IP driver, a changed game can say another Steam ID. Turn on **Verify Players Before Entry on IP** there. See [Steam Authentication](../multiplayer/authentication.md).
-- A player without a Steam ID, for example in a game on the [local network](../multiplayer/lan-multiplayer.md), cannot be banned by Steam ID.
+- A player without a Steam ID, for example in a game on the [local network](../multiplayer/lan-multiplayer.md) or in local matchmaking in the editor, cannot be banned. **Ban Player** then gives false, and **Problem** says that *the Steam ID does not belong to a player*. **Kick Player** works. Test bans on real Steam.
 
 ### Keep data through a travel
 
@@ -273,6 +361,8 @@ On Post Login in the next map
   > Get Player Value           Key: Score     Value > your new player state
 ```
 
+![Blueprint graph: Keep data through a travel, The match is over (on the server)](images/bp-nodes-travelkeep.png)
+
 The values are only on the server and are not sent to the players. They are gone when the game closes. Use **Clear Player Values** when a player leaves for good, and **Clear All Player Values** when a new match series begins.
 
 If you use seamless travel and your player state copies its own values, you do not need this.
@@ -282,7 +372,7 @@ If you use seamless travel and your player state copies its own values, you do n
 Add the modules that you use to your `Build.cs`:
 
 ```csharp
-PrivateDependencyModuleNames.AddRange(new string[] { "SteamCoreAPI", "OnlineSubsystemSteamCore3", "OnlineSubsystemUtils" });
+PrivateDependencyModuleNames.AddRange(new string[] { "SteamCoreAPI", "OnlineSubsystem", "OnlineSubsystemSteamCore3", "OnlineSubsystemUtils" });
 ```
 
 Find sessions with a filter:
@@ -322,6 +412,7 @@ void UMyGameInstance::HandleFound(const FSteamCoreCallInfo& Info, const TArray<F
 Decide who may join:
 
 ```cpp
+#include "Engine/GameInstance.h"
 #include "Players/SteamCorePlayerAccessSubsystem.h"
 
 void AMyGameMode::BeginPlay()
@@ -346,6 +437,8 @@ In C++ you bind Steam's events with `AddDynamic` on the event subsystem, for exa
 ## 10. From SteamCore PRO
 
 Everything here is a new name. SteamCore 3 has no redirects from PRO, so an old Blueprint does not change by itself. Add the new node and connect it.
+
+Settings, modules, the order to work in, and nodes that have the same name but do something else are in [Moving from SteamCore PRO](../getting-started/moving-from-steamcore-pro.md).
 
 ### Special nodes
 
@@ -404,8 +497,8 @@ More about voice is in [SteamCore Voice Chat](../multiplayer/voice-chat.md).
 | Is Steam Server Initialized | **Is Server Logged on** on **SteamCore Game Server** | |
 | Listen for Steam Messages | **Get Steam Status**, and [Steam Diagnostics](../getting-started/diagnostics.md) in the editor | The text says what is wrong and what to do |
 | Steam Editable Text Box | **SteamCore Text Box** in the UMG Palette | See [Steam Utilities](../steam-features/utilities-and-screenshots.md) |
-| Listen for Controller Change | **Bind Steam Callback** with **On Steam Input Device Connected** and **Disconnected** | See [Steam Input](../steam-features/steam-input.md) |
-| From Unix Timestamp | Unreal's own **From Unix Timestamp** | Times from SteamCore 3 are already dates |
+| Listen for Controller Change | **Bind Steam Callback** with **On Steam Input Device Connected** and **Disconnected** | The events only come while Steam Input runs, and only for controllers that Steam handles. SteamCore PRO used Unreal's own list and saw every controller. See [Steam Input](../steam-features/steam-input.md) |
+| From Unix Timestamp | Unreal's own **From Unix Timestamp** | Times on the SteamCore subsystems are already dates, in UTC. Steam's own calls give an Integer64 with seconds since 1970, see section 11 |
 | String to Bytes, Bytes to String | **Text To Networking Message**, **Networking Message To Text** | UTF-8, so all languages work. The bytes can be used everywhere, not only in messages |
 | Hex to Bytes, Hex to String | **Get Ticket As Hex Text** for tickets | There is no general node. In C++, use `BytesToHex` and `HexToBytes` |
 | Encrypt String | Not included | It made an MD5 sum. That is not encryption, and it does not protect a password |
@@ -422,7 +515,33 @@ You do not need a special game mode. Keep your own.
 | Its own **PreLogin**, which leaves out Unreal's check of the type of the player's ID | Not included. Unreal's check protects your server. SteamCore 3 works with it |
 | Disable Seamless Travel Persistent Actors | Not included. It lost the player states in a travel. Use seamless travel in the ordinary way, or **Set Player Value** |
 
-## 11. When something does not work
+## 11. Pins that are good to know
+
+**Lists.** **Get Servers**, **Get Friends**, **Find Friends**, **Get Invites**, **Filter Friends**, **Get Members**, **Get Messages**, **Get Party Members**, **Get Party Invites**, **Get Invitable Players** and **Get Bans** have white execution pins. Run the node once, right before the loop. The loop then reads the same list for every row, also when something changes while the loop runs.
+
+```text
+On List Changed
+  > Get Friends
+  > For Each Loop              Array: Return Value
+      > make one row
+```
+
+![Blueprint graph: Pins that are good to know, On List Changed](images/bp-nodes-pins.png)
+
+**Times.**
+
+| Where | What you get | In the graph |
+|---|---|---|
+| SteamCore subsystems, for example **Time** in a lobby message | A date in UTC | To show it in the player's own time, use **As Time (from UTC)** or **As DateTime (from UTC)** |
+| Steam's own calls, for example **Get Server Real Time** or **Unlock Time** in **Get Achievement and Unlock Time** | Seconds since January 1, 1970 in UTC, as an Integer64 | **From Unix Timestamp**, and then as above |
+
+A time that you send to Steam must be from 0 to 4294967295. SteamCore refuses other numbers, and the log says why.
+
+**Steam ID and Game ID.** Every ID in an event or an answer from Steam has its own type, so it can be connected directly to a node that wants a **Steam ID** or a **Game ID**. **To String** makes it a text.
+
+**Choices.** In most places where Steam has a list of values, the pin is an enum. Some values are still a number. **Entry Type** of a chat message is 1 for text and 2 while the other player is writing. The chat entry type in **Lobby Chat Msg** and the answer in **Lobby Enter** are numbers too. The status code of a web answer, the button that a controller action comes from, and flags are numbers because they have no fixed list or are several values in one.
+
+## 12. When something does not work
 
 **Error when you compile**
 
@@ -430,7 +549,8 @@ You do not need a special game mode. Keep your own.
 |---|---|
 | does not know the type of Value | Connect **Value** to a variable, or right-click the node and choose **Value Type** |
 | uses the type … for Value, but … is … | Choose the same type on both sides, or put a conversion between them |
-| cannot work: The session filter … which is not possible | Choose a comparison from the table in section 4 |
+| cannot work: the comparison … does not work with the type … Use one of: … | Choose one of the comparisons that the text lists. The table in section 4 shows all of them |
+| cannot work: Steam's lobby list cannot use the comparison … with the type … Use one of: … | Choose one of the comparisons that the text lists. For lists of texts, use **Find Sessions With Filters** |
 | has no enum | Select the node and choose **Value Enum** in the Details panel |
 | only works in an event graph | Move **Bind Steam Callback** to the event graph, or use **Bind Event** in the function |
 | was made for other parameters | Right-click the node, choose **Refresh Nodes** and check the connections |
@@ -443,34 +563,47 @@ You do not need a special game mode. Keep your own.
 | What you see | What to do |
 |---|---|
 | The event never runs | Did the bind node run? Open **Tools > SteamCore 3 > Diagnostics** and choose **Features > Bind Steam Callback**. It shows how many bindings are active and the last problem |
-| "There is already a session with the name GameSession" | Use **Destroy Session** first, or **Update Session Properties** |
+| "There is already a session with the name GameSession" | Use **Destroy Session** first, or change the session with **Update Session Properties** or **Update Session Options** |
+| "The session ... is not started, so it cannot end" | Call **Start Session** first. To leave or close the session, use **Destroy Session** |
+| "The session ... cannot be made smaller than that" | There are more players in the session than the places you asked for |
+| "The session filter … which is not possible" | Choose one of the comparisons that the text lists |
 | "The project has no online service with sessions" | Add `DefaultPlatformService=SteamCore3` under `[OnlineSubsystem]` in `DefaultEngine.ini`. [SteamCore 3 Project Setup](../getting-started/project-setup.md) does it for you |
-| "… uses Near, which only works when you search Steam lobbies" | Use **Greater or Equal** and **Less or Equal** for dedicated servers |
+| "… uses Near, which only works when you search Steam lobbies or the local network" | Use **Greater or Equal** and **Less or Equal** for dedicated servers on Steam |
 | **Found** is false for a value that exists | It was saved with another type. A text such as `Arena` is not a number |
+| A banned player gets in, or **Get Bans** is empty although you call **Set Bans** | The nodes are in **Event Init** in the Game Instance, where the subsystem does not exist yet. The log says *Accessed None*. Move them to **Event BeginPlay** in your Game Mode, see section 8 |
 | **Set Lobby Value** gives false | Only the owner of the lobby can change it. The log says if the key or the value was too long |
 | **Kick Player** gives false | **Problem** has the reason. Most often it was called on a client |
 | **Server Travel** gives false | **Problem** has the reason. Most often it was called on a client, or a travel is already on its way |
 | A banned player still gets in | The ban list is empty after a restart until you call **Set Bans**. Also check the net driver, see section 8 |
 | **Get Server Public IP** says that Steam has not found it | Wait for **On Server Logged on** and try again after a few seconds |
+| **Get Server Public IP** says that a LAN server does not log on | Steam only knows the address of a server that uses Steam. Players on the local network use the address of the server's computer |
 
-A session node always ends once: **On Success** or **On Failure**. **Info > Message** has the reason. A message that ends with "Nothing was sent to Steam" means that the input was wrong. An answer that never comes ends the node after three minutes.
+A session node always ends once: **On Success** or **On Failure**. **Info > Message** has the reason, also when the online service or Steam refused the call. When Steam gave a result code, it is in **Info > Result Code** and **Info > Result Name**. A message that ends with "Nothing was sent to Steam" means that the input was wrong. An answer that never comes ends the node after three minutes.
 
-## 12. Settings and Steamworks
+Every session node has the output **Async Action**. Save it in a variable and call **Cancel** on it when the player changes their mind. **On Failure** then runs with **Info > State** set to **Cancelled**.
+
+- **Create Session With Properties**: the session is taken back, also if Steam says yes later. You can create a new session at once.
+- **Find Sessions With Filters**: the search stops. If another node waits for the same search, that node still gets its answer.
+- **Update Session Properties**, **Update Session Options**, **Start Session** and **End Session**: only the waiting stops. A change that was sent stays.
+
+The same happens when the three minutes run out. A node that has already ended cannot be cancelled. Use **Destroy Session** then.
+
+## 13. Settings and Steamworks
 
 There are no settings of their own. The session nodes use the online service that your project has chosen.
 
 Nothing special is needed in Steamworks for sessions, filters, bans and travel. Stats must exist under **Stats & Achievements** and be published.
 
-## 13. Limits
+## 14. Limits
 
 - **Bind Steam Callback** works in event graphs and in macros that are used there, not in functions.
-- For local test players in Play In Editor, sessions, lobbies and stats are simulated. An event that the simulation does not have never comes there.
+- With **Enable Local Matchmaking in PIE** on, events from Steam never come, because Steam is not used. Test **Bind Steam Callback** with that setting off and Steam running, or in the packaged game. SteamCore's own events, for example those under **Multiplayer** and **Player Party**, do come.
 - A search gives at most 500 sessions.
 - There is room for 10,000 bans and 10,000 players with a reserved place. Values are kept for 2,048 players, with 128 values each. After that, the values of the player who has been unused for the longest time are forgotten.
 - A reason can be 256 characters.
 - A server can only ban a player whose Steam ID it knows.
 
-## 14. Leave it out
+## 15. Leave it out
 
 Do not use the nodes, and nothing happens. **SteamCore Player Access** lets everybody in until you give it a ban, a reserved place or a rule.
 

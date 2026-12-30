@@ -77,6 +77,17 @@ A player who is refused gets the reason through Unreal's normal connection error
 
 **Which address the players get.** When a player hosts a Steam session with Unreal's IP driver, SteamCore gives the other players the address on the network that the host's computer uses to reach the internet. Virtual adapters, for example from Hyper-V or VMware, are therefore not used. If you want another address, start the host with `-MULTIHOME=` and that address. Players outside the host's own network need a public address and an open port. SteamCore 3's own net driver needs none of this.
 
+**A VPN on the host's computer.** Many VPN programs send all internet traffic through the VPN. The host's computer then reaches the internet through the VPN, so the other players get the VPN's address. A player on the same network finds the game and enters the lobby, but the connection ends with a timeout. Turn off the VPN on the host's computer, or tell the game which address to use:
+
+1. On the host's computer, open a command prompt and run `ipconfig`.
+2. Find the adapter for your own network, usually **Ethernet** or **Wi-Fi**. It has a **Default Gateway**, such as `192.168.1.1`. The adapter of the VPN often has the name of the VPN program and an address that starts with `10.`.
+3. Copy the **IPv4 Address** of your own network, for example `192.168.1.20`.
+4. Start the host's game with that address: `MyGame.exe -MULTIHOME=192.168.1.20`.
+
+The game then listens only on that address, so use this only on the host and only when you need it. Some VPN programs also block other computers on the same network. The address does not help then, and the VPN must allow the local network or be off.
+
+This is only about Unreal's IP driver in a Steam session. The LAN list finds its games in another way, see [LAN Multiplayer](lan-multiplayer.md), and SteamCore 3's own net driver connects through Steam.
+
 ### Together with a match password
 
 A match that a player hosts can also have a password, see [Match Passwords](match-passwords.md). With both on, the player must pass both. The host checks the password first and asks for a ticket after. A right password never makes a player verified, and a verified account never replaces the password.
@@ -127,6 +138,10 @@ On Player Rejected (Player Controller, Session)
   > Print String (Session.Message)
 ```
 
+![Blueprint graph: Follow it in Blueprint, Event BeginPlay, part 1 of 2](images/bp-auth-events-1.png)
+
+![Blueprint graph: Follow it in Blueprint, Event BeginPlay, part 2 of 2](images/bp-auth-events-2.png)
+
 | Node | Gives |
 |---|---|
 | **Get Player Session** | The state of one player, also after they were refused |
@@ -175,6 +190,10 @@ When you leave
   > Cancel Ticket (Ticket)         Target: Get SteamCoreAuthSubsystem
 ```
 
+![Blueprint graph: Your own check, with a ticket for a server or another player, Create SteamCore Session Ticket, part 1 of 2](images/bp-auth-ticket-1.png)
+
+![Blueprint graph: Your own check, with a ticket for a server or another player, Create SteamCore Session Ticket, part 2 of 2](images/bp-auth-ticket-2.png)
+
 **The one who checks**
 
 ```text
@@ -190,6 +209,8 @@ The ticket arrives
 When the player leaves
   > End Session (Steam ID)         Target: Get SteamCoreAuthSubsystem
 ```
+
+![Blueprint graph: Your own check, with a ticket for a server or another player, The ticket arrives](images/bp-auth-verify.png)
 
 - Always fill in **Receiver Steam ID**. The ticket then works for that receiver only. If you leave it empty, whoever gets the ticket can use it somewhere else.
 - Compare **Steam ID** with the one that the connection itself shows, when it has one. A ticket proves that the account exists and owns the game, not that a message came from it.
@@ -213,6 +234,20 @@ Bind **On Session Changed** on the subsystem. It runs every time Steam says some
 
 A player who was **Verified** can become **Denied** or **Cancelled** later. The node **Verify SteamCore Ticket** has already ended by then, so only the event tells you.
 
+This removes a player who is no longer verified:
+
+```text
+Event BeginPlay (your Game Mode)
+  > Bind Event to On Session Changed     Target: Get SteamCoreAuthSubsystem
+
+On Session Changed (Session)             a custom event
+  > Switch on State
+      Denied      > Print String (Message)  > remove the player
+      Cancelled   > remove the player
+```
+
+![Blueprint graph: Event BeginPlay (your Game Mode)](images/bp-auth-changed.png)
+
 ### One place for all tickets
 
 Bind **On Ticket Result** on the subsystem to hear about every ticket that this game asked for, also the ones that other parts of your game started. It gives the kind of ticket and **Info**, never the ticket itself. It runs after the node that asked for the ticket has ended.
@@ -224,6 +259,8 @@ Bind **On Ticket Result** on the subsystem to hear about every ticket that this 
 ### DLC
 
 **Has License** answers if a verified player owns an App ID, for example a DLC. It works only while the player has a session.
+
+To show DLC to the player and to lock maps, see [DLC and Demo](../steam-features/dlc-and-demo.md).
 
 ## 4. Your web service
 
@@ -240,6 +277,8 @@ Use this when your own web service, for example with accounts or a shop, has to 
       > Print String (Info.Message)
 ```
 
+![Blueprint graph: Your web service, Create SteamCore Web Ticket](images/bp-auth-web.png)
+
 Your **web service** then calls Steam's Web API:
 
 `ISteamUserAuth/AuthenticateUserTicket` on `partner.steam-api.com`, with your publisher key, your App ID, the ticket as text and the same **identity** as in **Service Identity**. Steam answers with the player's Steam ID. Trust that one, not a Steam ID that the game sent.
@@ -248,7 +287,9 @@ Your **web service** then calls Steam's Web API:
 - Use one identity for each service. A ticket for one service then does not work for another.
 - Do not send a ticket from section 3 to a web service, or the other way around. They are different kinds.
 
-The older node **Get Auth Ticket for Web Api** is still there and works as before. It is a pure node, so Unreal calls it every time something reads its output, and Steam then makes a new ticket each time. **Create SteamCore Web Ticket** makes one ticket, waits for it and gives it to you. Use that one.
+The older node **Get Auth Ticket for Web Api** is still there. It asks Steam for one ticket each time it runs, and you must wait for the event **On Get Ticket for Web Api Response** and cancel the ticket yourself. **Create SteamCore Web Ticket** makes one ticket, waits for it and gives it to you. Use that one.
+
+In earlier versions the older node had no white execution pins. If your graph uses it, run it once where you ask for the ticket, for example when the player presses **Log in**, and save **Return Value** in a variable. In **On Get Ticket for Web Api Response**, compare **Auth Ticket** with the variable and use the ticket there. Never run the node in that event, because each run asks for a new ticket.
 
 ## 5. Encrypted tickets
 
@@ -262,6 +303,8 @@ An encrypted ticket is checked by your own trusted server with a secret key, wit
     On Success (Info, Ticket)
       > send Ticket.Data to your trusted server
 ```
+
+![Blueprint graph: Encrypted tickets, Create SteamCore Encrypted Ticket](images/bp-auth-encrypted.png)
 
 Steam gives a player one encrypted ticket per minute. The data that you include is not secret for the player.
 
@@ -365,7 +408,8 @@ Every node in this guide that waits has the output **Async Action**. Save it in 
 
 - Tickets, keys and tokens are never written to the log, to Diagnostics or to an exported report.
 - When a player is refused or Steam takes back an approval, the lines that start with **SteamCore Authentication** have only the last four digits of the Steam ID. Use **Get Player Session** or the event **On Player Rejected** if your game needs the whole ID.
-- With **SteamCore3SocketsNetDriver**, the player's address is `steam.<Steam ID>:<port>`. Lines in `LogSteamCore3Sockets` and in Unreal's own `LogNet` show it with the whole ID. Look through a log before you share it.
+- With **SteamCore3SocketsNetDriver**, the player's address is `steam.<Steam ID>:<port>`. SteamCore's own log lines show only the last four digits of a player's Steam ID, for example `steam.7931:7777`. The whole ID is written only when you turn on **Verbose** for the log category.
+- Unreal's own `LogNet` still writes the whole address. Look through a log before you share it.
 - SteamCore overwrites its own copies when they are no longer needed. A ticket that you save in a variable, or a text that you make from it, is yours to clear.
 - A ticket is cancelled once, also when a node is cancelled or the game ends.
 - Files with keys or tokens are refused when they are inside the game's folder.
@@ -377,7 +421,7 @@ Do not print **Ticket Data** or the hex text yourself, not even in a test build.
 | Message or symptom | What to do |
 |---|---|
 | Steam did not make a ticket. The player must be signed in to Steam and own the game | Check that Steam runs and is online, and that the account owns the App ID |
-| Local play with simulated players has no Steam tickets | Turn off **Enable Local Matchmaking in PIE**, or test in a packaged game |
+| … local matchmaking in PIE runs without Steam … | Turn off **Enable Local Matchmaking in PIE**, or test in a packaged game |
 | The player's game sent no ticket in time | The player's game is an older version, or the connection is very slow. Raise **Player Ticket Timeout** |
 | The server verifies players with Steam before they enter, and the player's game does not support it | Update the player's game to the same version of SteamCore 3 as the server |
 | The server verifies players with Steam before they enter, and this login was not checked | Something let a player around the check, for example your own code that logs players in. The player is refused. Log players in through Unreal's normal connection |
@@ -425,6 +469,7 @@ Three things are stricter than in PRO.
 - The player waits for Steam's final answer. PRO let the player go on when the check had started, and removed the player later if Steam said no.
 - The ticket must belong to the same Steam ID that the player logged in with.
 - The ticket only works for the server that asked for it.
+- With **SteamCore3SocketsNetDriver**, the player's game knows which Steam ID the connection belongs to. If the server asks for a ticket for another Steam ID, the game sends no ticket and writes a warning in the log.
 
 ## 11. Limits
 

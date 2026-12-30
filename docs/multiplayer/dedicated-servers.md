@@ -17,9 +17,11 @@ Run a server for your game that players find on Steam, join through Steam and le
 | Players who join | **Join Server**, or the finished server list | 7 |
 | A server for the local network, without Steam | `-SteamCoreLan` | 8 |
 
-This version is built in Unreal Engine 5.9. The server code is tested in the editor with a stand-in for Steam. Steam's basic functions for a game server have been tested on real Steam from inside an ordinary game with two accounts. The server logged on without a token, the other account found it in the server list, and the server verified that player's ticket. **It has not been run as a real dedicated server yet**, so test it well before you release.
+This version is built in Unreal Engine 5.9. It has been run as a real dedicated server, in a Development build on Windows, on the local network and on real Steam with two accounts on two computers. The server logged on with and without a token, both players found it in Steam's LAN list, joined, changed maps, moved between two servers and talked to each other. It has also been run on Linux, in a Development build on Ubuntu 22.04, with two players on Windows. **The Internet list between two different networks, Shipping builds and VAC are not tested yet**, so test well before you release.
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up. The list where players choose a server is described in [Server List](server-list.md).
+
+If your server used SteamCore PRO before: **SteamCore 3 starts no Steam game server until you turn it on**, see section 3 and [Moving from SteamCore PRO](../getting-started/moving-from-steamcore-pro.md).
 
 ## 1. Good to know first
 
@@ -47,7 +49,9 @@ Both read the net driver from `Config/DefaultEngine.ini`. [Project Setup](../get
 DefaultPlatformService=SteamCore3
 ```
 
-If your project also has `NetDriverDefinitions` in `[/Script/Engine.GameEngine]`, make the same change there. That list replaces the one in `[/Script/Engine.Engine]` in the packaged game and the server, see [Project Setup](../getting-started/project-setup.md#10-do-it-by-hand).
+**Have you pasted these lines under `[/Script/Engine.GameEngine]` before?** An earlier version of this guide said so. Move them to `[/Script/Engine.Engine]` and delete the lines about `NetDriverDefinitions` under `[/Script/Engine.GameEngine]`. A list there replaces the whole list in `[/Script/Engine.Engine]` in the packaged game and the server, and the drivers for replays and beacons then disappear. The editor does not read that section, so the problem is only seen in the packaged game.
+
+If you have other lines of your own for `NetDriverDefinitions` in `[/Script/Engine.GameEngine]`, keep them and make the same change of `GameNetDriver` there, see [Project Setup](../getting-started/project-setup.md#10-do-it-by-hand).
 
 | Net driver | Address of the server | Good to know |
 |---|---|---|
@@ -77,15 +81,27 @@ public class MyGameServerTarget : TargetRules
 }
 ```
 
-This project has the same file as `Source/SteamCore3_ProjectServer.Target.cs`.
-
 ### The engine
 
 Unreal Engine from the Epic Games Launcher cannot build servers. It answers *Server targets are not currently supported from this engine distribution.* You need Unreal Engine built from source code.
 
+Build the game and the server with the same engine. Unreal compares the engine's version number when a player joins, and an engine from the launcher and one you built yourself have different numbers. The player is then refused.
+
 ### The server's computer
 
 The Steam client does not have to be installed there, but the server needs Steam's files for servers. If you give out the server through Steam, turn on **Dedicated Server Redistributables** for the server's app on the Steamworks website, and Steam adds them. Valve describes how in [Distributing Your Dedicated Game Server](https://partner.steamgames.com/doc/sdk/uploading/distributing_gs).
+
+### A server on Linux
+
+Build the server for Linux with Unreal Engine built from source code and Epic's toolchain for Linux. On Linux, the file that Steam needs is `steamclient.so`. SteamCore can get it for you:
+
+1. Open **Tools > SteamCore 3 > Project Setup** and expand **Dedicated server on Linux**.
+2. Choose **Get Steam Server Files**. SteamCMD downloads the file from Valve without a Steam account, and SteamCore saves it in `SteamServerFiles/Linux` in your project. The file is about 45 MB.
+3. Package the server. The file is placed beside the server's executable file, and you install nothing on the server's computer.
+
+You do this once for each project. Choose the button again when you want a newer file. You do not need it if players download the server through Steam and **Dedicated Server Redistributables** is on for its app.
+
+Run the server as a normal user, not as root. Stop it with Ctrl+C or `SIGTERM`. Unreal then ends with exit code 130 or 143, which is normal. If you run it as a systemd service, add `SuccessExitStatus=130 143` so that systemd does not see it as a failure.
 
 ## 3. The first server
 
@@ -107,9 +123,55 @@ SteamCore Game Server: Steam gave the server the Steam ID ...
 SteamCore Game Server: The Steam game server is logged on to Steam: The server is shown in the server browser.
 ```
 
+The log shows only the last four digits of the ID. Use **Get Server Steam ID** if you need the whole ID, or turn on **Verbose** for `LogSteamCore`.
+
+**A Shipping server writes no log.** Unreal removes the log from Shipping builds, so none of these lines come there. Read the state in the game instead, and write it to a file or show it in your own tool:
+
+```text
+Event BeginPlay (your Game Mode)
+  > Bind Event to On Server State Changed    Target: Get SteamCoreGameServerSubsystem
+                                             Event: On Server State Changed
+  > Report State
+
+On Server State Changed (State, Status)      a custom event
+  > Report State
+
+Report State (a custom event in the same Game Mode)
+  > Get Server State           Target: Get SteamCoreGameServerSubsystem
+      Return Value             for example Logged On, Reconnecting or Failed
+      Status                   what happened, in words
+  > save or show Status
+```
+
+![Blueprint graph: The first server, Event BeginPlay (your Game Mode)](images/bp-server-state.png)
+
+In C++, `GetReport().ToString()` gives a longer text, also in Shipping. If you want Unreal's log in a Shipping server, add this to `MyGameServer.Target.cs`. It needs an engine that you build from source code, and so does a server:
+
+```csharp
+bUseLoggingInShipping = true;
+BuildEnvironment = TargetBuildEnvironment.Unique;
+```
+
 The map opens before Steam has answered. The server waits with letting players in until it is logged on, usually a few seconds.
 
 You do not have to report players or maps. SteamCore reads the map, the players, their scores and the number of bots from the game, and sends changes to Steam once a second.
+
+### The App ID of the server
+
+When Steam starts the server, Steam also gives it the App ID. You do not have to do anything, and SteamCore never changes an App ID that Steam gave.
+
+When you start the server yourself, a **Shipping** server needs a small file:
+
+1. Go to the folder of the server's real program. In a packaged server it is `MyGame/Binaries/Win64`, where `MyGameServer-Win64-Shipping.exe` is. It is not the folder at the top.
+2. Create the file `steam_appid.txt` there.
+3. Write only your App ID in it, for example `1234560`. Save it as plain text, for example with Notepad and the encoding **UTF-8**. Do not create it with `>` in Windows PowerShell, because that saves the text in another format.
+4. Start the server again.
+
+Packaging the server again can remove the file, so add it to your own script for the server. Do not put it in the game that players download.
+
+A **Development** server uses the App ID in Project Settings when Steam gave none and the file is missing. The log then says that a Shipping server cannot do that. So test with a Shipping server before you release.
+
+If the App ID is missing, the server does not start. The log and **Get Server State** then say where the file must be, and if it is missing, empty or has wrong content. [Project Setup](../getting-started/project-setup.md) shows the same for the server builds that it finds in your project.
 
 ### All settings
 
@@ -128,7 +190,7 @@ You do not have to report players or maps. SteamCore reads the map, the players,
 | **Use VAC** | Valve Anti-Cheat. It must also be on for your app on the Steamworks website |
 | **Game Server Region** | A region code. Empty means the whole world |
 | **Game Server Tags** | Words that players can filter on, with commas between them |
-| **Exit When Steam Asks For Restart** | The server ends when a newer version exists and the last player has left |
+| **Exit When Steam Asks For Restart** | The server ends when a newer version exists and it has been empty for one minute |
 
 **Game Server Max Players** is only what the list shows. Who gets in is decided by **Max Players** in Unreal's game session.
 
@@ -179,6 +241,8 @@ Event BeginPlay
             On Failure (Info, Server Steam ID)
               > Print String (Info.Message)
 ```
+
+![Blueprint graph: Start the server yourself, Event BeginPlay](images/bp-server-start.png)
 
 Do not use **Event Init** in the game instance. Unreal runs it before its subsystems exist, so **Get SteamCoreGameServerSubsystem** gives nothing there.
 
@@ -241,6 +305,18 @@ All of these are on **Get SteamCoreGameServerSubsystem**. They return false with
 | **Get Server Steam ID**, **Is Server Logged on** | The server's own Steam ID |
 | **Get Server Address** | What a player needs to join, or the reason why there is no address yet |
 | **Get Server Config**, **Get Player Count** | The current values |
+
+This changes the name, the size and one value of your own when the server changes what it plays:
+
+```text
+When the server changes mode
+  > Set Server Rule        Key: Mode, Value: Duel
+      Return Value False   > Print String    Problem
+  > Set Server Name        Server Name: Arena 1 - Duel
+  > Set Max Players        Max Players: 8
+```
+
+![Blueprint graph: When the server changes mode](images/bp-server-change.png)
 
 ### A password on the server
 
@@ -311,6 +387,8 @@ Join pressed
         > show Address.Message
 ```
 
+![Blueprint graph: Players who join, Join pressed](images/bp-server-join.png)
+
 If you already have an address, for example from your own service, use **Join Server by Address**:
 
 | Pin | Value |
@@ -322,6 +400,15 @@ If you already have an address, for example from your own service, use **Join Se
 - **Can Join Server** gives the same answer without joining. Use it to turn a button off.
 - **Return Value** True means that the journey started. If the server then does not answer, Unreal tells it through its own events **Network Error** and **Travel Error**.
 - Do not put secrets in **Travel Options**. Unreal writes the whole address to its log.
+
+### Teams, player list and chat
+
+[Player choices](player-choices-and-map-vote.md), the [player list and the match chat](match-players-and-chat.md) work on a dedicated server too. Think of this:
+
+- **The server and the game need the same settings in Project Settings > Plugins > SteamCore 3 > Match, and the same Choice Rules.** A player with an older game reads *Your game needs to be updated before you can join this server.* Update the server and the game at the same time.
+- There is no lobby. Call [Set Login Choice](player-choices-and-map-vote.md#9-choices-without-a-lobby) in the player's game before the player joins. The server gives the value if it is free.
+- The server has no host player, so nobody can remove players from the player list before you have set a [kick rule](match-players-and-chat.md#6-remove-a-player).
+- The first match begins by itself when the first player comes. **Call Begin Match on the server for each new match on the same map.** Without it, removed players stay out, and the choices and the chat go on from the match before.
 
 ### Friends follow to the server
 
@@ -348,6 +435,10 @@ On Rich Presence Join Requested (Connect)
       Return Value False > the text is your own, or not valid
 ```
 
+![Blueprint graph: Friends follow to the server, Invite pressed, part 1 of 2](images/bp-server-invite-1.png)
+
+![Blueprint graph: Friends follow to the server, Invite pressed, part 2 of 2](images/bp-server-invite-2.png)
+
 - With the finished menu, do not join in **On Rich Presence Join Requested**. The menu already does it. To join yourself, call **Set Join Accepted Invites** with off.
 - A server with an IP address on the local network cannot be offered through Steam. Friends find it with a LAN search. A server with **SteamCore3SocketsNetDriver** has a Steam address and can be offered from any network.
 - An invitation never has a password. A server with a password of its own refuses the friend, and its text is shown. SteamCore's password box is for matches that players host, see [Match Passwords](match-passwords.md). For your server, ask in your own menu, see [Server List](server-list.md), section 5.
@@ -364,15 +455,33 @@ Your game always wins:
 | Sets `connect` to an empty text with **Set Presence Value** | Keeps it empty, until your game sets a value again |
 | Uses all 30 presence values | Gives up its own value to make room for yours |
 
+### A party that joins together
+
+In the finished menu, the leader of a [party](parties.md) chooses the server and the others follow. In your own menu, the leader calls **Join as Party** with a server from **Get Servers**.
+
+- The party needs a free place for everyone. No places are reserved, and the server decides. If one player cannot get in, the whole party leaves the server.
+- **Join as Party** has no **Travel Options**. If your server needs them, each player must join with **Join Dedicated Server**.
+- [Quick Play](quick-play.md) never joins a dedicated server.
+
+### A player who comes back
+
+[Reconnect and Rejoin](reconnect-and-rejoin.md) also works for dedicated servers. The server is asked again, and its Steam ID must be the same as before.
+
+- It does not work when the player knows only an IP address, for example after **Join Server by Address**. It is the same for party members who followed their leader to a server with an IP address. Another server could have that address now.
+- The **Travel Options** of the player are not sent again.
+- The earlier connection stays on the server until it times out: about 10 to 18 seconds through Steam, and up to about 60 seconds over IP. Until then the server can refuse the player, and the old place is still taken.
+- Over IP, the server gives back the player's [choices](player-choices-and-map-vote.md#10-a-player-who-leaves-and-comes-back) only when it checks the players with Steam, see section 9.
+
 ## 8. Unreal's own sessions
 
-If your game already uses Unreal's Online Subsystem, the same calls work on a server. This part is for C++, because Unreal's session nodes need a player and a dedicated server has none.
+If your game already uses Unreal's Online Subsystem, the same calls work on a server. This part is for C++, because Unreal's session nodes need a player and a dedicated server has none. Add `OnlineSubsystem` and `OnlineSubsystemUtils` to your `Build.cs`.
 
 ### On the server
 
 ```cpp
 #include "OnlineSubsystemUtils.h"
 #include "Interfaces/OnlineSessionInterface.h"
+#include "OnlineSessionSettings.h"
 
 void AMyGameSession::RegisterServer()
 {
@@ -397,6 +506,7 @@ Unreal calls `RegisterServer` on your game session when the map starts. If the s
 - **Turn off Show Server In Browser** when you use sessions. The session shows and hides the server.
 - `UpdateSession` sends new values. `StartSession` and `EndSession` change the state. With `bAllowJoinInProgress` off, the server is hidden while the match runs.
 - `DestroySession` hides the server and removes the session's values. The Steam game server keeps running, so you can create a new session.
+- `bUseLobbiesIfAvailable` does not choose what you get. A player who hosts always gets a lobby, and a dedicated server always gets a server session. With `bIsDedicated` on in a game that a player hosts, `CreateSession` fails and says why.
 - A server has one session at a time.
 - Use either the session or the nodes in section 5 for the name, tags and visibility. The session sends its own values when it is created and updated.
 - Up to 100 settings are sent. A name can be 64 bytes and a value 512. The log names the ones that were left out.
@@ -412,20 +522,33 @@ MyGameServer.exe Arena -log -SteamCoreLan -Port=7777
 
 The server then uses Unreal's IP net driver and starts no Steam game server. It needs no token and no internet. Without `-SteamCoreLan`, a LAN session is refused while the Steam game server runs, because one server uses either LAN or Steam. Ports, firewall and settings are in [LAN Multiplayer](lan-multiplayer.md).
 
+It does not matter if **Start Game Server Automatically** or **Wait For Game Server** is on. Unreal calls `RegisterServer` once when the map starts, and the server can be found on the local network. **Start Server** and **Start SteamCore Game Server** do not start Steam on such a server. They answer *This server was started with -SteamCoreLan, so it is for the local network and does not use Steam*. If your game starts the Steam server itself, treat that answer as normal on a LAN server. The list shows the map that is open. To show another name, set `SETTING_MAPNAME` in the session settings.
+
 ### In the game
 
 ```cpp
+#include "Interfaces/OnlineSessionInterface.h"
+#include "Online/OnlineSessionNames.h"
+#include "OnlineSessionSettings.h"
+#include "OnlineSubsystemUtils.h"
+
+const IOnlineSessionPtr Sessions = Online::GetSessionInterface(GetWorld());
 const TSharedRef<FOnlineSessionSearch> Search = MakeShared<FOnlineSessionSearch>();
 Search->MaxSearchResults = 50;
 Search->TimeoutInSeconds = 20.0f;
 Search->QuerySettings.Set(SEARCH_DEDICATED_ONLY, true, EOnlineComparisonOp::Equals);
 Search->QuerySettings.Set(FName(TEXT("Mode")), FString(TEXT("Duel")), EOnlineComparisonOp::Equals);
-Sessions->FindSessions(0, Search);
+if (Sessions.IsValid())
+{
+	Sessions->FindSessions(0, Search);
+}
 ```
+
+`FindSessions` with `SEARCH_DEDICATED_ONLY` always asks Steam's Internet list. A server on your own network is listed there, but it may not answer, because many routers do not send a question to your own public address back into the network. To test on one network, use **Find SteamCore Servers** with **Source** set to **LAN**, or test from another network. `bIsLanQuery` is something else: it finds games without Steam.
 
 `JoinSession` with a result gives the address through `GetResolvedConnectString`, and your game travels there as usual.
 
-- `SEARCH_DEDICATED_ONLY` is what makes it a search for servers. Without it you search lobbies.
+- `SEARCH_DEDICATED_ONLY` is what makes it a search for servers. Without it you search lobbies, also when you leave out `SEARCH_LOBBIES`.
 - Unreal's Blueprint node **Find Sessions** cannot set it. Use **Find SteamCore Servers** in Blueprint.
 - The setting `SC3_PASSWORDPROTECTED` in a result says that the server wants a password.
 - `SEARCH_SECURE_SERVERS_ONLY`, `SEARCH_EMPTY_SERVERS_ONLY`, `SEARCH_NONEMPTY_SERVERS_ONLY` and `SEARCH_MINSLOTSAVAILABLE` are sent to Steam. Your own values are checked in the game, after each server has been asked.
@@ -437,6 +560,9 @@ Sessions->FindSessions(0, Search);
 A player who has joined the session can invite friends to the same server. The server decides: turn on `bAllowInvites` in its session settings.
 
 ```cpp
+#include "Interfaces/OnlineExternalUIInterface.h"
+#include "OnlineSubsystemUtils.h"
+
 const IOnlineExternalUIPtr Windows = Online::GetExternalUIInterface(GetWorld());
 if (Windows.IsValid())
 {
@@ -447,6 +573,10 @@ if (Windows.IsValid())
 `SendSessionInviteToFriend` invites one friend without a window. When the friend accepts, your game gets Unreal's event `OnSessionUserInviteAccepted` with a result to join:
 
 ```cpp
+#include "Interfaces/OnlineSessionInterface.h"
+#include "OnlineSessionSettings.h"
+#include "OnlineSubsystemUtils.h"
+
 void UMyGameInstance::OnInviteAccepted(const bool bSucceeded, const int32 LocalUserNum, FUniqueNetIdPtr UserId, const FOnlineSessionSearchResult& Result)
 {
 	const IOnlineSessionPtr Sessions = Online::GetSessionInterface(GetWorld());
@@ -469,13 +599,15 @@ void UMyGameInstance::OnInviteAccepted(const bool bSucceeded, const int32 LocalU
 
 ## 9. Let only real players in
 
-With **SteamCore3SocketsNetDriver**, Steam proves which account each connection belongs to, and SteamCore refuses a player who claims another one. With **Verify Player Tickets** the server also learns if the player owns the game or has a ban.
+With **SteamCore3SocketsNetDriver**, Steam proves which account each connection belongs to, and SteamCore refuses a player who claims another one. With **Verify Player Tickets** the server also learns if the player owns the game or has a ban. The number of verified players in the server's report only counts checked tickets, so it is 0 when that setting is off, even though Steam has proved who the players are.
 
 With Unreal's **IpNetDriver**, turn on **Verify Players Before Entry on IP**. The server then keeps the login until Steam has verified the player, and your game mode never sees a player who is not verified. The Steam game server must run, so keep **Start Game Server Automatically** on, or start it before players come. A player who comes while the server is still logging on to Steam waits, and is refused if it takes longer than **Player Ticket Timeout**. Before the game server has started, players are refused at once.
 
 Both settings are described in [Steam Authentication](authentication.md).
 
 To kick or ban players, keep places free for your friends, or decide yourself who may join, use **SteamCore Player Access**. See [Blueprint Nodes and Helpers](../developer-tools/blueprint-nodes-and-helpers.md#8-decide-who-may-join).
+
+To let your moderators remove a player from a list in the game, use **Set Kick Rule**. See [Match Players and Chat](match-players-and-chat.md#6-remove-a-player).
 
 **Statistics and achievements.** A server can write them for the players with the nodes in **SteamCore > GameServerStats**: **Request User Stats** first, then for example **Set User Stat Int 32**, and **Store User Stats** last. On the Steamworks website, each one must be set to be written by game servers. A player can then not change it from the game.
 
@@ -487,9 +619,9 @@ To kick or ban players, keep places free for your friends, or decide yourself wh
 | Players on the server | With Steam's network their connections are closed. With Unreal's IP driver they stay until the map or the program ends, but players who were verified before entry are removed, because Steam no longer follows them |
 | **Start Server** again in the same process | Works with the same ports, version, network address and VAC setting. Restart the program to change those |
 | The internet connection is lost | The state becomes **Reconnecting**. Steam connects again by itself, and players come back when they can |
-| Steam has a newer version | **On Restart Requested** runs. With **Exit When Steam Asks For Restart** the program ends when it is empty. Update it with SteamCMD and start it again |
+| Steam has a newer version | **On Restart Requested** runs. With **Exit When Steam Asks For Restart** the program ends when it has been empty for one minute. Players who are on their way back after a map change have time to return. Update it with SteamCMD and start it again |
 
-Tell your players before you stop a server, and wait until they have left if you can. End the program with Ctrl+C or `quit`, not by killing it. A server that is killed can stay in the list for a while.
+Tell your players before you stop a server, and wait until they have left if you can. End the program with Ctrl+C or `quit`, not by killing it. Do not start the server with `-unattended` if you use Ctrl+C: Unreal then ends the program at once, without closing the game. A server that is killed can stay in the list for a while.
 
 ## 11. Set up in Steamworks
 
@@ -501,14 +633,19 @@ Tell your players before you stop a server, and wait until they have left if you
 
 ## 12. Problems
 
-The log category `LogSteamCore` says what happened and what to do. `LogSteamCore3Sockets` is about the connections through Steam. In C++, `GetReport().ToString()` gives a short report of the server without tokens, names or addresses.
+In a Development build, the log category `LogSteamCore` says what happened and what to do. A Shipping build writes no log from the start, see section 3. `LogSteamCore3Sockets` is about the connections through Steam. In C++, `GetReport().ToString()` gives a short report of the server without tokens, names or addresses.
 
 | Message or symptom | What to do |
 |---|---|
 | This process is not a dedicated server | Start a Server build, or start with `-server` |
-| Local play with simulated players has no Steam game server | The editor plays with made-up players. Test with real Steam |
+| Steam is blocked: SteamCore runs without Steam in this process | Start the server without `-SteamCoreNoSteam` |
+| … local matchmaking in PIE runs without Steam … | The editor plays with local players. Test the server with real Steam |
 | The Steam game server was not started before the map | Turn on **Start Game Server Automatically** or **Wait For Game Server** |
+| The server has no steamclient.so | A server on Linux needs Valve's file. Choose **Get Steam Server Files** in Project Setup and package the server again, see section 2. You can also put Valve's 64-bit `steamclient.so` beside the server's executable file |
 | Steam did not start the server | Check that the ports are free, that the App ID is set and that no other plugin starts Steam |
+| The server has no App ID | Read the rest of the text. It names the file `steam_appid.txt`, and says if it is missing, empty or has wrong content. See section 3 |
+| Steam started the game server without an App ID | Set **Steam App ID** in Project Settings, or add `steam_appid.txt` as in section 3 |
+| This server was started with -SteamCoreLan | Normal on a LAN server. Start it without `-SteamCoreLan` to use Steam |
 | Steam refused the token of the server | Create a new token for this App ID |
 | Another server uses the same token | Give every server its own token |
 | The token file cannot be used, because ... | The rest of the text says why: wrong path, inside the game's folder, empty or not readable |
@@ -528,7 +665,8 @@ The log category `LogSteamCore` says what happened and what to do. `LogSteamCore
 - Steam's server list shows at most 255 players for a server.
 - A server that logs on anonymously can get a new Steam ID when it connects again. Players who search again find it, but an old address does not work.
 - The server cannot start again in the same process after all of Steam has been shut down.
-- Not tested yet: a real Server build, a dedicated server on real Steam, tokens, VAC, Steam's request for a restart, and Linux.
+- Not tested yet: Steam's Internet list between two different networks, a player on another computer joining a server logged on with a token, VAC, Steam's request for a restart, a Fake IP, and Shipping builds.
+- **Mac is not verified yet.** The plugin has the files for it, but no server has been packaged and run there. On Linux, the server has only been tested in a Development build on one computer.
 
 ## 14. Leave the feature out
 

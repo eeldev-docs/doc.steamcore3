@@ -18,7 +18,7 @@ Small Steam functions for your own game: the player's country and Steam's clock,
 | Your own answer to the screenshot key | **Hook Screenshots** | No |
 | Friend messages, group chat, the items in a Workshop collection | **Get Friend Message**, **Get Clan Chat Message**, **Get Query UGCChildren** | No |
 
-This version is built and tested in Unreal Engine 5.9 with local matchmaking. Parts of it have also been tested on real Steam with two accounts on two computers, in a Development build on Windows: the nodes in section 1 that read a value, the player's own profile picture as a texture, and **Hook Screenshots** with **Trigger Screenshot**. **Filter Text** has only been tested there with a harmless text, which came back unchanged. Saving a picture in the Steam library, Steam's keyboards, friend messages, group chat and the items in a Workshop collection have not been tested there yet.
+This version is built for Unreal Engine 5.9 and tested in the editor with a stand-in for Steam. Parts of it have also been tested on real Steam with two accounts on two computers, in a Development build on Windows: the nodes in section 1 that read a value, the player's own profile picture as a texture, and **Hook Screenshots** with **Trigger Screenshot**. **Filter Text** has only been tested there with a harmless text, which came back unchanged. Saving a picture in the Steam library, Steam's keyboards, friend messages, group chat and the items in a Workshop collection have not been tested there yet.
 
 You need the **SteamCore 3** plugin and your **Steam App ID**. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up.
 
@@ -28,7 +28,7 @@ If Steam is not ready, every node gives an empty value, and the log says why in 
 
 | Node | What it gives |
 |---|---|
-| Get Server Real Time | Steam's clock, in seconds since January 1, 1970 (UTC). It does not follow the clock on the player's computer. **From Unix Timestamp** makes it a date |
+| Get Server Real Time | Steam's clock, in seconds since January 1, 1970 (UTC), as an Integer64. It does not follow the clock on the player's computer. **From Unix Timestamp** makes it a date |
 | Get IPCountry | The player's country as two letters, for example `SE` |
 | Get Steam UILanguage | The language of the Steam client, for example `english`. For the language of your game, use **Get Current Game Language** |
 | Get App ID | The App ID that the game runs as |
@@ -36,7 +36,7 @@ If Steam is not ready, every node gives an empty value, and the log says why in 
 | Get Seconds Since App Active, Get Seconds Since Computer Active | How long ago the player last used the game or the computer, in seconds |
 | Is Overlay Enabled | On when the player can open the Steam overlay. It is off for the first seconds, while the overlay starts |
 | Is Steam in Big Picture Mode, Is Steam Running in VR, Is Running on Steam Hardware, Is Running Under Proton | Where and how the game runs, for example on a Steam Deck |
-| Set Overlay Notification Position | Where Steam shows its messages: 0 top left, 1 top right, 2 bottom left, 3 bottom right. **Set Overlay Notification Inset** moves them away from the corner |
+| Set Overlay Notification Position | Where Steam shows its messages. Choose **Position Top Left**, **Position Top Right**, **Position Bottom Left** or **Position Bottom Right**. **Set Overlay Notification Inset** moves them away from the corner |
 
 The events are on a subsystem. Right-click in a graph and choose **Get SteamCoreUtilsEvents**.
 
@@ -48,6 +48,21 @@ The events are on a subsystem. Right-click in a graph and choose **Get SteamCore
 | On Steam Shutdown | Steam is about to close |
 | On Gamepad Text Input Dismissed | The player closed Steam's full screen keyboard, see below |
 | On Floating Gamepad Text Input Dismissed | Steam's small keyboard closed, see below |
+
+For example, at the start of a menu:
+
+```text
+Event Construct
+  > Bind Event to On Low Battery Power     Target: Get SteamCoreUtilsEvents
+  > Get IPCountry, Get Steam UILanguage    > show them
+  > Branch                                 Is Steam in Big Picture Mode
+      True  > show the gamepad menu
+
+On Low Battery Power
+  > save the game
+```
+
+![Blueprint graph: Event Construct](images/bp-more-computer.png)
 
 ### Text with a gamepad
 
@@ -75,6 +90,8 @@ On Focus Lost
   > Dismiss Floating Gamepad Text Input
 ```
 
+![Blueprint graph: Text with a gamepad, On Focus Received (your own widget)](images/bp-util-floating.png)
+
 **The large keyboard.**
 
 ```text
@@ -86,6 +103,8 @@ On Gamepad Text Input Dismissed (Data)         Target: Get SteamCoreUtilsEvents
   > Branch            Submitted
   > Get Entered Gamepad Text Input
 ```
+
+![Blueprint graph: Text with a gamepad, Where the player starts to write](images/bp-util-bigpicture.png)
 
 **Show Gamepad Text Input** and **Show Floating Gamepad Text Input** give false when Steam cannot show the keyboard. Let the player write in your own text box then.
 
@@ -105,6 +124,8 @@ Right before you show a message
       Input Message     the text
   > show Out Filtered Text
 ```
+
+![Blueprint graph: Clean chat and names, Event BeginPlay](images/bp-util-filter.png)
 
 - Call **Init Filter Text** once. It gives false when Steam has no filter for the language of the game. **Filter Text** then gives the text back unchanged.
 - The number from **Filter Text** is how many characters were filtered.
@@ -128,6 +149,10 @@ On Avatar Image Loaded (Data)                  Target: Get SteamCoreFriendsEvent
   > Create Texture
   > Set Brush from Texture
 ```
+
+![Blueprint graph: A friend's picture, Show the picture of a player, part 1 of 2](images/bp-util-avatar-1.png)
+
+![Blueprint graph: A friend's picture, Show the picture of a player, part 2 of 2](images/bp-util-avatar-2.png)
 
 - **Read Image** gives false and a **Message** when it cannot read the picture. The picture is then empty.
 - The pixels are copied, so you can keep the texture as long as you like. Make it once for each player, not every frame.
@@ -159,6 +184,10 @@ On Screenshot Ready (Data)                     Target: Get SteamCoreScreenshotsE
   > Set Location                 for example the name of the map
   > Tag User                     each player in the picture
 ```
+
+![Blueprint graph: Answer the screenshot key with your own picture, Event BeginPlay, part 1 of 2](images/bp-util-screenshot-1.png)
+
+![Blueprint graph: Answer the screenshot key with your own picture, Event BeginPlay, part 2 of 2](images/bp-util-screenshot-2.png)
 
 - Give the render target the format **RTF RGBA8 SRGB**, and set **Capture Source** to **Final Color (LDR) in RGB** on the Scene Capture Component. The standard settings are for light values and not for a finished picture.
 - **Trigger Screenshot** does the same as the key. Use it for a camera button in your game.
@@ -288,6 +317,8 @@ On Game Connected Friend Chat Msg (Data)       Target: Get SteamCoreFriendsEvent
   > when Entry Type is 1, show Message
 ```
 
+![Blueprint graph: Messages and Workshop collections, Event BeginPlay](images/bp-util-messages.png)
+
 **Entry Type** is 1 for a message and 2 while the friend is writing. Answer with **Reply to Friend Message**.
 
 **Group chat** works the same way. Call **Join Clan Chat Room**, wait for **On Game Connected Clan Chat Msg**, and read the message with **Get Clan Chat Message**. **Sender** is the player who wrote it.
@@ -296,21 +327,20 @@ On Game Connected Friend Chat Msg (Data)       Target: Get SteamCoreFriendsEvent
 
 ## 6. In the editor and on Steam
 
-| | Play In Editor, local matchmaking on | Real Steam |
-|---|---|---|
-| Clock | Starts at the real time and follows the simulated time | Steam's clock |
-| Country and language | The country of the simulated player, always `english` | The player's own |
-| Overlay, Big Picture, VR, Steam Deck | Always off | As it is |
-| Filter Text | Gives the text back unchanged | Filters |
-| Friends' pictures | The player's initials, ready at once | The real pictures. A large one can take a moment |
-| Screenshots | Checked, numbered and answered with **On Screenshot Ready**. Nothing is saved | Saved in the player's library |
-| The screenshot key | Does nothing. Call **Trigger Screenshot** to test your own answer | Asks Steam, or your game after **Hook Screenshots** |
-| **SteamCore Text Box** | A normal text box. Steam's keyboard never opens | Opens Steam's keyboard in Big Picture and on a Steam Deck |
-| The nodes for Steam's keyboards, VR dashboard, friend messages, group chat, Workshop, **Check File Signature** | Not available. The log says so | Works |
+With **Enable Local Matchmaking in PIE** on, these nodes have no Steam. They give an empty answer, and the log says why. To test them in the editor, turn the setting off, start Steam and press Play again.
 
-Two things only happen on real Steam. A large picture can give -1 first, so keep that part of your graph even though the editor never uses it. And only real Steam filters text.
+What to expect on real Steam:
 
-**A picture that is accepted in the editor does not show that Steam accepts it.** Test the packaged game with Steam before release.
+| | |
+|---|---|
+| Clock, country and language | Steam's clock, and the player's own country and language |
+| Overlay, Big Picture, VR, Steam Deck | As it is on the player's computer |
+| Friends' pictures | A large picture can take a moment and give -1 first. Keep that part of your graph |
+| Screenshots | Saved in the player's Steam library |
+| The screenshot key | Asks Steam, or your game after **Hook Screenshots** |
+| **SteamCore Text Box** | Opens Steam's keyboard in Big Picture and on a Steam Deck. Everywhere else, also without Steam, it is a normal text box |
+
+**Test the packaged game with Steam before release.** In the editor, Steam did not start your game, so what opens in the Steam overlay can be missing.
 
 ## 7. When something does not work
 
@@ -323,11 +353,11 @@ Two things only happen on real Steam. A large picture can give -1 first, so keep
 | **On Screenshot Requested** never comes | **Hook Screenshots** is off, or the overlay is off. In the editor, use **Trigger Screenshot** |
 | **Set Location** or **Tag User** gives false | The number is from another player or an earlier run, the text is too long, or the picture has too many tags |
 | The image is still loading. Read it again when Steam reports that it is loaded | The number was -1. Wait for **On Avatar Image Loaded**, see section 3 |
-| … is not part of the Steam simulator and returned a default value | The node needs real Steam, see section 6 |
+| … local matchmaking in PIE runs without Steam … | The node needs real Steam, see section 6 |
 | … the call has no World Context | Call the node from an actor, a component, a widget or the game instance. In C++, pass one of them instead of `nullptr` |
 
 ## 8. Not included
 
 - Steam's call results, its warning hook and its own update loop belong to SteamCore. Your game uses the nodes and the events instead. Two owners would take each other's answers.
 - `GetImageRGBA` is replaced by **Read Image**, which finds the right size for you.
-- Voice data, authentication tickets and encrypted app tickets are not part of this version.
+- Voice and tickets have their own guides: [Voice Chat](../multiplayer/voice-chat.md) and [Authentication](../multiplayer/authentication.md).

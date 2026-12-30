@@ -53,7 +53,7 @@ A node with **On Success** and **On Failure** waits for Steam. One of them runs,
 
 **Timeout Seconds** is how long the node waits. It is 30 seconds, or 120 for a fake IP. A negative value uses **Async Timeout Seconds** in the project settings, and 0 waits without a limit.
 
-When a node that waits for a connection fails, times out or is cancelled, it also closes the connection. That is true for **Wait Until Connected** too. You have nothing to clean up.
+When a node that waits for a connection fails, times out or is cancelled, it also closes the connection. That is true for **Wait Until Connected** too. You have nothing to clean up. **Info > Message** gives the real reason, also for a connection that you manage with **Manage Connection**.
 
 ### Stop waiting
 
@@ -70,6 +70,8 @@ Back pressed
   > Is Valid (JoinAction)
       Is Valid > Cancel (Target: JoinAction)
 ```
+
+![Blueprint graph: Stop waiting, Join pressed](images/bp-net-cancel.png)
 
 The node then ends through **On Failure**. **Info > State** is **Cancelled**, so you can leave out the error text when the player stopped it. Calling **Cancel** on a node that is already done does nothing.
 
@@ -99,6 +101,8 @@ When the player hosts
       Accept Connections   on
 ```
 
+![Blueprint graph: The player that waits, When the player hosts](images/bp-net-listen.png)
+
 ### The player that connects
 
 ```text
@@ -109,6 +113,8 @@ When the player joins
       On Success  > Manage Connection (Target: SteamCore Networking, Connection)
       On Failure  > Print String (Info.Message)
 ```
+
+![Blueprint graph: The player that connects, When the player joins](images/bp-net-connect.png)
 
 In a lobby, **Get Lobby Owner** gives you the host's Steam ID. Steam can still give an owner after the player has left the lobby, so do not use it to check whether the player is in the lobby. Use **Get Num Lobby Members** and **Get Lobby Member by Index**, and look for the player's own Steam ID.
 
@@ -124,6 +130,8 @@ On Message Received (assigned on SteamCore Networking)
   > Networking Message To Text (Message.Data)  > Print String
 ```
 
+![Blueprint graph: Both players, To send](images/bp-net-send.png)
+
 A message is bytes. **Text To Networking Message** and **Networking Message To Text** are for text. For anything else, decide what each byte means and write it down. **Never trust what another player sends.** Check the length and every value before you use it.
 
 ### What Manage does for you
@@ -137,7 +145,7 @@ When SteamCore manages a connection it reads its messages every frame, tells you
 | **On Message Received** | One message. **Message > Connection** says from which connection |
 | **On Connection Closed** | The other player left, or the connection was lost. **Info > End Reason** and **End Debug** say why. The last messages arrive before this event |
 
-**On Connection Closed** does not run when your own game closes the connection with **Close Connection** or **Close Listen Socket**. You already know about that one.
+**On Connection Closed** runs once for each connection. It does not run when your own game closes the connection with **Close Connection** or **Close Listen Socket**, or cancels the node that waits for it. If a waiting node takes too long, SteamCore closes the connection and the event runs with **End Reason** 0.
 
 **Stop Managing Connection** gives the connection back to you. SteamCore leaves it alone until you call **Manage Connection** again, or **Manage Listen Socket** on the listen socket that it came through.
 
@@ -296,19 +304,30 @@ On Steam Networking Messages Session Request (SteamCoreNetworkingMessagesEvents)
       no  > Close Session with User
 ```
 
+![Blueprint graph: Messages without a connection, To send, part 1 of 3](images/bp-net-messages-1.png)
+
+![Blueprint graph: Messages without a connection, To send, part 2 of 3](images/bp-net-messages-2.png)
+
+![Blueprint graph: Messages without a connection, To send, part 3 of 3](images/bp-net-messages-3.png)
+
 - The first message from a new player waits until you answer the request. Sending something back to the player also accepts it.
 - Only accept players that you expect. Anybody who owns your game can send a request.
 - The request also comes for players in SteamCore's lobby voice. Accepting them does no harm.
 - A conversation is shared by all channels. If lobby voice has already opened the conversation with a player, no request comes and your messages arrive at once. Check the sender of every message, and do not count on a request for each player.
+- Let one of the two players send the first message, for example the one with the lowest Steam ID. If both send their first message at the same moment, Steam can stop the game for about a quarter of a second while it writes a warning file. All messages still arrive. Lobby voice already takes turns in this way.
 - Choose your own channel numbers. Lobby voice uses channel 3303. You find the number under **Project Settings > Plugins > SteamCore 3 > Voice**. If your game reads a channel that voice takes over, SteamCore stops reading it for you and writes a warning.
 - A channel is shared by everything that runs with the same Steam user. If two game instances read the same channel, each message goes to only one of them.
-- **Close Session with User** ends the conversation with a player and never disturbs voice. An idle conversation ends by itself after a few minutes, and the next message starts it again.
+- **Close Session with User** ends the conversation with a player, also while lobby voice runs. If lobby voice talks with that same player, only the channels that your game has used are closed, and voice continues. An idle conversation ends by itself after a few minutes, and the next message starts it again.
 
 ## 5. Send well
 
 ### Send flags
 
-**Make Networking Send Flags** makes the number for you.
+**Make Networking Send Flags** makes the number for you. **Send Message to User**, **Send Message to Connection**, **Send to Managed Connections** and the messages for **Send Messages** start with 8, **Reliable**. Change it only when a message may be lost. **Send Message To Fake IP** starts with 0, because those messages are never reliable.
+
+A **Send Message to User** or **Send Message to Connection** node that you placed with an earlier version started with 0, **Unreliable**. When the Blueprint is loaded or the node is refreshed, a node that still has 0 gets the new start value 8. Look at the pin once: if the message really may be lost, write 0 again. A number that you had changed to something else stays.
+
+**Make Networking Send Flags** changes in the same way. Its **Send Type** started with **Unreliable** and now starts with **Reliable**. An old node that still has **Unreliable** becomes **Reliable**, also when it is connected to **Send Flags** on another node. Look at each of these nodes once, and choose **Unreliable** again where a message may be lost.
 
 | Send type | What it means | Use it for |
 |---|---|---|
@@ -356,11 +375,30 @@ The server calls **Create Listen Socket IP** with an empty address and a port, a
 
 Steam can give a server an address that is not real. The traffic goes through Steam's network, and nobody sees where the server is.
 
+The server must ask for the address after Steam has started, but before the server logs on. With **SteamCore Game Server** there is one place for that: the function that gives the server's token. So the server needs a token, see [Dedicated Servers](../multiplayer/dedicated-servers.md#a-server-that-keeps-its-steam-id). A server that logs on anonymously has no such place.
+
 ```text
-Before the server logs on
+Before you start the server
+  > Set Token Provider           Provider: your function Give Token
+
+Give Token (a function that returns a String)
+  > Begin Async Request Fake IP  Num Ports 1
+  > Return Node                  Return Value: your token
+
+On Server Logged on
   > Request Fake IP And Wait     Num Ports 1
       On Success  > Create Listen Socket P2PFake IP   Idx Fake Port 0
 ```
+
+![Blueprint graph: Fake IP, Before you start the server, part 1 of 2](images/bp-net-fakeip-1.png)
+
+![Blueprint graph: Fake IP, Before you start the server, part 2 of 2](images/bp-net-fakeip-2.png)
+
+- Set **Logon** to **Token** in the config that you start the server with, and turn **Start Game Server Automatically** off.
+- **Request Fake IP And Wait** does not ask again. It waits for the answer to the question that **Give Token** asked.
+- **Give Token** must return the token at once. It cannot wait for anything.
+- Never write the token in the Blueprint. Read it from the place where you keep your secrets.
+- A server with a Fake IP has not been tested on real Steam yet.
 
 A server can have up to 4 ports. **Result > Ports** always has 8 numbers, and the ones that are not used are 0. Players connect to the fake address with **Connect By IP Address And Wait**.
 
@@ -397,6 +435,10 @@ When data arrives from the other player
       New Connections           Accept, Wait, Reject or Ignore
 ```
 
+![Blueprint graph: Your own signaling, To connect, part 1 of 2](images/bp-net-signal-1.png)
+
+![Blueprint graph: Your own signaling, To connect, part 2 of 2](images/bp-net-signal-2.png)
+
 - **Accept** lets a new connection in, and **Wait** keeps it until you call **Accept Connection**. **Reject** tells the other side no. **Ignore** says nothing.
 - A signal that belongs to a connection you already have is not affected by the choice.
 - Signals may arrive late, twice or not at all. Steam sends them again. Do not send them through something slow.
@@ -416,6 +458,8 @@ The player, for each lobby in the list
   > Get Ping to Host    Host Location: the text from the lobby
 ```
 
+![Blueprint graph: Ping and data centers, The host, when the lobby is made](images/bp-net-ping.png)
+
 | Node | Does |
 |---|---|
 | **Wait for Ping Data** | Waits until Steam has measured, and gives the location. **Max Age Seconds** is how old the data may be |
@@ -430,7 +474,7 @@ The player, for each lobby in the list
 - Measuring takes some seconds the first time, so start it in the menu.
 - Do not measure often. Five minutes is a good **Max Age Seconds**. The player's place in the network does not change during a game.
 - The text says roughly where the host is in the network. It has no IP address and no name.
-- With **Enable Local Matchmaking in PIE** on, the state is **Simulated** and the ping is -1.
+- Local matchmaking in the editor has no ping data. The ping is -1, and the node says why.
 
 In C++, include `Networking/SteamCorePing.h` and use `USteamCorePing` and `FSteamCorePingAsync::WaitForPingData`.
 
@@ -471,7 +515,7 @@ Begin with the log. A line that ends with **Nothing was sent to Steam** means th
 
 | Message or problem | Usual reason and what to do |
 |---|---|
-| Steam networking needs real Steam, and this game runs with SteamCore's local Steam simulator … | Turn off **Enable Local Matchmaking in PIE**, or start the game outside the editor |
+| … local matchmaking in PIE runs without Steam … | Turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again, or test the packaged game |
 | … was not created or received by the game | The connection was never opened here, or it came from the Steamworks SDK directly |
 | … has been closed | The handle is old. Clear your variable in **On Connection Closed** |
 | … belongs to … | It is SteamCore's own. Use what your game has opened |

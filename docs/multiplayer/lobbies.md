@@ -15,14 +15,17 @@ Let your players meet in a lobby before the match. They see each other, choose R
 | Our lobby with your own player rows | **Lobby Member Widget Class** on the menu or the lobby | No |
 | A lobby that is completely yours | The **SteamCore Lobby** subsystem | No |
 
-Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. The lobby, the match, a change of host and removing a player have also been tested on real Steam with two accounts on two computers. More than two players have not been tested on real Steam.
+Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built for Unreal Engine 5.9 and tested in the editor with a stand-in for Steam. The lobby, the match, a change of host and removing a player have also been tested on real Steam with two accounts on two computers. More than two players have not been tested on real Steam.
 
 A menu without a lobby works as before. **Start Mode** is **Direct Join** until you change it.
 
+**A lobby is not a party.** A lobby belongs to one host and that host's matches. A [party](parties.md) is a group of players who go to games together, with or without a lobby, and it stays when the lobby is gone. A player can be in both at the same time.
+
 ## 1. The first lobby, with nodes
 
-1. Check that **Project Settings > Plugins > SteamCore 3 > Enable Local Matchmaking in PIE** is on.
-2. Open the Level Blueprint of your menu map and add:
+A lobby is a Steam lobby. To try it you need a packaged game and two Steam accounts on two computers. In local matchmaking in the editor the menu offers **Direct Join** instead, see [Local matchmaking](../getting-started/local-matchmaking.md).
+
+1. Open the Level Blueprint of your menu map and add:
 
 ```text
 Event BeginPlay
@@ -35,10 +38,13 @@ Event BeginPlay
   > Set Game Modes    the game modes the host can choose
 ```
 
+![Blueprint graph: The first lobby, with nodes, Event BeginPlay](images/bp-lobby-menu.png)
+
 The last three nodes have the menu from the first node as **Target**. Leave out **Set Game Modes** if your game has only one mode, and **Set Maps** if it has only one map.
 
-3. Open the menu next to the Play button. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**. In **Advanced Settings**, keep **Run Under One Process** on.
-4. Press Play. In the first window: **Host Game**, then **Create Lobby**. In the second window: **Find Games**, select the game, **Join**, then **Ready**. In the first window: **Start Game**.
+2. Check your maps and your menu in the editor first, with **Direct Join** and two windows, as in section 2 of [SteamCore Multiplayer UI](multiplayer-menu.md).
+3. Package the game, as in [Before you test on Steam](../getting-started/project-setup.md#9-before-you-test-on-steam). Copy it to the second computer, and start Steam on both with different accounts.
+4. In the first game: **Host Game**, then **Create Lobby**. In the second game: **Find Games**, select the game, **Join**, then **Ready**. In the first game: **Start Game**.
 
 Both players are now on your map. Show the menu again in the game with the same nodes, for example from a pause key, and choose **Lobby**. There the host can choose **Return To Lobby**, which takes everyone back.
 
@@ -58,6 +64,8 @@ Place **SteamCore Multiplayer Menu** in a Widget Blueprint, as in section 3 of [
 | Allow Join During Match | New players can join while a match is running |
 | Lobby Widget Class | Replace the whole lobby page with your own widget, see section 4 |
 | Lobby Member Widget Class | Replace the player rows, see section 5 |
+| Show Player Choices | The players choose a team, a character and more here. It is off from the start. See [Player Choices and Map Vote](player-choices-and-map-vote.md) |
+| Show Map Vote | The players vote for the map here. It is off from the start. See [Player Choices and Map Vote](player-choices-and-map-vote.md#5-the-map-vote) |
 
 **Maps** and **Max Players** work as before. The host can change the map and the number of players in the lobby too.
 
@@ -93,6 +101,9 @@ Give every menu in your game the same **Maps** and **Game Modes**, also a menu t
 - When a button is disabled, the lobby shows the reason, for example "1 player is not ready."
 - The other players wait in the lobby until the host's map is open. Then they join the match by themselves. **Return To Lobby** also stops a connection that takes too long.
 - A new map, a new mode, a new host and a finished match set everyone to **Not Ready**. A new player starts as **Not Ready**.
+- With [player choices](player-choices-and-map-vote.md), a new choice sets only that player to **Not Ready**. **Start Game** waits until everybody has chosen what is required, also when **Everyone Must be Ready** is off.
+- While a [map vote](player-choices-and-map-vote.md#5-the-map-vote) runs, the host cannot change the map or start. A vote for the map that is already chosen changes nothing for **Ready**.
+- **Ready** in the lobby and **Ready** in the [party](parties.md) are two different answers. Players who come as a party choose **Ready** in the lobby again.
 - If the start fails, everyone is still in the lobby and the host reads why.
 - If a player loses the connection to the match but not to the lobby, the player is back in the lobby and can choose **Join Match**.
 - If the host leaves a lobby, another player becomes the host. In a lobby with a password, only a player who has been let in can, see [Match Passwords](match-passwords.md), section 6. If the host leaves during a match, that match ends for everyone. The other players are still in the lobby, and the new host can start again.
@@ -118,6 +129,8 @@ Drag **SteamCore Lobby** from the Palette, category **SteamCore 3**. It shows th
 | Show Settings, Show Chat, Show Free Slots, Show Invite Friends | Turn off the parts that you do not want |
 | Invite Automatically | Turn it off to show your own invite page in **On Invite Requested** |
 | Lobby Member Widget Class | Your own player rows, see section 5 |
+| Show Player Choices, Choice Entry Widget Class | The choices of the players. Off from the start. You can also place **SteamCore Player Choices** anywhere on your page and leave this off |
+| Show Map Vote, Vote Options, Vote Entry Widget Class | The vote. Off from the start. You can also place **SteamCore Map Vote** anywhere on your page and leave this off |
 
 **SteamCore Host Game** has the same category **Lobby** as the menu. **SteamCore Server Browser** needs no settings for lobbies.
 
@@ -133,6 +146,10 @@ On Entered
 On Lobby Left (SteamCore Lobby)
   > show your main page        Reason: Left, Removed by Host or Connection Lost
 ```
+
+![Blueprint graph: The lobby inside your own menu, Event Construct, part 1 of 2](images/bp-lobby-enter-1.png)
+
+![Blueprint graph: The lobby inside your own menu, Event Construct, part 2 of 2](images/bp-lobby-enter-2.png)
 
 **Is in Lobby** is needed because the player can still be in a lobby when your menu is made, for example after a match.
 
@@ -163,10 +180,15 @@ On Selected Changed (Is Selected)
   > Set Brush Color            your highlight color when Is Selected
 ```
 
+![Blueprint graph: Your own player row, On Member Changed (New Member), part 1 of 2](images/bp-lobby-row-1.png)
+
+![Blueprint graph: Your own player row, On Member Changed (New Member), part 2 of 2](images/bp-lobby-row-2.png)
+
 3. Choose the class in **Lobby Member Widget Class** on the menu or the lobby.
 
-- A click selects the row, and the host then finds **Make Host** and **Remove Player** in the lobby. For buttons inside the row, call **Make Host** and **Remove Member**, and show them only when **Can Manage Member** is true. To select from your own control, call **Select Member**.
+- A click selects the row, and the host then finds **Make Host** and **Remove Player** in the lobby. For buttons inside the row, call **Make Host** and **Remove Member**, and show them only when **Can Manage Member** is true. To select from your own control, call **Select Member**. A button inside the row needs the mouse or Tab. **Make Host** and **Remove Player** in the lobby work with a gamepad for the selected player.
 - **Get Lobby Member Status Text** gives **Ready**, **Not Ready** or **Asked to leave**. It is empty for the host.
+- To show what the player has chosen, use **On Choices Changed** and **Get Choices Text**. **Has Choices** is false when your game has no choices. See [Player Choices and Map Vote](player-choices-and-map-vote.md).
 - The picture often comes later than the name. **On Avatar Changed** then runs again.
 - Rows are reused. Set everything the row shows in these events, and clean up in **On Released**.
 - Show the name in an ordinary **Text** widget, never in a **Rich Text Block**. A player can write anything in a Steam name.
@@ -188,6 +210,8 @@ Create Lobby button
                                Allow Join During Match, Maps, Game Modes, Game Mode
 ```
 
+![Blueprint graph: A lobby that is completely yours, Create Lobby button](images/bp-lobby-create.png)
+
 **Maps** and **Game Modes** are what the host can choose later. **Game Mode** is the **Id** of the first choice. **Join Server** joins a lobby in the same way as any other game.
 
 The second one has everything that happens in the lobby:
@@ -199,7 +223,7 @@ Event Construct
 
 On Entered, On Changed
   > Get Lobby                  map, mode, visibility, phase, players, host
-  > Get Members                make one row for each player
+  > Get Members                run it once, then a loop makes one row for each player
   > Can Start Game             enable your Start button, or show the Reason
 
 Ready button
@@ -218,6 +242,14 @@ On Left (Reason)
 On Error (Error, Message)
   > show the Message
 ```
+
+![Blueprint graph: A lobby that is completely yours, Event Construct, part 1 of 4](images/bp-lobby-page-state-1.png)
+
+![Blueprint graph: A lobby that is completely yours, Event Construct, part 2 of 4](images/bp-lobby-page-state-2.png)
+
+![Blueprint graph: A lobby that is completely yours, Event Construct, part 3 of 4](images/bp-lobby-page-state-3.png)
+
+![Blueprint graph: A lobby that is completely yours, Event Construct, part 4 of 4](images/bp-lobby-page-buttons.png)
 
 Call **Set Allowed Choices** in every player's game, because another player can become the host.
 
@@ -243,16 +275,22 @@ Every **Can** node gives a **Reason** that you can show to the player. Ask again
 | On Member Joined, On Member Left | Another player came or left |
 | On Host Changed | Another player is the host. It is not sent for a player that is refused as the host, see **Host Not Approved** |
 | On Message | A chat message, also from the player |
-| On Error | Something failed. The message is short and meant for the player |
+| On Error | Something failed. The message is short and meant for the player. If the host removed or refused the player with a reason, the message is that reason |
 | On Left | The player is no longer in the lobby. **Reason** is **Left**, **Removed by Host** or **Connection Lost** |
+| On Player Choices Changed, On Choice Refused, On Vote Changed, On Vote Finished and more | Only with choices or a vote. See [Player Choices and Map Vote](player-choices-and-map-vote.md#7-a-view-that-is-completely-yours) |
 
 - A function that returns false did nothing. **Get Last Error Details** has the technical reason, for you and not for the player. It is also in the log, in the category `LogSteamCoreMultiplayer`.
+- **Get Last Error Message** has the text for the player. It is the same text as in **On Error**.
+- An error disappears when the player does something that works, for example **Set Ready**, and when the next match begins. A change by another player does not remove it. **Clear Error** removes it at once.
 - The subsystem lives as long as the game. A new widget can read everything at once with **Get Lobby**, **Get Members** and **Get Messages**. The latest 100 messages are kept.
-- Closing or removing a widget never leaves a lobby. **Leave Lobby** does. **Leave Game** on the multiplayer subsystem leaves both the match and the lobby.
+- **Get Members** and **Get Messages** have white execution pins. Run the node once and let the loop use its answer.
+- **Time** in a chat message is in UTC, like all times in SteamCore. Use **As Time (from UTC)** to show it in the player's own time. In C++, use `FText::AsTime`.
+- Closing or removing a widget never leaves a lobby. **Leave Lobby** does. **Leave Game** on the multiplayer subsystem leaves both the match and the lobby. None of them leaves the [party](parties.md). **Leave Party** on the **SteamCore Player Party** subsystem does.
 - **Uses Lobby** on the multiplayer subsystem stays true during the whole match. **Get State** tells whether the player waits in the lobby, opens the map, connects or plays.
 - While the map opens or the game connects, **Leave Lobby**, **Return to Lobby** and **Leave Game** return false. Call **Cancel** on the multiplayer subsystem first. The player is then back in the lobby.
 - A chat message can have 1000 bytes in UTF-8. That is 1000 English letters, or about 330 Chinese characters. A longer message is not sent.
 - Show chat in an ordinary **Text** widget, never in a **Rich Text Block**, and never use it as a command. Another player wrote it.
+- **On Message** and **Get Messages** have the text as it was written, without a word filter and without mute. If **Match Chat** is on, the finished lobby shows filtered text and hides muted and blocked players. Your own view gets the same from **Get Chat History**, see [Match Players and Chat](match-players-and-chat.md#the-lobby-and-the-match-share-one-history).
 - For pictures, choose **Get SteamCoreAvatarSubsystem** and call **Get Avatar**. It gives nothing until Steam has loaded the picture. Then **On Avatar Changed** tells you to call it again.
 
 In C++, add `SteamCore3MultiplayerUI` to your `Build.cs`, include `SteamCoreLobbySubsystem.h` and call `GetGameInstance()->GetSubsystem<USteamCoreLobbySubsystem>()`. The Slate widgets `SSteamCoreLobby` and `SSteamCoreLobbyMember` are in `Public/Slate`.
@@ -267,23 +305,38 @@ Steam has no function that throws a player out of a lobby. **Remove Player** the
 | In a match | The host's game disconnects the player |
 | Afterwards | The player cannot join the same lobby again, and the host's game refuses the player in every match from it |
 
+The host can also remove a player during the match, from the [match player list](match-players-and-chat.md#6-remove-a-player). The player is then removed from the lobby too.
+
 A changed copy of your game can ignore the request and stay in the Steam lobby. It then uses a slot and can still read and write in the chat, but it does not get into the match. If that happens, create a new lobby.
 
 **Make Host** gives the lobby to another player, who then chooses the map and starts the game. It works only between matches, because a match runs on the host's computer.
 
+Both are one node on the lobby, with the player's ID from the row:
+
+```text
+On Clicked (RemoveButton)
+  > Remove Player          Target: Get SteamCoreLobbySubsystem, Player Id: the player of the row
+
+On Clicked (HostButton)
+  > Make Host              Target: Get SteamCoreLobbySubsystem, Player Id: the player of the row
+```
+
+![Blueprint graph: On Clicked (RemoveButton)](images/bp-more-lobbyhost.png)
+
 ## 8. In the editor and on Steam
 
-| | Play In Editor, local matchmaking on | Packaged game |
+| | Play In Editor, local matchmaking | Packaged game |
 |---|---|---|
-| Players | Alice, Bob, Charlie and so on, one for each window | The Steam accounts |
-| Lobby and chat | Local, only on this computer | A real Steam lobby |
-| Friends and pictures | The other windows, with initials as pictures | The player's Steam friends |
+| Players | **Player** and four characters, one for each window | The Steam accounts |
+| Lobby and chat | None. The match starts with **Direct Join** | A real Steam lobby |
+| Player choices and map vote | Not in a lobby. Test your Game Mode with [Set Login Choice](player-choices-and-map-vote.md#9-choices-without-a-lobby) | In the lobby |
+| Friends and pictures | None | The player's Steam friends |
 | The match | `IpNetDriver` on this computer | `SteamCore3SocketsNetDriver` through Steam |
-| Shows that | Your menus, rules, maps and game modes work | Steam works |
+| Shows that | Your menus, rules, maps and game modes work | The lobby and Steam work |
 
-**A lobby in the editor does not show that your game works on Steam.** Test the packaged game with two Steam accounts on two computers before release. Use Create Lobby, Join, Ready, chat, Start Game, Return To Lobby and Invite Friends, with each account as the host once.
+**A match in the editor does not show that your lobby works on Steam.** Test the packaged game with two Steam accounts on two computers before release. Use Create Lobby, Join, Ready, chat, Start Game, Return To Lobby and Invite Friends, with each account as the host once.
 
-Add your menu map and every map in **Maps** to **Project Settings > Packaging > List of maps to include in a packaged build**.
+Add your menu map and every map in **Maps** to **Project Settings > Packaging > Advanced > List of maps to include in a packaged build**.
 
 ## 9. When something does not work
 
@@ -301,7 +354,7 @@ Open the Output Log and search for `LogSteamCoreMultiplayer`.
 | Choose a new password, or open the lobby for everyone. | The host has changed in a lobby with a password. See [Match Passwords](match-passwords.md) |
 | Enter the password first. | The host has not approved this player yet |
 | The host left, and the lobby went to a player who was not let in with the password. Leave the lobby. | See [Match Passwords](match-passwords.md), section 6 |
-| The connection to the game was lost. | The host left, or the player lost the connection to Steam |
+| The connection to the game was lost. | The host left, or the player lost the connection to Steam. If the host gave a reason, the lobby shows that reason instead |
 
 | Problem | Do this |
 |---|---|
@@ -315,8 +368,9 @@ Open the Output Log and search for `LogSteamCoreMultiplayer`.
 ## 10. Good to know
 
 - The players stay in one Steam lobby from **Create Lobby** until they leave, also between matches. Your own **Session Settings** stay in it.
+- A [party](parties.md) stays together when its players leave the lobby. When the party leader chooses **Return to Party**, all players in the party leave the lobby and the match.
 - A match does not move to another computer when the host disappears. The other players return to the lobby and can start a new match.
 - In a narrow window or with large text, the lobby puts its parts below each other and scrolls.
 - Arrows, Tab, the D-pad and the left stick move between the controls. Enter sends the chat message.
-- All texts can be localized with Unreal's localization.
+- All texts can be translated, see [Translate the menu](multiplayer-menu.md#translate-the-menu).
 - The Designer shows made-up players marked **Preview**. They never appear in the game, and the Designer never contacts Steam.

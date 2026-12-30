@@ -38,6 +38,8 @@ On Clicked (PlayButton)
         > Set Text (StatusText)      Status.Message
 ```
 
+![Blueprint graph: The first game, with one node, On Clicked (PlayButton)](images/bp-quick-one.png)
+
 3. Show the widget from the Level Blueprint of the menu map, as in section 3 of [SteamCore Multiplayer UI](multiplayer-menu.md). Add **Set Input Mode Game Only** to the map that you play on.
 4. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**, and press Play.
 5. Press the button in the first window. There is no game, so that player becomes the host after a few seconds. When the first player is on the map, press the button in the second window. That player finds the game and joins.
@@ -59,7 +61,7 @@ On Clicked (PlayButton)
 
 ## 2. The finished button
 
-**SteamCore Multiplayer Menu** shows **Quick Play** from the start. The button is off when the player cannot use it, for example when a party member is not ready. The reason is then shown under the buttons.
+**SteamCore Multiplayer Menu** shows **Quick Play** from the start. The button is off when the player cannot use it, for example when a party member is not ready. The reason is then shown under **Quick Play**. Without Steam it says that Quick Play needs Steam. **Host Game** and **Find Games** can still be used, so a game on the local network works as before.
 
 | Property | Default | What it does |
 |---|---|---|
@@ -224,6 +226,12 @@ Show Result (Succeeded, Status)
   > Set Text (StatusText)    Status.Message
 ```
 
+![Blueprint graph: Your own menu with events, Event Construct, part 1 of 3](images/bp-quick-events-1.png)
+
+![Blueprint graph: Your own menu with events, Event Construct, part 2 of 3](images/bp-quick-events-2.png)
+
+![Blueprint graph: Your own menu with events, Event Construct, part 3 of 3](images/bp-quick-events-3.png)
+
 | Node | Gives |
 |---|---|
 | **Quick Play** | True when a run started |
@@ -277,7 +285,7 @@ With **Lobby Before Match**, the run succeeds when the player is in the lobby. *
 | **Failed**, **Invalid Settings** | The reason | **Min Players** and **Max Players**, or a filter |
 | **Failed**, **Connection Failed** and similar | The reason | A game was found, but the connection did not work, and no other game did either |
 | **Failed**, **Already in Session** | Leave the current game first. | The player is in a game or a lobby |
-| **Failed**, **Steam Unavailable** | Steam is not available. Start Steam, sign in and try again. | Steam is not running |
+| **Failed**, **Steam Unavailable** | Steam is not available. Start Steam, sign in and try again. | Steam is not running. **Can Quick Play** says before the start: Quick Play needs Steam, and Steam is not available. |
 
 **Time Limit** does not stop a run while a game is being hosted, or while the party gathers. The time still counts. If that game then does not work and the time is up, no more games are tried.
 
@@ -425,7 +433,7 @@ Open **Tools > SteamCore 3 > Diagnostics**, or search the Output Log for `LogSte
 | **Map Not Allowed** at once | In **Host Options**, the game mode is not in **Lobby > Game Modes**, or the map is not in **Lobby > Maps**. Add it there |
 | **Lobby Needs Steam** at once | **Start Mode** in **Host Options** is **Lobby Before Match**. Local matchmaking and LAN have no lobbies. Use **Direct Join** |
 | **On Success** never comes in the menu widget | The match has opened and the widget is gone, see section 1 |
-| The button in the finished menu is off | The reason is shown under the buttons. **Can Quick Play** gives the same text |
+| The button in the finished menu is off | The reason is shown under the button. **Can Quick Play** gives the same text |
 | Both players host | They pressed the button at the same time, see section 6. If it always happens, check that the two games can see each other in **Find Games** |
 
 ## 12. Good to know

@@ -6,17 +6,19 @@ format: md
 
 # Steam Publisher
 
-Packages, checks and uploads a game to Steam from Unreal Editor. It opens from Tools > Steam Publisher and is part of the SteamCore 3 plugin. It is native C++. No .NET, Python or other plugin has to be installed. SteamCMD from Valve is the only extra program, and only SteamPipe Preview and Upload need it. The setup wizard finds an installed SteamCMD or installs it.
+Packages, checks and uploads a game to Steam from Unreal Editor. It opens from **Tools > SteamCore 3 > Steam Publisher** and is part of the SteamCore 3 plugin. It is native C++. No .NET, Python or other plugin has to be installed. SteamCMD from Valve is the only extra program, and only SteamPipe Preview and Upload need it. The setup wizard finds an installed SteamCMD or installs it.
 
 ## First use
 
-1. Open Tools > Steam Publisher. The setup wizard starts if the project has no profile.
+1. Open **Tools > SteamCore 3 > Steam Publisher**. The setup wizard starts if the project has no profile.
 2. Step 1 finds SteamCMD, or installs it from Valve in a folder outside the project.
 3. Step 2 takes the name of the Steam account for builds. Log In opens SteamCMD in its own window, where you type the password and the Steam Guard code.
 4. Step 3 takes the App ID and the depots and saves a profile in `Config/SteamPublisher`.
 5. Package builds the game. Validate and Local Preview show what would be uploaded.
 6. SteamPipe Preview lets Valve's own tool build the manifest without uploading, and compares it with the local preview.
 7. Upload shows the build, the depots and every warning, and has to be confirmed. Upload Only is chosen from the start. Setting a beta branch live is a separate choice.
+
+If the project already has a profile but SteamCMD or the account is missing on this computer, choose **Set Up** beside SteamCMD at the top. It shows only the steps for SteamCMD and the account, and the chosen profile stays as it is. **Setup Wizard** always makes a new profile.
 
 ## The window
 
@@ -38,9 +40,9 @@ The profile list shows the name of each profile. The full path is in its tooltip
 
 A build is uploaded as the app in the profile. SteamCore 3 starts Steam with `SteamAppId` under `[SteamCore3]` in `Config/DefaultEngine.ini`. If they differ, the game runs as another app, and ownership, achievements, stats and lobbies do not work. Without a valid `SteamAppId`, SteamCore 3 uses 480, Valve's test app.
 
-A build that is not Shipping always uses the value it was packaged with, also when it is started from Steam. A Shipping build gets its App ID from Steam. A wrong value is therefore an error for the first and a warning for the second.
+A build that is not Shipping always uses the value it was packaged with, also when it is started from Steam. A Shipping build gets its App ID from Steam. A wrong value is therefore an error for the first and a warning for the second. For a demo it is always an error.
 
-The Overview shows three values: the profile's App ID, the project's App ID and the App ID in the packaged game.
+The Overview shows three values: the profile's App ID, the project's App ID and the App ID in the packaged game. For a demo it shows the App ID of the full game instead of the project's.
 
 | Code | Meaning | What to do |
 |---|---|---|
@@ -48,23 +50,26 @@ The Overview shows three values: the profile's App ID, the project's App ID and 
 | `steam.appid.invalid` | `SteamAppId` is not a number above 0, so 480 is used | Set the App ID |
 | `steam.appid.mismatch` | The project has another App ID than the profile | Set the App ID, or choose the right profile |
 | `steam.appid.packaged` | The project is right, but the packaged game has another value | Package again |
-| `steam.appid.unverified` | The project is right, but the value in the packaged game could not be read | Package again to be sure |
+| `steam.appid.unverified` | The project is right, but the value in the packaged game could not be read. For a demo this is an error, also when a depot of the type `Other` holds a packaged game | Package again to be sure |
+| `steam.appid.demo` | The package is a demo but the profile is not, or the App ID of the full game is wrong. See [The App ID check](../steam-features/dlc-and-demo.md#the-app-id-check) | Package again with the right profile |
 
 "Set App ID" writes the profile's App ID to the project. A dialog first shows the file, the setting, the old and the new value, and which other profiles use another App ID. Nothing is written without a yes, or if the file was changed after the dialog opened. The validation then runs again. The change is part of the game only after it has been packaged again. Restart the editor to use the new App ID when you play in it.
 
-All settings of SteamCore 3 are in Project Settings > Plugins > SteamCore 3.
+The settings of the game are in **Project Settings > Plugins > SteamCore 3**. The SteamCMD path, the Steam account and the profile that Steam Publisher opens with are your own and are not shared with your team. They are in **Editor Preferences > Plugins > SteamCore 3**. **Tools > SteamCore 3** has a shortcut to each page: **Project Settings...** and **Personal Settings...**.
 
 ### Main game, demo, Playtest and dedicated server
 
-A demo and a Playtest have their own App ID in Steam, but a project has one `SteamAppId`. Set it again before you package for another profile, or package each of them with its own `Config/Custom/<name>` folder and `CustomConfig`. Steam Publisher reads the custom folder that was packaged.
+A demo has its own App ID in Steam, but a project has one `SteamAppId`. Make one more profile for the demo, and turn on **This profile is for the demo of the game**. The demo then gets its own App ID and the App ID of the full game when it is packaged from Steam Publisher. The project keeps the App ID of the full game, so **Set App ID** is not shown for this profile. The demo has its own depots, its own folder for the package and its own work folder. [DLC and Demo](../steam-features/dlc-and-demo.md#9-package-the-demo-in-steam-publisher) has every step, and [every code](../steam-features/dlc-and-demo.md#the-app-id-check) that is only for a demo.
+
+A Playtest also has its own App ID. Set `SteamAppId` again before you package for it, or package it with its own `Config/Custom/<name>` folder and `CustomConfig`. Steam Publisher reads the custom folder that was packaged.
 
 A dedicated server may have its own App ID of the type Tool. Its `steam_appid.txt` holds the App ID of the game, not of the server. Steam Publisher gives a warning, not an error, when they differ for this reason.
 
 ### Settings in the packaged game
 
-A corrected project does not correct a game that is already packaged. Steam Publisher reads the packaged settings from loose ini files, from the copies that Unreal's packaging leaves in `Saved/Temp`, or from the project's own files. The last two are used only if their modified time is exactly the one in the build's file list.
+A corrected project does not correct a game that is already packaged. Steam Publisher reads the packaged settings from loose ini files, from the copies that Unreal's packaging leaves in `Saved/Temp`, or from the project's own files. The last two are used only if their modified time is exactly the one in the build's file list. The App IDs of a demo are read in the same way from the cooked files in its work folder.
 
-After packaging from Steam Publisher, the Steam settings of the build are saved in `Saved/SteamPublisher/Packages` together with a hash of the build's file list. They are used only for that build. Values that are not numbers or true/false are saved as a hash. `build.outdated.steam` lists the Steam settings that have changed since the build was packaged.
+After packaging from Steam Publisher, the Steam settings of the build are saved in `Packages` in the work folder, `Saved/SteamPublisher/Packages` by default, together with a hash of the build's file list. They are used only for that build. Values that are not numbers or true/false are saved as a hash. `build.outdated.steam` lists the Steam settings that have changed since the build was packaged.
 
 ## Results
 
@@ -91,7 +96,7 @@ Every upload with a build ID links to the Builds page in Steamworks, `https://pa
 
 `unconfirmed` and `failed` give an error (`steamcmd.setlive.unconfirmed`, `steamcmd.setlive.failed`) and exit code 5, but the outcome in the history is still `succeeded` with the build ID. Without a branch, an error code or an error line after the build ID gives a warning only.
 
-After an upload, Steam Publisher reads the content folders again. If files changed while SteamCMD was uploading, the warning `build.changed.upload` names them, because Steam may have received a mix of old and new files. The build ID is kept.
+After an upload, Steam Publisher reads the content folders again. If files changed while SteamCMD was uploading, the warning `build.changed.upload` names them, because Steam may have received a mix of old and new files. The build ID is kept. You can cancel this check too. The information `build.changed.unchecked` then says that the files were not checked again, and the build still counts as uploaded.
 
 ## When a SteamPipe Preview is out of date
 
@@ -138,7 +143,7 @@ A build that is packaged again counts as changed even if the files are the same.
 For build machines. The commandlet does not use Slate.
 
 ```
-UnrealEditor-Cmd.exe MyGame.uproject -run=SteamPublisher -Command=validate -Config=Config/SteamPublisher/Windows.json -Output=Saved/report.json -unattended -nullrhi
+UnrealEditor-Cmd.exe C:/MyGame/MyGame.uproject -run=SteamPublisher -Command=validate -Config=Config/SteamPublisher/Windows.json -Output=C:/MyGame/Saved/report.json -unattended -nullrhi
 ```
 
 The program is called `UE4Editor-Cmd.exe` in UE 4.27.
@@ -148,7 +153,7 @@ The program is called `UE4Editor-Cmd.exe` in UE 4.27.
 | `init` | Writes a new profile |
 | `validate` | All checks |
 | `preview` | All checks and the list of files. `-Files` adds every file, `-Top=<n>` sets how many of the largest are listed |
-| `package-plan` | Shows the `RunUAT BuildCookRun` arguments for the profile. Starts nothing |
+| `package-plan` | Shows the `RunUAT BuildCookRun` arguments for the profile. Starts nothing. Add `-pak -iostore` when you run the command yourself, and your other choices from **Project Settings > Packaging**. The window adds them |
 | `generate -Mode=preview` or `-Mode=upload` | Writes the SteamPipe scripts |
 | `status` | Reads the files and shows whether the latest SteamPipe Preview still applies. Checks nothing else |
 | `history` | Lists the runs on this computer |
@@ -156,22 +161,27 @@ The program is called `UE4Editor-Cmd.exe` in UE 4.27.
 | `upload -Mode=upload -Confirm` | Uploads the build. `-SetLive` also sets the profile's beta branch live |
 | `steamcmd` | Shows which SteamCMD is used |
 | `install-steamcmd -Folder=<folder> -Confirm` | Installs SteamCMD |
+| `server-files` | Shows if the project has `steamclient.so` for dedicated servers on Linux. `-Confirm` downloads it with SteamCMD. See [Dedicated Servers](../multiplayer/dedicated-servers.md#a-server-on-linux) |
 | `login -Check` | Checks the saved login |
 | `login` | Opens SteamCMD's window for a login. Not with `-unattended` |
 | `profile` | Reads a profile |
-| `set-appid` | Shows how `SteamAppId` in the project would change. `-Confirm` writes it |
+| `set-appid` | Shows how `SteamAppId` in the project would change. `-Confirm` writes it. Refused for the profile of a demo |
 | `save -Input=<file> -Revision=<revision>` | Checks and writes a profile. The revision comes from `profile` |
 
 `upload` without `-Confirm` only shows what would be uploaded.
 
 | Option | Meaning |
 |---|---|
-| `-Config=` | Profile, relative to the project |
-| `-ProjectPath=` | Another project than the open one |
+| `-Config=` | Profile. A short path starts in the project: the one in `-ProjectPath`, or the open project |
+| `-ProjectPath=` | Another project than the open one. The profile, the version and the settings are then read from that project, and nothing is written in the open one |
 | `-Output=` | File for the JSON report, also when the command fails. Format: [steampublisher-report.v1.schema.json](/files/steampublisher-report.v1.schema.json) |
 | `-SteamCmd=` | SteamCMD program. Otherwise `STEAMCMD`, `PATH` and the usual folders are searched |
 | `-Account=` | Account name |
 | `-Description=` | Build description |
+
+Write full paths for `-ProjectPath`, `-Output`, `-Folder`, `-Input` and `-SteamCmd`. A short path for these starts in the folder where you started the command, not in the project. Only `-Config` starts in the project.
+
+The command stops with exit code 2 and does nothing if an option is misspelled, if an option that needs a value has none, or if `-Check`, `-Confirm`, `-SetLive` or `-Files` is given a value. Write `-Confirm`, not `-Confirm=true`. The message says what to change.
 
 Use the environment variable `STEAMPUBLISHER_ACCOUNT` for the account name on build machines. Unreal writes its own command line to its log, so a name given with `-Account=` can be read there.
 
@@ -191,7 +201,7 @@ Before UE 5.3 the engine decides the exit code of a commandlet itself. Read `exi
 
 ## Files
 
-Profiles are JSON files in `Config/SteamPublisher` and belong in source control. `vdfOutput` is the work folder, `Saved/SteamPublisher` by default.
+Profiles are JSON files in `Config/SteamPublisher` and belong in source control. `vdfOutput` is the work folder, `Saved/SteamPublisher` by default. A demo has a work folder of its own, `Saved/SteamPublisherDemo/<profile>`.
 
 | Folder | Content |
 |---|---|
@@ -200,6 +210,7 @@ Profiles are JSON files in `Config/SteamPublisher` and belong in source control.
 | Output | SteamCMD's logs, manifests and cache (`buildOutput`), one folder for each run |
 | Reports | The latest result of `generate` and `upload` |
 | Packages | The Steam settings of each build that was packaged from Steam Publisher |
+| Cooked | Only for a demo. The cooked files, which the package is made from |
 | History | One JSON file for each SteamPipe Preview and upload: time, profile, App ID, depots, version, description, files, size, preview result, outcome, build ID and beta branch. `Reports` has the full report and the SteamCMD log of each run |
 
 The history never contains the account name, a Steam ID or a password. The build ID is saved only when SteamCMD has confirmed it. A run that was interrupted is listed without a result. History is not deleted automatically. The window shows the latest 500 runs. History from earlier versions has no `liveState`: an upload with a branch and the outcome `succeeded` is read as `reported`.
@@ -223,6 +234,7 @@ Unknown keys give a warning. Profiles from the earlier command line tool work un
 | `configuration` | Expected configuration: `Shipping`, `Test`, `Development`, `DebugGame` or `Debug` |
 | `description` | Build description in Steamworks |
 | `setLive` | Beta branch that can be chosen at upload. Empty for none |
+| `demo.fullGameAppId` | Only in a profile for a demo. The App ID of the full game. `appId` is then the App ID of the demo |
 | `buildOutput`, `vdfOutput` | Folders, see above |
 | `defaultExclude` | Exclusions for every depot |
 | `depots[].depotId`, `name` | Depot ID and label |
@@ -238,6 +250,50 @@ Unknown keys give a warning. Profiles from the earlier command line tool work un
 | `*.pdb`, `steam_appid.txt` | File name at every level |
 | `Folder/**` | That folder directly under the content root |
 | `**/Folder/**` | Every folder with that name |
+
+## Release checks
+
+`validate`, `preview`, `generate` and `upload` check the packaged build and the project's settings. Each check ends as `passed`, `warning`, `error` or `skipped`. An error stops the upload. `skipped` means that there was nothing to compare with.
+
+| Check | What is compared | Error | Warning |
+|---|---|---|---|
+| `config` | The profile itself: the App ID, the depots, the content root and the settings for packaging. For a demo also the project and your other profiles | A value is missing or not valid, or a demo has the App ID, a depot or a folder of the full game, or a content root that is one folder too high | An unknown setting, Valve's example App ID 480, a depot with the App ID as its number, or a content root that is one folder too high |
+| `steam.appid` | The App ID of the profile, and `SteamAppId` under `[SteamCore3]` in the project and in the packaged game. In a build with Unreal's own Steam plugin, also its `SteamDevAppId`. For a demo also `FullGameAppId` | The build would run as another app, or the profile is for the demo and the package is not, or the other way around | Only a Shipping build has the wrong value, or the value in the packaged game could not be read |
+| `build.configuration` | The packaged program, and the platform and the configuration of the profile | Another platform or configuration than the profile, or builds with different configurations in one folder | Not a Shipping build |
+| `build.files` | The list of files from the packaging, and which `.pak`, `.utoc` and `.ucas` files belong together | The folder is not a packaged game, or game content is missing, excluded or cannot be read. In a project with a profile for a demo, also when the game's own program or content is from two packagings | The project or its Steam settings have changed since the packaging, or a depot has no program |
+| `steam.library` | `steam_api64.dll` or `libsteam_api.so` in the upload | The game uses Steam, but the library is missing | |
+| `steam.sdk` | The library in the build and in the project's plugin | | Two versions in the build, or another version than the plugin has now |
+| `steam.plugins` | The plugins in the build | | SteamCore 3 together with an engine plugin that also starts Steam |
+| `server.files` | The files of a dedicated server that uses Steam | `steam_appid.txt` has the wrong App ID | `steam_appid.txt` or Steam's libraries for servers are missing, or the file has the App ID of the game that the server belongs to |
+| `credentials` | See the next section | | |
+| `content.unneeded` | Debug symbols, crash dumps, files from Unreal Editor, `Content/Developers`, and folders such as Saved in the upload | | Found |
+| `project.startupmap` | **Game Default Map**, or **Server Default Map** for a server | The map does not exist, or is not in the build | A map from the engine is used |
+| `project.version` | **Version** in the project's description, and the profile | | Not the same as in the profile |
+| `steampipe` | The latest SteamPipe Preview, and the files that would be uploaded now | | The manifest is not the same, or the preview is out of date |
+
+Depots with the same content root are checked together. In a dedicated server, `steam_appid.txt` is kept, because [Valve asks for it](https://partner.steamgames.com/doc/sdk/uploading/distributing_gs). In a game it is always excluded.
+
+## Credential scan
+
+| Files | How they are checked |
+|---|---|
+| `.json`, `.uproject`, `.uplugin` | As JSON. Keys and values in all levels are checked |
+| `.ini`, `.txt`, `.cfg`, `.xml`, `.yaml`, `.bat` and other text files | Line by line |
+| Files from SteamCMD, login files, keys and certificates, build scripts, and a SteamPublisher folder | Never allowed in a depot |
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `content.secret` | Error | A clear credential |
+| `content.forbidden` | Error | A file that must never be uploaded |
+| `content.unscanned` | Error | A file that could not be read, so it has not been checked |
+| `config.secret` | Error | The profile has a key that looks like a credential |
+| `content.secret.possible` | Warning | A key such as `token` with an ordinary value |
+| `content.toolarge` | Warning | A text file that is larger than 2 MB. Check it yourself |
+| `content.json` | Information | JSON that is not valid. It was checked as text |
+
+A report names the file, the line and the type, never the value. Files inside `.pak`, `.utoc` and `.ucas` are not checked.
+
+## Checks that are only information
 
 Steam Publisher lists the following checks as informational.
 
@@ -257,7 +313,8 @@ Steam Publisher lists the following checks as informational.
 - A Mac build gets only the general checks.
 - The content of `.pak`, `.utoc` and `.ucas` files is not scanned. If a game was packaged outside Steam Publisher and the project's settings have changed since, its App ID may not be readable. The result is then `steam.appid.unverified`, never passed.
 - Folder links inside a content root are refused.
-- The credential scan looks for known names and patterns. It cannot prove that a build has no secrets.
+- The credential scan looks for known names and patterns. It cannot prove that a build has no secrets. In text files such as `.ini`, `.txt` and `.yaml`, a line such as `WebApiKey=...` or `api_key: ...` stops the upload. If the value is a sentence or a variable, such as `API_KEY=%1`, it is only a warning. Values between XML tags and in columns of a CSV file are not recognized.
+- A `.pem` file is refused, because it can hold a private key. A file with only public certificates, such as Unreal's own `cacert.pem`, is allowed.
 - Whether a beta branch was set live is never confirmed by SteamCMD. `reported` means that the activation was requested and nothing went wrong. Verify the branch in Steamworks after an important release.
 - Progress is read from SteamCMD's `console_log.txt`. If SteamCMD is started outside Steam Publisher at the same time, the progress shown can mix both. Results are read from SteamCMD's own output and are not affected.
 - If the editor is closed during packaging, the packaging stops. If only the Steam Publisher tab is closed, packaging goes on and is validated when it is done.

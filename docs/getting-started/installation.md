@@ -8,6 +8,9 @@ format: md
 
 Add SteamCore 3 to one project, or to Unreal Engine for all your projects. Do not use both ways at the same time.
 
+- Read [Known Limitations](known-limitations.md) before you decide how to build your game.
+- If your project uses SteamCore PRO, follow [Moving from SteamCore PRO](moving-from-steamcore-pro.md). Both plugins cannot be on in the same project.
+
 | You want | Use | Section |
 |---|---|---|
 | One project, or a game that you will release as Shipping | Install in the project. This is the recommended way | 2 |
@@ -17,7 +20,9 @@ Add SteamCore 3 to one project, or to Unreal Engine for all your projects. Do no
 
 - Windows and Unreal Engine 5.9 from the Epic Games Launcher.
 - Visual Studio 2022 with the workload **Game development with C++**. You need it to package your game, even when your project has only Blueprints. This version of the plugin was built with the MSVC tools 14.44.
-- About 5 GB of free disk space.
+- About 5 GB of free disk space. A C++ project needs about 10 GB when you build both the editor and the game.
+
+SteamCore 3 is tested on Windows. On Linux, only a dedicated server has been tested, and Mac is not verified yet. Turn off Unreal's own Steam plugins, also on Mac.
 
 If you got a checksum with the zip file, check the file before you unpack it. Run this in PowerShell, in the folder with the file, and compare the result with the text in the `.sha256` file. Capital letters make no difference.
 
@@ -39,11 +44,13 @@ Get-FileHash .\SteamCore3-1.0.0-UE5.9-Win64-Development.zip -Algorithm SHA256
    If you get `Plugins\SteamCore3\SteamCore3\SteamCore3.uplugin`, move the inner folder up one step.
 4. Open your project.
 5. Choose **Edit > Plugins**, find **SteamCore 3**, turn it on and restart the editor.
-6. Continue with [Project setup](project-setup.md).
+6. Continue with [Project setup](project-setup.md). It is the next step after the restart, and you find it under **Tools > SteamCore 3 > Project Setup**.
 
 The plugin is off until you turn it on. That is intended: the choice is saved in your `.uproject` file, and Unreal needs it there to include the plugin when it packages a Blueprint project.
 
-When you package with **Platforms > Windows**, the first time takes longer, because Unreal compiles the plugin. Unreal writes new files in `Plugins\SteamCore3\Intermediate` and sometimes in `Plugins\SteamCore3\Binaries`. Leave them there.
+In a C++ project, the first build in Visual Studio takes longer than usual, because it compiles the whole plugin. That can take many minutes. Later builds only compile what has changed.
+
+Package with **Platforms > Package Project**: choose **Windows** there and then **Package Project**. The first time takes longer here too, because Unreal compiles the plugin. Unreal writes new files in `Plugins\SteamCore3\Intermediate` and sometimes in `Plugins\SteamCore3\Binaries`. Leave them there.
 
 ## 3. Install in the engine
 

@@ -6,12 +6,13 @@ format: md
 
 # Friends and Invitations
 
-Let your players see their Steam friends, join them and invite them. The same widgets work in the editor with several players on one computer, and in your packaged game with real Steam.
+Let your players see their Steam friends, join them and invite them. The list and the invitations use real Steam, so you test them in a packaged game with two accounts. Section 10 says what you can check in the editor.
 
 | You want | Use | C++ needed |
 |---|---|---|
 | Incoming invitations in the finished menu | Nothing extra. **SteamCore Multiplayer Menu** shows them | No |
 | Incoming invitations during a match, or in your own UI | **SteamCore Invite Notification** in the UMG Palette | No |
+| Invitations to a party, a group that stays together between the matches | **SteamCore Party Invite Notification** and **SteamCore Party Invite Friends**, see [Parties](parties.md) | No |
 | A friends list with Join and Invite | **SteamCore Friends List** | No |
 | A list only for inviting | **SteamCore Invite Friends** | No |
 | A player's Steam picture | **SteamCore Player Avatar** | No |
@@ -22,16 +23,16 @@ Let your players see their Steam friends, join them and invite them. The same wi
 
 The list shows the player's Steam friends. SteamCore has no friends system of its own. The list, **SteamCore Social** and `IOnlineFriends` read the same data, so they never show different things.
 
-Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built and tested in Unreal Engine 5.9 with local matchmaking. The friends list has also been tested on real Steam with two accounts on two computers. There, each computer has been the host while the other one accepted an invitation in the game, declined one, and joined a friend with **Join Friend**. Accepting in the Steam overlay and **Join Game** in Steam's own friends list have not been tested yet.
+Set up the project first, as in section 1 of [SteamCore Multiplayer UI](multiplayer-menu.md). This version is built for Unreal Engine 5.9 and tested in the editor with a stand-in for Steam. The friends list has also been tested on real Steam with two accounts on two computers. There, each computer has been the host while the other one accepted an invitation in the game, declined one, and joined a friend with **Join Friend**. Accepting in the Steam overlay and **Join Game** in Steam's own friends list have not been tested yet.
 
 ## 1. The first invitation
 
 1. Make the menu in section 1 of [SteamCore Multiplayer Lobby](lobbies.md), with **Start Mode** set to **Lobby Before Match**.
-2. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**. In **Advanced Settings**, keep **Run Under One Process** on. Press Play.
-3. In the first window: **Host Game**, set **Visibility** to **Private**, **Create Lobby**, **Invite Friends**, select Bob, **Invite**.
-4. In the second window: "Alice invited you to play." Choose **Accept**.
+2. Package the game and start it on two computers. Use two Steam accounts that are friends.
+3. In the first game: **Host Game**, set **Visibility** to **Private**, **Create Lobby**, **Invite Friends**, select your friend, **Invite**.
+4. In the second game, a notification says that the first player invited you to play. Choose **Accept**.
 
-Bob is now in Alice's lobby, although a private lobby is not in **Find Games**.
+Your friend is now in the lobby, although a private lobby is not in **Find Games**.
 
 Invitations also work with **Direct Join**. The player invites from a friends list during the match, and the friend travels to the host's map.
 
@@ -75,7 +76,7 @@ Only **SteamCore Invite Friends**:
 |---|---|
 | Avatar Size | The picture that is read from Steam: 32, 64 or 184 pixels |
 | Display Size | The size on the screen |
-| Show Local Player | Shows the player's own picture |
+| Show Local Player | Shows the player's own picture. If Steam is not ready yet, the picture comes when it is |
 | Use Placeholder, Placeholder | Your own picture until Steam has one. Otherwise the first letter of the name is shown |
 
 For any other player, call **Set Player** with the player's ID and name.
@@ -89,11 +90,15 @@ On Join Requested (Friend)
                            Friend Id: Player Id, from Friend
 ```
 
+![Blueprint graph: Drag and drop in UMG, On Join Requested (Friend)](images/bp-friends-join.png)
+
 ## 3. Incoming invitations
 
 **Show Steam Multiplayer Menu** and **SteamCore Multiplayer Menu** show an invitation between the title and the pages. You do not need to add anything.
 
 Add your own **SteamCore Invite Notification** only when the menu is closed, for example during a match, or when you do not use our menu. If you place one beside the menu, turn off **Show Invites** on the menu, or call **Set Show Invites**. Otherwise the invitation is seen twice. **Get Invite Notification** gives you the one in the menu.
+
+**There are two kinds of invitation.** This guide is about an invitation to a game or its lobby. An invitation to a [party](parties.md) brings the player into a group and not into a match. It has a notification of its own, **SteamCore Party Invite Notification**, and SteamCore sorts the two kinds by itself. The finished menu shows both kinds, and **Show Invites** turns off both.
 
 The notification takes no space until there is something to show. It never changes the input mode or the cursor, so let the player click during a match:
 
@@ -105,6 +110,8 @@ On Hidden (SteamCore Invite Notification)
   > Set Input Mode Game Only
   > Set Show Mouse Cursor      off
 ```
+
+![Blueprint graph: Incoming invitations, On Shown (SteamCore Invite Notification)](images/bp-friends-notification.png)
 
 Or let the player answer with two keys:
 
@@ -120,6 +127,10 @@ Input action for No
       None                     > Get Newest Invite
                                    True   > Decline Invite    Lobby Id, from the invite
 ```
+
+![Blueprint graph: Incoming invitations, Input action for Yes, part 1 of 2](images/bp-friends-keys-1.png)
+
+![Blueprint graph: Incoming invitations, Input action for Yes, part 2 of 2](images/bp-friends-keys-2.png)
 
 What happens when the player accepts:
 
@@ -150,6 +161,7 @@ Everyone in a lobby or a match can invite, not only the host. When a button is d
 - **An invitation does not replace a password.** If the match has one, the friend is asked for it, also when the invitation started the game. The invitation does not contain it, so the host tells the friend. See [Match Passwords](match-passwords.md).
 - **Sent** means that Steam took the invitation, not that the friend has seen it.
 - The same friend can be invited again after 5 seconds.
+- The rules for an invitation to a party are different. There the leader invites, and the others only when the party allows it. See [Parties](parties.md#10-invitations).
 - Steam decides what a friend's status shows. A friend who hides it can look offline.
 
 ## 5. Your own friend row
@@ -169,9 +181,13 @@ On Selected Changed (Is Selected)
   > Set Brush Color            your highlight color when Is Selected
 ```
 
+![Blueprint graph: Your own friend row, On Friend Changed (New Friend), part 1 of 2](images/bp-friends-row-1.png)
+
+![Blueprint graph: Your own friend row, On Friend Changed (New Friend), part 2 of 2](images/bp-friends-row-2.png)
+
 3. Choose the class in **Friend Entry Widget Class** on the list.
 
-- For controls inside the row, call **Select Friend**, **Join Friend** or **Invite Friend** on the row.
+- For controls inside the row, call **Select Friend**, **Join Friend** or **Invite Friend** on the row. A control inside the row needs the mouse or Tab.
 - Rows are reused. Set everything the row shows in these events, and clean up in **On Released**.
 - Show the name in an ordinary **Text** widget, never in a **Rich Text Block**. A player can write anything in a Steam name.
 - **SteamCore Player Avatar** and **SteamCore Friend Entry** inside your row follow the friend of the row.
@@ -212,6 +228,18 @@ On Error (Error, Message)
   > show the Message
 ```
 
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 1 of 6](images/bp-friends-page-1.png)
+
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 2 of 6](images/bp-friends-page-2.png)
+
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 3 of 6](images/bp-friends-page-3.png)
+
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 4 of 6](images/bp-friends-page-4.png)
+
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 5 of 6](images/bp-friends-page-5.png)
+
+![Blueprint graph: A friends page that is completely yours, Event Construct, part 6 of 6](images/bp-friends-page-6.png)
+
 | Event | When |
 |---|---|
 | On Friends Changed | The list, a name, a status or an invite status changed |
@@ -235,16 +263,37 @@ Use **SteamCore Player Avatar**, or choose **Get SteamCoreAvatarSubsystem** and 
 
 Pictures are shared between all widgets. At most 256 pictures or 16 MB are kept, and the ones that have not been used for the longest time are removed first. Do not keep a picture in your own variable for long. Call **Get Avatar** again.
 
+This shows the picture of one player in an image of your own:
+
+```text
+Event Construct
+  > Bind Event to On Avatar Changed    Target: Get SteamCoreAvatarSubsystem
+  > Show Picture
+
+Show Picture (a custom event)
+  > Get Avatar                          Player Id, Size: Large
+  > Is Valid
+      Is Valid  > Set Brush from Texture
+
+On Avatar Changed
+  > Show Picture
+```
+
+![Blueprint graph: Event Construct](images/bp-more-avatar.png)
+
 ## 8. Invitations from Steam
 
 | What Steam sends | What SteamCore does |
 |---|---|
 | An invitation to a lobby | Shows it and waits for the player's answer |
+| An invitation to a party | Gives it to the **SteamCore Player Party** subsystem, which sends **On Party Invite Received**. It is not in **Get Invites**, and **On Invite Received** does not come. If nothing in your game uses the party when the invitation comes, it can be shown as an invitation to a game for a moment, until Steam has told what it is |
 | The player accepted in the Steam overlay, or chose Join Game in Steam's friends list | Joins without asking again. Only leaving a current game needs a confirmation |
 | The player accepted an invitation to a dedicated server, or chose Join Game for a friend who is on one | Sends **On Rich Presence Join Requested**, and joins the server. Only leaving a current game needs a confirmation |
 | A join through your own rich presence text | Only sends **On Rich Presence Join Requested**. You decide what to do |
 
 On a dedicated server, friends are invited with the same buttons as in a lobby. SteamCore also sets the presence value `connect`, so that friends see **Join Game** in Steam. See [Dedicated Servers](dedicated-servers.md#friends-follow-to-the-server).
+
+The list also works the other way. A friend who plays on a dedicated server that allows invites can be joined with **Join Friend**, like a friend in a lobby. Such a friend has **Server Address** in **SteamCore Friend**, and no **Lobby ID**. If your own rows read **Lobby ID**, use **Is Friend Joinable** to decide if the button is shown.
 
 For a text of your own, set `connect` with **Set Presence Value**, see [Steam Online Subsystem](../developer-tools/online-subsystem.md). SteamCore never changes your value. You do not need it when the game uses lobbies.
 
@@ -259,6 +308,7 @@ If the game is not running, Steam starts it with `+connect_lobby` and the number
 This happens when the player is signed in and the first friends component is on the screen. The finished menu is enough if **Show Invites** is on. In your own UI, call **Refresh Friends** in the first menu.
 
 - The editor ignores both.
+- An invitation to a [party](parties.md) needs no friends component. The player joins the party as soon as the player is signed in.
 - Your own rich presence text on the command line is not read.
 - A start with `+connect_lobby` has been tested on real Steam with two accounts, but our test started the game, not Steam. **A game that Steam starts from an invitation, a start with `+connect_server`, and a build installed from the Steam library have not been tested yet.** Test them before release.
 
@@ -272,25 +322,27 @@ This happens when the player is signed in and the first friends component is on 
 
 ## 10. In the editor and on Steam
 
-| | Play In Editor, local matchmaking on | Packaged game |
-|---|---|---|
-| Friends | Alice, Bob, Charlie and David | The player's Steam friends |
-| Pictures | Initials | Steam pictures |
-| Invitations | Between the windows on this computer | Through Steam |
-| Steam overlay | Not available | Available, if the player has it on |
+Friends and invitations need Steam. Local matchmaking has no friends, and the list says so. A [party](parties.md) can invite the players in the other windows there.
 
-**An invitation in the editor does not show that your game works on Steam.** Test the packaged game with two Steam accounts that are friends, on two computers.
+| Where | What you can test |
+|---|---|
+| The Designer in UMG | How the list and the notifications look, with made-up friends marked **Preview** |
+| Play In Editor with **Enable Local Matchmaking in PIE** on | That your menu works when there are no friends to show |
+| Play In Editor with it off, and Steam running | Your own friends list, with names and pictures |
+| The packaged game, two Steam accounts that are friends, on two computers | Invitations, **Join Friend** and the Steam overlay |
+
+**Only the last one shows that invitations work.** Test it before release.
 
 ## 11. When something does not work
 
 | Message | Usual reason |
 |---|---|
-| Steam is not available. Start Steam, sign in and try again. | Steam is not running, or local matchmaking is off in the editor |
+| Steam is not available. Start Steam, sign in and try again. | Steam is not running, or you play in the editor with **Enable Local Matchmaking in PIE** on |
 | Host or join a game before you invite friends. | The player is not in a lobby or a match |
 | This server does not allow invites. | The server's session has `bAllowInvites` off |
 | This game is on your local network, so Steam friends cannot be invited to it. | Friends find it with a LAN search |
 | Local matchmaking cannot invite friends to a server. | Test it with real Steam |
-| This friend is not in a lobby that you can join. | The lobby is private, or the friend is not in one |
+| This friend is not in a lobby that you can join. | The lobby is private, the friend is not in one, or the friend's server does not allow invites |
 | This lobby is no longer available. | Everyone has left it |
 | The match has started and does not accept new players. | **Allow Join During Match** is off |
 | Your current game could not be left in time. | Try again. The log category `LogSteamCoreMultiplayer` has more |
@@ -311,5 +363,5 @@ This happens when the player is signed in and the first friends component is on 
 - Invitations from players that the user has blocked are ignored.
 - **SteamCore Friends List** and a notification can show the same question at the same time. An answer in either of them is enough.
 - A dedicated server does not create the subsystems.
-- All texts can be localized with Unreal's localization.
+- All texts can be translated, see [Translate the menu](multiplayer-menu.md#translate-the-menu).
 - The Designer shows made-up friends marked **Preview**. They never appear in the game, and the Designer never contacts Steam.

@@ -27,15 +27,40 @@ Local play uses the IP network driver. To verify Steam connectivity, follow the 
 
 | What you want to do | Where to start |
 | --- | --- |
+| Know what works without Steam in the editor | [Local matchmaking](./getting-started/local-matchmaking.md) |
 | Save player progress | [Cloud saves](./steam-features/cloud-saves.md) and [stats and achievements](./steam-features/stats-and-achievements.md) |
+| Sell DLC, lock a map that needs a DLC, or make a demo | [DLC and demo](./steam-features/dlc-and-demo.md) |
 | Compare scores | [Leaderboards](./steam-features/leaderboards.md) |
-| Let friends form a group before a match | [Lobbies](./multiplayer/lobbies.md), [invitations](./multiplayer/friends-and-invitations.md) and [voice chat](./multiplayer/voice-chat.md) |
+| Support controllers and show the right button icons | [Steam Input](./steam-features/steam-input.md) |
+| Sell or give items | [Inventory](./steam-features/inventory.md) |
+| Let players share what they make | [Workshop](./steam-features/workshop.md) |
+| Take screenshots, or show pictures and the overlay | [Utilities and screenshots](./steam-features/utilities-and-screenshots.md) |
+| Web pages, web requests, music and other parts of Steam | [More Steam services](./steam-features/more-steam-services.md) |
+| Let friends form a group before a match, and stay together after it | [Parties](./multiplayer/parties.md) |
+| Find a match with one button | [Quick Play](./multiplayer/quick-play.md) |
+| Let a player come back after a lost connection | [Reconnect and Rejoin](./multiplayer/reconnect-and-rejoin.md) |
+| Use parties, Quick Play and reconnect from C++ | [Party, Quick Play and reconnect in C++](./multiplayer/party-in-cpp.md) |
+| Gather the players of one match before it starts | [Lobbies](./multiplayer/lobbies.md), [invitations](./multiplayer/friends-and-invitations.md) and [voice chat](./multiplayer/voice-chat.md) |
 | Protect a match with a password | [Match passwords](./multiplayer/match-passwords.md) |
+| Let players choose a team and a character, and vote for the map | [Player choices and map vote](./multiplayer/player-choices-and-map-vote.md) |
+| Show who is in the match, and let the players write to each other | [Match players and chat](./multiplayer/match-players-and-chat.md) |
+| Let testers send you a report from a packaged game | [Diagnostics in the game](./getting-started/runtime-diagnostics.md) |
 | Check that players own the game and are not banned | [Authentication](./multiplayer/authentication.md) |
 | Play on a local network without Steam | [LAN multiplayer](./multiplayer/lan-multiplayer.md) |
 | Customize the host and join screens | [Multiplayer menu](./multiplayer/multiplayer-menu.md) |
 | Run a server that players can discover | [Dedicated servers](./multiplayer/dedicated-servers.md) and [server list](./multiplayer/server-list.md) |
+| Send your own messages between players | [Networking](./developer-tools/networking.md) |
+| Read achievements and leaderboards from a file and check your Blueprints | [Schema Manager](./developer-tools/schema-manager.md) |
 | Use Steamworks from your own game code | [Blueprint nodes](./developer-tools/blueprint-nodes-and-helpers.md) and [Unreal's online subsystem](./developer-tools/online-subsystem.md) |
 | Package and validate a build for Steam | [Steam Publisher](./developer-tools/steam-publisher.md) |
+| Move a game from SteamCore PRO | [Moving from SteamCore PRO](./getting-started/moving-from-steamcore-pro.md) |
+
+## Before you build on it
+
+| What you want to know | Where to read |
+| --- | --- |
+| What does not work, or has not been tested | [Known Limitations](./getting-started/known-limitations.md) |
+| What an update can change, and which versions of your game play together | [Versions and compatibility](./getting-started/versions-and-compatibility.md) |
+| What is new in each version | [Release notes](./getting-started/release-notes.md) |
 
 The setup walkthrough covers Unreal Engine 5.9 on Windows. Individual guides describe which features you can test locally and which require Steam.

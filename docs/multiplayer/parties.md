@@ -192,6 +192,8 @@ Event Construct
                                           Make Steam Core Map Option   Map: Arena   Display Name: Arena
 ```
 
+![Blueprint graph: SteamCore Party Panel, Event Construct](images/bp-party-maps.png)
+
 Add **SteamCore Party Invite Notification** beside it, so that a player who is in no party can answer an invitation from any page. The panel also shows the open invitations when the player has no party.
 
 ### SteamCore Party Invite Friends
@@ -207,6 +209,8 @@ Hide the list yourself when the player closes it:
 On Closed (SteamCore Party Invite Friends)
   > Set Visibility             Target: the list   Collapsed
 ```
+
+![Blueprint graph: SteamCore Party Invite Friends, On Closed (SteamCore Party Invite Friends)](images/bp-party-invitefriends.png)
 
 **Refresh Players** reads the list again. **Set Search** and **Get Search** are for a search box of your own.
 
@@ -230,6 +234,8 @@ On Hidden (SteamCore Party Invite Notification)
   > Set Input Mode Game Only
   > Set Show Mouse Cursor      off
 ```
+
+![Blueprint graph: SteamCore Party Invite Notification, On Shown (SteamCore Party Invite Notification)](images/bp-party-notification.png)
 
 Do not place it beside the finished menu when **Show Invites** is on there. Otherwise the player sees the invitation twice.
 
@@ -256,6 +262,10 @@ On Avatar Changed (New Avatar)
 On Selected Changed (Is Selected)
   > Set Brush Color            your highlight color when Is Selected
 ```
+
+![Blueprint graph: Your own player row, On Member Changed (New Member), part 1 of 2](images/bp-party-row-1.png)
+
+![Blueprint graph: Your own player row, On Member Changed (New Member), part 2 of 2](images/bp-party-row-2.png)
 
 3. Choose the class in **Party Member Widget Class** on the menu or the panel.
 
@@ -300,6 +310,8 @@ Event Construct
   > Set Text (StatusText)      your own text, from the table in section 4
 ```
 
+![Blueprint graph: Step 1: a row for a player in the party, Event Construct](images/bp-partymemberrow.png)
+
 ### Step 2: a row for a player to invite
 
 Create a Widget Blueprint named `WBP_PartyPlayerRow` with a **Text** named `NameText` and a **Button** named `InviteButton`. Create a variable:
@@ -315,6 +327,8 @@ Event Construct
 On Clicked (InviteButton)
   > Invite to Party            Member Id: Member Id, from Player
 ```
+
+![Blueprint graph: Step 2: a row for a player to invite, Event Construct](images/bp-partyplayerrow.png)
 
 ### Step 3: the menu
 
@@ -355,6 +369,8 @@ Event Construct
   > run Show Party and Show Players once, and Show Invite if Get Newest Party Invite returns true
 ```
 
+![Blueprint graph: Step 3: the menu, Event Construct](images/bp-party-menu-start.png)
+
 **The players in the party.** **On Party Changed** comes last each time something in the party has changed, so read the players there. It does not come when **Create Party** has begun or has failed, so the buttons also need the other events:
 
 ```text
@@ -373,6 +389,12 @@ Show Start (Attempt)
 Show Game State (State)
   > turn the buttons on or off
 ```
+
+![Blueprint graph: Step 3: the menu, Show Party, part 1 of 3](images/bp-party-menu-show-1.png)
+
+![Blueprint graph: Step 3: the menu, Show Party, part 2 of 3](images/bp-party-menu-show-2.png)
+
+![Blueprint graph: Step 3: the menu, Show Party, part 3 of 3](images/bp-party-menu-buttons.png)
 
 | Button | On when | Reason to show when it is off |
 |---|---|---|
@@ -401,6 +423,8 @@ Show Players
       > Add Child              Target: Players             Content: the new row
 ```
 
+![Blueprint graph: Step 3: the menu, On Clicked (CreateButton)](images/bp-party-menu-create.png)
+
 **Accept an invitation, with the question.** If the player would leave other players, or invitations that nobody has answered, **Accept Party Invite** does nothing yet. It sends **On Party Invite Needs Confirmation**, and you ask the player. A player who is alone in a party leaves it without a question.
 
 ```text
@@ -426,6 +450,12 @@ Check Invite (Invite)
       True                     > Set Visibility (InviteBox)   Collapsed
 ```
 
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 1 of 3](images/bp-party-menu-invites-1.png)
+
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 2 of 3](images/bp-party-menu-invites-2.png)
+
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 3 of 3](images/bp-party-menu-invites-3.png)
+
 **Decline Party Invite** answers no to the invitation, also after the question. To let the player stay in the party and keep the invitation, only hide `InviteBox`.
 
 **Ready.**
@@ -434,6 +464,8 @@ Check Invite (Invite)
 On Clicked (ReadyButton)
   > Set Party Ready            Ready: NOT Is Ready, from Get Local Party Member
 ```
+
+![Blueprint graph: Step 3: the menu, On Clicked (ReadyButton)](images/bp-party-menu-ready.png)
 
 The leader does not choose Ready. The leader's answer is to start.
 
@@ -455,6 +487,10 @@ On Clicked (CancelButton)
   > Cancel                     Target: Get SteamCoreMultiplayerSubsystem
 ```
 
+![Blueprint graph: Step 3: the menu, On Clicked (HostButton), part 1 of 2](images/bp-party-menu-play-1.png)
+
+![Blueprint graph: Step 3: the menu, On Clicked (HostButton), part 2 of 2](images/bp-party-menu-play-2.png)
+
 The third way is a game from a list. Take `WBP_GameRow` from section 7 of [SteamCore Multiplayer UI](multiplayer-menu.md) and change its Join button:
 
 ```text
@@ -463,6 +499,8 @@ On Clicked (JoinButton) in WBP_GameRow
       True                     > Join as Party   Server: Server
       False                    > Join Server     Target: Get SteamCoreMultiplayerSubsystem   Server: Server
 ```
+
+![Blueprint graph: Step 3: the menu, On Clicked (JoinButton) in WBP_GameRow](images/bp-party-menu-join.png)
 
 - **Host Game** and **Join Server** start a game only for the player who calls them. For the party, use **Host as Party** and **Join as Party**. **Quick Play** is the same node for one player and for a party.
 - **Max Players** must be at least the number of players in the party.
@@ -483,6 +521,8 @@ On Clicked (LeaveButton)
   > Leave Party
 ```
 
+![Blueprint graph: Step 3: the menu, On Clicked (JoinGameButton)](images/bp-party-menu-game.png)
+
 **Say what went wrong.**
 
 ```text
@@ -501,6 +541,10 @@ Show Quick Play Result (Succeeded, Status)
   > Branch                     Condition: Succeeded
       False                    > Set Text (MessageText)   Message, from Status
 ```
+
+![Blueprint graph: Step 3: the menu, Show Error (Error, Message), part 1 of 2](images/bp-party-menu-results-1.png)
+
+![Blueprint graph: Step 3: the menu, Show Error (Error, Message), part 2 of 2](images/bp-party-menu-results-2.png)
 
 | Event | What it tells |
 |---|---|
@@ -658,6 +702,7 @@ A value outside its range is refused, and no party is made.
 - **On Party Ready Changed** and **On Party Member Changed** also come for each player who loses Ready, for example when somebody comes in or leaves.
 - If the player leaves the party while a game starts, **On Party Attempt Finished** comes before **On Party State Changed**.
 - The answer to **Create Party** and **Accept Party Invite** never comes inside the call.
+- If Steam answers **Create Party** that it took too long, SteamCore waits 2 seconds and asks once more. The state is **Creating** all the time, and the game gets one answer. **Leave Party** stops the wait.
 - **On Hosted** and **On Connected** on the **SteamCore Multiplayer** subsystem still tell when the player's own map is open.
 
 ## 9. Rules
@@ -761,6 +806,8 @@ The players in a party can talk with each other in the menu and during the game.
 On Check State Changed (PartyVoice)
   > Use Party Voice            Use Party Voice: Is Checked
 ```
+
+![Blueprint graph: Voice in the party, On Check State Changed (PartyVoice)](images/bp-party-voice.png)
 
 4. Add a talk button as in section 2 of [SteamCore Voice Chat](voice-chat.md). **Automatic** talks with the party in the menu, and with the match during a match. To talk with the party during a match, use the channel **Lobby**.
 

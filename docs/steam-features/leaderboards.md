@@ -33,6 +33,8 @@ When the match ends
       On Failure > Print String  Score Result: Message
 ```
 
+![Blueprint graph: A minimal example, When the match ends](images/bp-board-submit.png)
+
 ```text
 When the player opens the leaderboard
   > Read SteamCore Leaderboard   Leaderboard Name: HIGH_SCORE
@@ -42,6 +44,8 @@ When the player opens the leaderboard
           each row has Player ID, Rank, Score, Details and Local Player
       On Failure > Print String  Page: Message
 ```
+
+![Blueprint graph: A minimal example, When the player opens the leaderboard](images/bp-board-read.png)
 
 These nodes wait for Steam, so they can be placed in an event graph but not in a function. In a function, use **Submit Leaderboard Score** on **SteamCore Leaderboards** (right-click and choose **Get SteamCoreLeaderboardSubsystem**) and the event **On Score Submitted**.
 
@@ -78,6 +82,19 @@ A score that was not better is a success with **Changed** off. It is not an erro
 
 A score is a whole number. For a time, choose a time as display type in Steamworks and send whole seconds or milliseconds.
 
+This tells the player if the score was better than before:
+
+```text
+When the player sends a score
+  > Submit SteamCore Score       Leaderboard Name: HIGH_SCORE, Score, Upload Method: Keep Best
+      On Success > Branch        Score Result: Changed
+                       True      > Print String    New rank: New Rank
+                       False     > Print String    Your old score was better
+      On Failure > Print String  Score Result: Message
+```
+
+![Blueprint graph: When the player sends a score](images/bp-more-scoreresult.png)
+
 ### Details
 
 **Details** are up to 64 whole numbers that are stored with the score, for example the level, the character or the number of kills. Every player can read them. They follow the score: when Steam keeps the old score, it also keeps the old details.
@@ -88,7 +105,7 @@ Steam accepts 10 scores in 10 minutes from one player, and one at a time. SteamC
 
 Send a score when a match ends. Do not send one for every point.
 
-A read does not wait for a score that is still on its way. To show the new score in a list, read the list on **On Success**. With Unreal's leaderboard interface, call `FlushLeaderboards` and read in `OnLeaderboardFlushComplete`. The finished widgets do this for you.
+A read does not wait for a score that is still on its way. To show the new score in a list, read the list on **On Success**. SteamCore then asks Steam again and does not use an older answer. A read that started before the score was stored can still show the old rows. With Unreal's leaderboard interface, call `FlushLeaderboards` and read in `OnLeaderboardFlushComplete`. The finished widgets do this for you.
 
 If the game ends while a score is waiting, that score is not sent. SteamCore does not save scores to disk.
 
@@ -112,6 +129,27 @@ The rows come in Steam's order, by rank. **Has Previous** and **Has Next** tell 
 Steam gives Steam IDs, not names. The finished widgets fetch names and pictures by themselves. In your own list, use **Get Friend Persona Name** and the avatar functions, see [Friends and Invitations](../multiplayer/friends-and-invitations.md).
 
 **Format Leaderboard Score** turns a score into a text by its display type: a number, a time in seconds, or a time in milliseconds.
+
+This shows the player's own place with the players around it, and the friends when the player asks for them:
+
+```text
+Event Construct
+  > Read SteamCore Leaderboard Around Me     Leaderboard Name: HIGH_SCORE, Rows Before: 4, Rows After: 5
+      On Success > For Each Loop (Page: Rows) > Show Row
+      On Failure > Print String (Page: Message)
+
+When the player chooses Friends
+  > Read SteamCore Leaderboard For Friends   Leaderboard Name: HIGH_SCORE
+      On Success > For Each Loop (Page: Rows) > Show Row
+
+Show Row (Row)
+  > Get Friend Persona Name                  Player ID of the row
+  > add a line with Rank, name and Score
+```
+
+![Blueprint graph: Event Construct, part 1 of 2](images/bp-more-aroundme-1.png)
+
+![Blueprint graph: Event Construct, part 2 of 2](images/bp-more-aroundme-2.png)
 
 ## 5. Results
 
@@ -169,6 +207,8 @@ When the match ends
                                  Score: the player's score
 ```
 
+![Blueprint graph: SteamCore Submit Score, When the match ends](images/bp-board-widget.png)
+
 The score is sent when the player presses the button, or when you call **Submit**. The widget then shows the rank before and after, or that the score was not better than before. **On Submit Finished** gives the same **Score Result** as the node.
 
 ### Your own row
@@ -210,21 +250,29 @@ void UMyGameInstance::SendAndShow(int32 Score)
 		return;
 	}
 
-	Leaderboards->SubmitScore(TEXT("HIGH_SCORE"), Score, { 3, 12 }, ESteamCoreLeaderboardUploadScoreMethod::KeepBest, [](const FSteamCoreScoreResult& Result)
+	const TWeakObjectPtr<UMyGameInstance> WeakThis(this);
+	Leaderboards->SubmitScore(TEXT("HIGH_SCORE"), Score, { 3, 12 }, ESteamCoreLeaderboardUploadScoreMethod::KeepBest, [WeakThis](const FSteamCoreScoreResult& Result)
 	{
 		UE_LOG(LogTemp, Log, TEXT("%s Rank %d"), *Result.Message, Result.NewRank);
-	});
-
-	const FSteamCoreLeaderboardQuery Query = FSteamCoreLeaderboardQuery::MakeAroundPlayer(TEXT("HIGH_SCORE"), 5, 5);
-	Leaderboards->ReadLeaderboard(Query, [](const FSteamCoreLeaderboardPage& Page)
-	{
-		for (const FSteamCoreLeaderboardRow& Row : Page.Rows)
+		USteamCoreLeaderboardSubsystem* const Current = USteamCoreLeaderboardSubsystem::Get(WeakThis.Get());
+		if (!Current)
 		{
-			UE_LOG(LogTemp, Log, TEXT("%d: %d"), Row.Rank, Row.Score);
+			return;
 		}
+
+		const FSteamCoreLeaderboardQuery Query = FSteamCoreLeaderboardQuery::MakeAroundPlayer(TEXT("HIGH_SCORE"), 5, 5);
+		Current->ReadLeaderboard(Query, [](const FSteamCoreLeaderboardPage& Page)
+		{
+			for (const FSteamCoreLeaderboardRow& Row : Page.Rows)
+			{
+				UE_LOG(LogTemp, Log, TEXT("%d: %d"), Row.Rank, Row.Score);
+			}
+		});
 	});
 }
 ```
+
+The list is read inside the answer from `SubmitScore`. A read that starts right after `SubmitScore` does not wait for the score, and shows the old one.
 
 Each function returns a number for the call, and the function that you give is called once. To stop waiting, give the number to `FSteamCoreOperations::Cancel` in `Runtime/SteamCoreOperations.h`. In Blueprint, call **Cancel** on the object that the node returns. A score that has been sent cannot be taken back.
 
@@ -297,40 +345,15 @@ There are no settings for leaderboards in **Project Settings**.
 
 ## 11. In the editor
 
-With **Enable Local Matchmaking in PIE** on, every window has a local test player. The nodes, the widgets and Unreal's online functions then work with test leaderboards on your own computer. Nothing is sent to Steam, and no leaderboard is made in Steamworks.
+With **Enable Local Matchmaking in PIE** on, there are no leaderboards, and the nodes say so. Nothing is sent to Steam.
 
-There are two sample leaderboards:
+| What you want to see | How |
+|---|---|
+| How the widgets look | Open your widget in the Designer. It shows an example marked **Preview** |
+| Your own leaderboard in the editor | Turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again. The game then reads and writes the real leaderboards of your App ID with your own account |
+| Two players in the same list | Two Steam accounts, see section 12 |
 
-| Name | Sort Method | Display Type | Rows |
-|---|---|---|---|
-| `SIM_HIGH_SCORE` | Descending | Numeric | 25 |
-| `SIM_BEST_TIME` | Ascending | Milliseconds | 5 |
-
-The players in them are called **Simulated Rival 1** and up. They are only test data.
-
-Try it with two players:
-
-1. Put a **SteamCore Leaderboard Browser** and a **SteamCore Submit Score** in a widget, and write `SIM_HIGH_SCORE` as **Leaderboard Name**.
-2. Set **Number of Players** to 2 and press Play.
-3. Send a score in the first window. The list there refreshes itself and marks your row.
-4. Refresh the list in the second window. The score of the first player is there, with the same rank.
-
-**Use your own leaderboards.** Import them in [Schema Manager](../developer-tools/schema-manager.md) and turn on **Use Schema Catalog for Local Test Players** in the settings. They start without scores and replace the two samples.
-
-The test leaderboards follow the rules of Steam:
-
-- **Find** never makes a leaderboard. A name that is not there is **Not Found**. **Create** makes one until you stop playing.
-- **Keep Best**, **Force Update**, 64 details, 10 scores in 10 minutes, **Trusted** and **Friends** work as described in this guide.
-- A player who is offline gets **Failed**, and no score is stored.
-- When two players have the same score, the one who had it first is ahead. Steam does not say what it does.
-
-Different from Steam:
-
-- Scores are gone when you stop playing.
-- A file on a score is not simulated. **Attach Leaderboard UGC** needs real Steam.
-- Response times and the names of real players can only be seen on Steam.
-
-**Play In Editor does not show that your leaderboards work on Steam.** Test them as in section 12.
+A score that you send from the editor with Steam running is real. Use a leaderboard that is made for tests.
 
 ## 12. Test with real Steam
 
@@ -374,7 +397,7 @@ Open **Tools > SteamCore 3 > Diagnostics** and look at **Leaderboards** on the p
 | Online service: a write always returns true | It returns false when nothing can be sent, and the flush tells if Steam accepted the scores |
 | Online service: a flush stores the player's stats | A flush waits for the scores. To store stats, use the nodes in [Stats and Achievements](stats-and-achievements.md) |
 
-There is no automatic conversion of Blueprints. Replace the nodes one at a time.
+There is no automatic conversion of Blueprints, and the two plugins cannot be on in the same project. [Moving from SteamCore PRO](../getting-started/moving-from-steamcore-pro.md) describes the order.
 
 ### If your game used PRO's online service
 
@@ -394,6 +417,8 @@ The round is over
   > Set Stat                    Name: HighScore_Kills, Value: the same as in the column
   > Store SteamCore Stats
 ```
+
+![Blueprint graph: If your game used PRO's online service, The round is over](images/bp-board-pro.png)
 
 4. Write new scores with SteamCore 3. The columns then follow the score.
 5. To show old columns, call **Request User Stats** and then **Get User Stat** for the players whose row has no columns. Tell the player that the value is the latest one, and not the one from the best score.

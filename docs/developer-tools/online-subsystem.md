@@ -30,6 +30,30 @@ DefaultPlatformService=SteamCore3
 
 Use only one Steam plugin at a time. Turn off Unreal's own **Online Subsystem Steam**.
 
+### The service is called SteamCore3, not Steam
+
+`GetSubsystemName()` returns `SteamCore3`, and you ask for the service with that name:
+
+```cpp
+#include "OnlineSubsystemUtils.h"
+
+IOnlineSubsystem* const Default = Online::GetSubsystem(GetWorld());
+IOnlineSubsystem* const SteamCore = Online::GetSubsystem(GetWorld(), TEXT("SteamCore3"));
+```
+
+The first line gives SteamCore when `DefaultPlatformService` is `SteamCore3`. It is the best choice for your own code, because it works with every service.
+
+Some code asks for `STEAM_SUBSYSTEM`, whose text is `STEAM`, or compares the name with it. That is the name of Unreal's own plugin. **Such code does not find SteamCore**, and this is on purpose: two services with one name would be mistaken for each other.
+
+| Code | What happens with SteamCore 3 |
+|---|---|
+| Your code, or a plugin, that calls `IOnlineSubsystem::Get(STEAM_SUBSYSTEM)` | It gets nothing, or Unreal's own Steam service if that plugin is on. Change the name to `SteamCore3`, or remove it to get the default service |
+| Code that does something only when the name is `STEAM` | It treats SteamCore as an unknown service |
+| Unreal's **Online Subsystem EOS**, with Steam as the login | It asks for the service in `NativePlatformService`, and for `STEAM` when there is none. With `NativePlatformService=SteamCore3` it finds SteamCore, but it only marks a ticket as a Steam ticket when the name is `STEAM`. The ticket from SteamCore is marked as OpenID, which it is not, so do not count on this login |
+| Unreal's **Online Services OSS Adapter** | It has no way to translate a ticket from a service with the name `SteamCore3`, so an external login through it fails |
+
+For Epic Online Services with a Steam login, get a ticket with **Create SteamCore Web Ticket**, see [Steam Authentication](../multiplayer/authentication.md), and send it with your own call to the EOS SDK as a Steam session ticket.
+
 These are the interfaces that the online service has:
 
 | Interface | What it is for | Guide |
@@ -69,6 +93,10 @@ On Player Changed (Steam ID)
   > Update List
 ```
 
+![Blueprint graph: A first example in Blueprint, Event Construct, part 1 of 2](images/bp-social-first-1.png)
+
+![Blueprint graph: A first example in Blueprint, Event Construct, part 2 of 2](images/bp-social-first-2.png)
+
 Set the presence when the game changes:
 
 ```text
@@ -80,11 +108,13 @@ The player goes back to the menu
   > Clear Presence
 ```
 
+![Blueprint graph: A first example in Blueprint, The match starts](images/bp-social-presence.png)
+
 Section 3 explains the `#`.
 
 - A name can be empty the first time. Steam loads it, and **On Player Changed** tells you when it has arrived. SteamCore asks Steam once for each name.
 - Show a name in an ordinary **Text** widget, never in a **Rich Text Block**. A player can write anything in a Steam name.
-- Press Play with **Enable Local Matchmaking in PIE** on, and you see the local test players Alice, Bob, Charlie and David.
+- Local matchmaking in the editor has no friends. To see your own friends list there, turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again.
 
 ### What the SteamCore Social subsystem can do
 
@@ -99,6 +129,18 @@ Section 3 explains the `#`.
 | Query SteamCore Player Presence | Asks Steam for the presence of a player who is not a friend |
 | Set Presence Text, Set Presence Value, Replace Presence, Clear Presence | The player's own presence |
 | Get Own Presence Values | What the game has set |
+
+**Query SteamCore Player Presence** also gives you **Info** in its result. **State** in **Info** says what happened:
+
+| State | Meaning | What you do |
+|---|---|---|
+| Succeeded | Steam answered | Use the values |
+| Timed Out | Steam did not answer in time | Try again later |
+| IOFailure, Failed | The question did not get through | Try again later |
+| Cancelled | The game ended, or the caller stopped it | Nothing |
+| Not Started | Nothing was sent to Steam | Read the message. It says what to change |
+
+**Info** is only filled in by this node. Presence from **Get Player Presence** and **On Presence Changed** has an empty **Info**.
 
 | Event | When |
 |---|---|
@@ -123,10 +165,83 @@ JoinSessionAddressTimeout=15.0
 | `bWaitForHostAddress` | With **False**, **Join Session** answers as soon as the player is in the lobby, for a lobby that players wait in. The address comes later, with `OnSessionSettingsUpdated` |
 | `JoinSessionAddressTimeout` | The longest wait in seconds, above 0 and at most 600 |
 
-Unreal's **Join Session** node does not check which session an answer is about:
+Join one session at a time:
 
-- A second **Join Session** for another lobby during the wait gets the answer of the first one. Wait for the pins before you join again.
-- If the node's map is closed during the wait, the node never answers. Call **Destroy Session**.
+- A **Join Session** for another session while the first one waits ends at once through **On Failure**. The first one goes on. A second click on the same session gets the same answer as the first.
+- If the node's map is closed during the wait, Unreal's node never answers. Call **Destroy Session**.
+
+#### Players who wait in the lobby
+
+If your guests join before the host opens a map, turn the wait off. Do it for the whole game with `bWaitForHostAddress=False`, or for one join in C++:
+
+```cpp
+#include "Interfaces/OnlineSessionInterface.h"
+#include "OnlineSessionSettings.h"
+#include "SteamCoreSessionTypes.h"
+
+FOnlineSessionSearchResult Chosen = Search->SearchResults[0];
+Chosen.Session.SessionSettings.Set(SETTING_STEAMCORE_JOIN_WITHOUT_ADDRESS, true, EOnlineDataAdvertisementType::DontAdvertise);
+Sessions->JoinSession(0, NAME_GameSession, Chosen);
+```
+
+Add `OnlineSubsystem`, `OnlineSubsystemUtils` and `OnlineSubsystemSteamCore3` to your `Build.cs`.
+
+`OnJoinSessionComplete` then says `Success` as soon as the player is in the lobby. There is no address yet, so do not travel. Listen to `OnSessionSettingsUpdated`, and travel when the host has opened the map:
+
+```cpp
+#include "GameFramework/PlayerController.h"
+#include "Interfaces/OnlineSessionInterface.h"
+#include "OnlineSubsystemUtils.h"
+
+void UMyGameInstance::OnSettingsUpdated(FName SessionName, const FOnlineSessionSettings& Settings)
+{
+	const IOnlineSessionPtr Sessions = Online::GetSessionInterface(GetWorld());
+	FString Address;
+	if (!bTraveling && Sessions.IsValid() && Sessions->GetResolvedConnectString(SessionName, Address))
+	{
+		bTraveling = true;
+		GetFirstLocalPlayerController()->ClientTravel(Address, TRAVEL_Absolute);
+	}
+}
+```
+
+`GetResolvedConnectString` writes a warning in the log each time the host has no address yet. That is normal here.
+
+Unreal's Blueprint node **Join Session** always travels at once, so it cannot be used for a waiting room. In Blueprint, use the finished lobby in [SteamCore Multiplayer Lobby](../multiplayer/lobbies.md), which does all of this.
+
+#### UpdateSession without sending
+
+`UpdateSession` with `bShouldRefreshOnlineData` set to false changes only the host's own copy. When something else changes the lobby, for example **Set Lobby Value**, the whole lobby is read again, and the lobby's values replace the ones that were not sent. Send a value that you want to keep with `bShouldRefreshOnlineData` set to true, or keep it in your own variable.
+
+#### When Steam answers CreateSession with Timeout
+
+Steam sometimes answers that it could not create the lobby in time (`k_EResultTimeout`). `CreateSession` then waits 2 seconds and asks once more with the same values. Your game gets one answer, from the second try. `DestroySession` stops the wait. Any other error is reported at once, and so is a Timeout when too little of **Async Timeout Seconds** is left for a second try.
+
+The same holds for everything that is built on it: Unreal's **Create Session** node, **Host Game**, **Quick Play** when it hosts, a party that starts a match, and **Create Party**. The nodes and functions that only pass a call on to Steam, such as **Create Lobby**, never try again by themselves. Do it in your own game if you use them.
+
+### Session settings on Steam
+
+For C++ with `IOnlineSession`. Unreal's **Create Session** node and the SteamCore nodes set the same values. What the settings do on the local network is in [LAN Multiplayer](../multiplayer/lan-multiplayer.md), section 5.
+
+| Setting | On Steam |
+|---|---|
+| `bUseLobbiesIfAvailable` | Does not choose. A player who hosts always gets a lobby, and a dedicated server always gets a server session |
+| `bIsDedicated` | Only for a dedicated server. In a game that a player hosts, `CreateSession` fails and says why |
+| `bAllowInvites` | Off: a player in the session cannot invite friends |
+| `bAllowJoinInProgress` | Off: the lobby is closed between `StartSession` and `EndSession`. Before `StartSession` it has no effect. `AGameMode` starts the session when the match begins. `AGameModeBase` does not, so call `StartSession` yourself |
+
+Who can find and join a lobby is decided by three settings, in this order. The first one that is on decides:
+
+| Order | Setting | The lobby is |
+|---|---|---|
+| 1 | `bAllowJoinViaPresenceFriendsOnly` | For friends. It is not in the public search |
+| 2 | `bShouldAdvertise` | Public, and in the search |
+| 3 | `bAllowJoinViaPresence` | For friends |
+| - | None of them | Private. Players need an invitation |
+
+**When the connection is lost.** Listen to `GEngine->OnNetworkFailure()` and `GEngine->OnTravelFailure()`, and call `DestroySession` there. Otherwise the player is still in the old session, and the next `CreateSession` or `JoinSession` is refused. `USteamCoreMultiplayerSubsystem` does it for you.
+
+**Threads.** Call the online interfaces and all other functions in SteamCore on the game thread. The delegates come there too.
 
 ## 3. Presence in Steam
 
@@ -153,6 +268,8 @@ A text for Steamworks can use your values. `"#InMatch" "In a match: %score%"` sh
 - The key `connect` adds **Join Game** in Steam's friends list, for a game that does not use lobbies. The friend's game then gets **On Rich Presence Join Requested**, see [Friends and Invitations](../multiplayer/friends-and-invitations.md). A game in a Steam lobby does not need it.
 - On a dedicated server, SteamCore sets `connect` if your game has not done it. Your own value always wins. **Get Own Presence Values** only shows your own values. See [Dedicated Servers](../multiplayer/dedicated-servers.md#friends-follow-to-the-server).
 - Never write private things in the presence. Friends can read all values.
+- Do not put values that your game needs in the presence. Steam does not always deliver them. In tests on real Steam between two computers, some game sessions never got a friend's first value, and sometimes no value at all, while Steam showed the friend as in the game. A new request did not help. Use the [lobby values](blueprint-nodes-and-helpers.md) or your [own messages](networking.md) for everything that the game must know, and let the game work without the presence.
+- Listen to **On Presence Changed** instead of reading the value once. The value often comes a moment after the friend has set it.
 
 ## 4. The Steam overlay
 
@@ -165,7 +282,7 @@ Choose **Get SteamCoreOverlaySubsystem**.
 | Open Overlay Invite Dialog | The window that invites friends to a lobby |
 | Open Overlay Connect Invite Dialog | The same window with a text of your own, for a game without a lobby. The friend's game gets the text in **On Rich Presence Join Requested**. At most 255 bytes |
 | Open Overlay Web Page | A web page. With **Modal** on, only that page is shown, and closing it closes the overlay |
-| Open Overlay Store Page | The store page of a game or a DLC |
+| Open Overlay Store Page | The store page of a game or a DLC. For your own DLC, use **Open DLC Store**, see [DLC and Demo](../steam-features/dlc-and-demo.md#open-the-store) |
 | Is Overlay Available | If the overlay can be used, and the reason if it cannot |
 | Is Overlay Open | If the overlay is open now |
 
@@ -178,6 +295,8 @@ Profile button
 On Overlay Changed (Is Open)
   > Set Game Paused            Paused: Is Open        only in a single player game
 ```
+
+![Blueprint graph: The Steam overlay, Profile button](images/bp-social-overlay.png)
 
 - The nodes return **false** when nothing was opened. The Output Log has the reason.
 - Only the player can close the overlay.
@@ -221,7 +340,7 @@ void UMyFriendsPage::OnFriendsRead(int32 LocalUserNum, bool bWasSuccessful, cons
 |---|---|
 | ReadFriendsList | Reads the friends and answers once, on the next tick |
 | GetFriendsList, GetFriend | Gives the friends from the last read. The lists are `default`, `onlinePlayers`, `inGamePlayers` and `inGameAndSessionPlayers` |
-| IsFriend | Asks Steam at that moment. No read is needed first |
+| IsFriend | With the list `default` or an empty name it asks Steam at that moment, and no read is needed first. With another list it looks in the friends from the last read, so call `ReadFriendsList` first |
 | QueryRecentPlayers, GetRecentPlayers | The namespace is empty for all games, or an App ID |
 | AddRecentPlayers | Tells Steam who the player met |
 | QueryBlockedPlayers, GetBlockedPlayers | The players that this player has blocked or ignored in Steam |
@@ -271,7 +390,7 @@ void UMyGameInstance::ShowScore(const FString& Score)
 - **QueryPresence** answers for a friend on the next tick. For another player SteamCore asks Steam, and waits at most 10 seconds. Steam only answers for players in the same lobby or on the same server. With a list, the answer comes once, when all players are done. At most 250 players at a time.
 - **GetCachedPresence** never waits. It finds friends without a query.
 - **GetCachedPresenceForApp** finds the player if they play the game with that App ID now.
-- `bIsJoinable` is true when the friend is in a lobby that can be joined, or has set `connect`. `SessionId` is the lobby.
+- `bIsJoinable` is true when the friend is in a lobby that can be joined, or has set `connect`. `SessionId` is the lobby. A friend on a dedicated server has `connect` and no `SessionId`. `FindFriendSession` only finds lobbies, so join that friend with **Join Friend** in the friends list, or with **Read Server Invite** and **Join Server** and the text in `connect`.
 - **OnPresenceReceived** and **OnPresenceArrayUpdated** come when Steam sends a change.
 
 ## 7. The overlay in C++
@@ -279,13 +398,15 @@ void UMyGameInstance::ShowScore(const FString& Score)
 | Call | What SteamCore does |
 |---|---|
 | ShowFriendsUI, ShowAchievementsUI, ShowProfileUI | Opens the page |
-| ShowInviteUI | Opens Steam's invite window for the lobby or the dedicated server of the session. The session needs `bAllowInvites`. See [Dedicated Servers](../multiplayer/dedicated-servers.md) |
+| ShowInviteUI | Opens Steam's invite window for the lobby or the dedicated server of the session. The session needs `bAllowInvites`. It returns false in the same cases as `SendSessionInviteToFriend`, for example when the player is no longer in the lobby. See [Dedicated Servers](../multiplayer/dedicated-servers.md) |
 | ShowLeaderboardUI | Opens the web page with the game's leaderboards. Steam has no overlay page for one leaderboard, so the name is not used |
-| ShowWebURL | Opens the address. `AllowedDomains` is checked first. With a delegate, only that page is shown |
+| ShowWebURL | Opens the address. `AllowedDomains` is checked first, against the domain that the overlay opens. Only the first address is checked. A page can still send the player on to another domain. With a delegate, only that page is shown |
 | ShowStoreUI | `ProductId` is an App ID, or empty for your own game. **Purchased** is true only if the player did not own it before and owns it when the overlay closes |
 | ShowSendMessageToUserUI | Opens the chat with a friend, and sends the message if you gave one. At most 2048 bytes |
 | ShowLoginUI | Opens nothing. The player is already signed in to Steam, and the delegate gives that player |
 | ShowAccountCreationUI, ShowAccountUpgradeUI, ShowSendMessageUI, CloseWebURL | Fails. Steam has nothing like it |
+
+`OnSessionInviteReceived` in `IOnlineSession` runs when a friend invites the player to a lobby. `AppId` is the game that the invitation is for. Compare it with your own App ID before you show the invitation. The event also comes for players that the user has blocked, so check that too. The finished menu does both for you.
 
 When a call returns **false**, its delegate is not called. When it returns **true**, the delegate comes once, after the overlay has closed. If the overlay never opens, the call ends after 10 seconds, and the log says so.
 
@@ -368,20 +489,23 @@ The Output Log always says which call failed and why, in the categories `LogOnli
 |---|---|
 | The interface is not valid | Check `DefaultPlatformService=SteamCore3`, and use the functions with the world, such as `Online::GetFriendsInterface(GetWorld())` |
 | "Local user 1 is not signed in" | Steam has one player on each computer. Use 0 |
-| The friends list is empty | Check that Steam is online. In the editor, turn on **Enable Local Matchmaking in PIE** |
+| The friends list is empty | Check that Steam is online. Local matchmaking has no friends, so turn off **Enable Local Matchmaking in PIE** to see them in the editor |
 | Friends do not see the presence text | Use a name that starts with `#`, and add it in Steamworks. See section 3 |
+| A friend's presence values are missing, but Steam shows the friend in the game | Steam did not deliver them to this game session. A restart of both games has helped in tests. Do not make the game wait for the value. See section 3 |
 | "Steam did not give the presence of every player" | Somebody in the list is neither a friend nor in the same lobby or server |
 | The overlay does not open | Start the game from Steam, and check that the player has the overlay on. It does not work in the editor |
 | "The session has no Steam lobby" | Wait until `CreateSession` or `JoinSession` has answered before the player invites friends |
+| `FindFriendSession` with a player number other than 0 | It fails, because Steam has one signed-in player. The answer comes to the delegate of the player number that you gave |
+| "There was no address to join within 15.0 seconds" | The host has not opened a map with `listen`. If your players wait in the lobby first, see [Join Session waits for the host](#join-session-waits-for-the-host) |
 | "Friends cannot be invited through Steam to a LAN session" | Friends find a LAN game with a search, see [LAN Multiplayer](../multiplayer/lan-multiplayer.md) |
-| "There are 16 tickets open already" | Call `RevokeAuthToken` after your server has checked the tickets |
+| "16 tickets are open already" | Call `RevokeAuthToken` after your server has checked the tickets |
 | "The token type is not known" | Use `App`, `Session`, `WebAPI` or `WebAPI:<name of the service>` |
 
 ## 12. Differences from SteamCore PRO
 
 | In SteamCore PRO | In SteamCore 3 |
 |---|---|
-| The service is `SteamCore` | The service is `SteamCore3` |
+| The service is `SteamCore` | The service is `SteamCore3`. Its settings are in other sections, see [Moving from SteamCore PRO](../getting-started/moving-from-steamcore-pro.md) |
 | Friends do not tell about changes | `OnFriendsChange`, friend requests, removed friends and blocked players |
 | Recent and blocked players cannot be read | Both can be read, and you can add recent players |
 | Starting a session tells Steam who played together | The same, and also players who come after the start. Never LAN players or local test players. Without sessions, call **Add Recent Player** or `AddRecentPlayers` |
@@ -402,7 +526,7 @@ Voice does not work between a game with SteamCore PRO and a game with SteamCore 
 - Steam does not let a game add, remove or block friends, change nicknames or read real names.
 - Steam only shows the overlay in a game that was started through Steam.
 - When Steam stops while a call runs, the call ends once and fails.
-- When a game window closes in the editor, its running calls end once, before the service goes away.
+- When a game window closes in the editor, running calls for friends, presence and the overlay are answered once and fail. Running calls for sessions, achievements, leaderboards and cloud end without an answer. Clean up in your game instance's **Shutdown** event, and do not wait for an answer there.
 
 ## 14. Leave the feature out
 

@@ -28,7 +28,7 @@ You need the **SteamCore 3** plugin and your **Steam App ID**. [SteamCore 3 Proj
 
 ### Where you can test
 
-Local matchmaking in the editor simulates matches, friends and stats. It does not simulate the web, phones or game recording.
+Local matchmaking in the editor has matches between the windows. It has no web, phones or game recording.
 
 | Where | What works |
 |---|---|
@@ -77,6 +77,8 @@ When the menu opens
       On Failure  > Print String                       In String: Response.Message
 ```
 
+![Blueprint graph: The first request, When the menu opens](images/bp-http-news.png)
+
 Everything about the answer is in **Response**:
 
 | Field | What it is |
@@ -107,6 +109,8 @@ Make SteamCore HTTP Request Settings
     Body Text       {"score": 42}
 ```
 
+![Blueprint graph: Send something, Make SteamCore HTTP Request Settings](images/bp-http-post.png)
+
 | Setting | What it does |
 |---|---|
 | Method | GET to read, POST to send. HEAD, PUT, DELETE, OPTIONS and PATCH also work |
@@ -128,19 +132,52 @@ The node has the output **Request**. Save it in a variable and call **Cancel** o
 
 A request goes on when the level changes. Send it from the Game Instance if you need the answer after that.
 
+```text
+Event Construct
+  > Send SteamCore HTTP Request     Settings: Make SteamCore HTTP Request Settings
+      then        > Set Request     Request
+      On Success  > Get SteamCore HTTP Response Text  > show the text
+      On Failure  > Print String    Response: Message
+
+On Clicked (CancelButton)
+  > Is Valid (Request)
+      Is Valid > Cancel             Target: Request
+```
+
+![Blueprint graph: Event Construct](images/bp-more-httpcancel.png)
+
 ### Cookies
 
 ```text
-Event Init                              in your Game Instance
+Event BeginPlay                         in the Level Blueprint of your first map
+  > Set Up Cookies                      Target: Get Game Instance, cast to your own class
+Set Up Cookies                          a custom event in your Game Instance
+  > Do Once
   > Create Cookie Container             Allow Responses to Modify: on
-  > save the result in My Cookies
+  > save the result in My Cookies, a variable in your Game Instance
 Every request that uses them
   Make SteamCore HTTP Request Settings  Cookie Container: My Cookies
 When you no longer need them
   > Release Cookie Container            Cookie Container: My Cookies
 ```
 
-The cookies are only in memory. They are gone when you release the container or the game ends. With **Allow Responses to Modify** off, only the cookies that you add with **Set Cookie** are sent.
+![Blueprint graph: Cookies, Event BeginPlay in the Level Blueprint of your, part 1 of 2](images/bp-http-cookie-level.png)
+
+![Blueprint graph: Cookies, Event BeginPlay in the Level Blueprint of your, part 2 of 2](images/bp-http-cookie-gi.png)
+
+**Do Once** keeps the same container when the player comes back to the first map. Without it you get a new, empty one each time. The cookies are only in memory. They are gone when you release the container or the game ends. With **Allow Responses to Modify** off, only the cookies that you add with **Set Cookie** are sent.
+
+Let your web server set the cookies when you can. It needs no extra nodes: the container saves them and sends them back with the next request.
+
+Use **Set Cookie** when the game has to add a cookie itself:
+
+| Input | What to write |
+|---|---|
+| Host | The host exactly as in the address, without `https://`. Include the port when the address has one, for example `192.0.2.10:8080` |
+| URL | The path that the cookie applies to. `/` means the whole site. Do not write the whole address here |
+| Cookie | `name=value`. You can add `; Path=/` and `; Expires=Tue, 01 Jan 2030 00:00:00 GMT` |
+
+**Set Cookie** can answer true even when the host or path does not match your request. The cookie is then never sent, so check on your web server that it arrives. A cookie with `; Secure` is not sent to an `http://` address.
 
 ### Large downloads in parts
 
@@ -160,6 +197,10 @@ On HTTPRequest Data Received (Data)          Target: Get SteamCoreHTTPEvents
       Bytes Received      Data.Bytes Received
   > save Body Data
 ```
+
+![Blueprint graph: Large downloads in parts, Start the download, part 1 of 2](images/bp-http-download-1.png)
+
+![Blueprint graph: Large downloads in parts, Start the download, part 2 of 2](images/bp-http-download-2.png)
 
 Read each part inside the event. Steam removes it afterwards. To stop the download, call **Release HTTPRequest** while it is on its way. **On Failure** then runs.
 
@@ -226,6 +267,8 @@ On Browser Opened (Browser)               an event on the widget
   > Assign On Load Finished               Target: Browser
 ```
 
+![Blueprint graph: A page in a menu, Event Construct](images/bp-web-menu.png)
+
 | Setting on the widget | What it does |
 |---|---|
 | URL | The first page. It can be empty |
@@ -237,7 +280,7 @@ On Browser Opened (Browser)               an event on the widget
 | Create Browser | Turn it off to give the widget a browser of your own with **Set Browser** |
 | Fit to Widget | The page always has the size of the widget |
 | Accept Input | Turn it off for a page that is only for looking at |
-| Show Dialogs | The widget shows messages and yes-or-no questions from the page |
+| Show Dialogs | The widget shows messages and yes-or-no questions from the page. A long message can be scrolled with keyboard and gamepad. At most 2,000 characters are shown |
 | Wheel Step | How many pixels one step of the mouse wheel scrolls |
 
 With a gamepad, the shoulder buttons move between the links on the page, the accept button follows a link, and the right stick scrolls. The D-pad and the left stick move the focus to the next widget in your menu. **Escape** and the back button go to your game, so that the player can always leave.
@@ -260,6 +303,10 @@ On Texture Changed (Browser, Texture)
 Event EndPlay
   > Close                                 Target: Page
 ```
+
+![Blueprint graph: A page on a screen in the world, Event BeginPlay](images/bp-web-screen.png)
+
+If the browser cannot be created, drag from **Async Action** on the node and choose **Get Info**. **State** says why. **Timed Out** and **IOFailure** can be tried again. **Not Started** means that a setting is wrong or that Steam is not ready.
 
 **On Texture Changed** comes with the first picture and when the size changes. In between, the same texture is updated.
 
@@ -288,6 +335,8 @@ On Navigation Requested (Browser, URL, Is Redirect, Allowed by Default)
       Allow    URL starts with https://example.com/
 ```
 
+![Blueprint graph: When the page asks for something, On Navigation Requested (Browser, URL, Is Redirect, Allowed by Default](images/bp-web-navigation.png)
+
 ### What else a browser can do
 
 | You want | Node or event on the browser |
@@ -299,12 +348,13 @@ On Navigation Requested (Browser, URL, Is Redirect, Allowed by Default)
 | Run a script on the page | **Run Java Script**. There is no return value |
 | Save power while the page is hidden | **Set Background Mode** |
 | Send a header with every request | **Add Request Header**, before **Load URL** |
-| Set a cookie | **Set Cookie** on **SteamCore Browser Service**. Hostname is without `https://` |
+| Set a cookie | **Set Cookie** on **SteamCore Browser Service**. Hostname is without `https://`. In our tests the cookie did not reach the web server, so let the web server set it when you can, see section 12 |
 | Know if Steam restarted the browser | **On Restarted**. The page is loaded again by itself, at most three times in a row |
 
 ### In C++
 
 ```cpp
+#include "Engine/Texture2D.h"
 #include "HTMLSurface/SteamCoreBrowser.h"
 #include "HTMLSurface/SteamCoreBrowserSubsystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -365,6 +415,8 @@ void UServiceExample::ClosePage()
 
 A beacon shows in a Steam chat group that your party has room. When a player follows it, Steam keeps a place for that player and starts the game with your connect text.
 
+**A beacon is not the party in the SteamCore menu.** [Parties](../multiplayer/parties.md) describes that one: a group that invites players, chooses Ready and goes from game to game together. Its nodes are in **SteamCore 3 > Party**. **Join Party** in this section follows a beacon. **Join Party Game** joins the game that the party is in. A beacon does not let a player into such a party, because the player needs an invitation for that.
+
 ### Show your party
 
 ```text
@@ -386,6 +438,12 @@ When the party is full, or you stop looking
   > Destroy Beacon                  Beacon: My Beacon
 ```
 
+![Blueprint graph: Show your party, When the player opens the party, part 1 of 3](images/bp-beacon-host-1.png)
+
+![Blueprint graph: Show your party, When the player opens the party, part 2 of 3](images/bp-beacon-host-2.png)
+
+![Blueprint graph: Show your party, When the player opens the party, part 3 of 3](images/bp-beacon-host-3.png)
+
 **Get Beacon Location Data** with **Name** gives the name of a chat group for your menu.
 
 ### Join another party
@@ -401,6 +459,8 @@ When the player chooses one
       On Success  > Data.Connect String tells your game where to go
       On Failure  > Print String    In String: Info.Message
 ```
+
+![Blueprint graph: Join another party, When the player opens the list](images/bp-beacon-join.png)
 
 **On Active Beacons Updated** tells you that the list has changed.
 
@@ -460,7 +520,9 @@ Players can stream your game to a phone, a tablet, a TV or another computer. Wit
 ### Fit the game to the screen
 
 ```text
-Event Init                                             in your Game Instance
+Event BeginPlay                                        in the Level Blueprint of your first map
+  > Watch Remote Play                                  Target: Get Game Instance, cast to your own class
+Watch Remote Play                                      a custom event in your Game Instance
   > Assign On Steam Remote Play Session Connected      Target: Get SteamCoreRemotePlayEvents
 On Steam Remote Play Session Connected (Data)
   > Get Session Client Form Factor                     Session ID: Data.Session ID
@@ -468,6 +530,12 @@ On Steam Remote Play Session Connected (Data)
       TV        > show the buttons of a gamepad
   > BGet Session Client Resolution                     gives Resolution X and Resolution Y
 ```
+
+![Blueprint graph: Fit the game to the screen, Event BeginPlay in the Level Bl, part 1 of 2](images/bp-remote-level.png)
+
+![Blueprint graph: Fit the game to the screen, Event BeginPlay in the Level Bl, part 2 of 2](images/bp-remote-gi.png)
+
+Do not use **Event Init** in the Game Instance. Unreal runs it before the subsystems exist, so **Get SteamCoreRemotePlayEvents** gives nothing there. The custom event is in the Game Instance because a Level Blueprint disappears when the map changes, and its events with it.
 
 A player can already be connected when your game starts. Go through them with **Get Session Count** and **Get Session ID**.
 
@@ -497,6 +565,8 @@ Event Tick
 When it ends
   > Disable Remote Play Together Direct Input
 ```
+
+![Blueprint graph: One mouse and keyboard for each player, When the game with friends starts](images/bp-remote-input.png)
 
 - **Get Input** gives at most **Max Events** at a time. The rest comes the next time.
 - Direct input ends by itself when the game instance ends.
@@ -554,6 +624,8 @@ When the match ends
   > Set Timeline Game Mode               Mode: Menus
 ```
 
+![Blueprint graph: Mark a match and its moments, When the match starts](images/bp-timeline-match.png)
+
 A game phase is one part of the game, for example a match or a chapter. There is one at a time.
 
 ### Something that takes time
@@ -564,6 +636,8 @@ When the boss fight starts
 When it ends
   > End Range Timeline Event             Event: Boss Fight, End Offset Seconds: 0
 ```
+
+![Blueprint graph: Something that takes time, When the boss fight starts](images/bp-timeline-range.png)
 
 - Change the texts on the way with **Update Range Timeline Event**. Connect **Keep Current Timeline Priority** to **Priority** when only the texts change.
 - If you already know how long it was, use **Add Range Timeline Event** with **Duration** afterwards.
@@ -578,13 +652,15 @@ When the player selects a moment
                   > Open Overlay to Timeline Event
 ```
 
+![Blueprint graph: Show the recording, When the player selects a moment](images/bp-timeline-show.png)
+
 **Does Game Phase Recording Exist** and **Open Overlay to Game Phase** do the same for a match. They use the ID from **Set Game Phase ID**, so they also work the next time the game runs. An event only works until the game closes.
 
 ### Rules
 
 | | Limit |
 |---|---|
-| Icon Priority, Priority | 0 to 1000. A higher number is shown first when it is crowded |
+| Icon Priority, Priority | 0 to 1000. A higher number is shown first when it is crowded. **Update Range Timeline Event** also takes the number from **Keep Current Timeline Priority**, which is 1000000 |
 | Start Offset Seconds, End Offset Seconds, Time Delta | Seconds from now. A negative number means that it has already happened. SteamCore accepts up to one day |
 | Duration | 0 to 600 seconds |
 | Phase ID | 63 bytes |
@@ -629,6 +705,8 @@ When it ends
       True  > Play
 ```
 
+![Blueprint graph: Steam music, When the cutscene starts](images/bp-music-cutscene.png)
+
 **Play Next**, **Play Previous** and **Set Volume** also work. The volume is 0 to 1. **On Playback Status Has Changed** and **On Volume Has Changed** on **Get SteamCoreMusicEvents** tell you when the player changes something in Steam. **BIs Enabled** is false when there is no music player to control.
 
 Always give the music back as it was. It belongs to the player.
@@ -665,6 +743,8 @@ When the player chooses the video
       On Failure  > Print String         In String: Info.Message
 ```
 
+![Blueprint graph: Steam videos and broadcasts, When the player chooses the video](images/bp-video-url.png)
+
 - The address is for an MPEG-DASH stream. Your media player must be able to play that format. Unreal's **Electra Player** plugin has support for it.
 - When **Info > Result Name** says `InvalidParam`, the App ID is not a video, or the player does not own it.
 - **Request OPFSettings** gives the description of a 360 degree video as text. Steam hands it out once for each request, so save it if you need it again.
@@ -699,6 +779,8 @@ On Steam Parental Settings Changed       Target: Get SteamCoreParentalSettingsEv
   > check again
 ```
 
+![Blueprint graph: Parental locks, Before you show the button to the store](images/bp-parental.png)
+
 | Node | True when |
 |---|---|
 | BIs Parental Lock Enabled | The account has parental locks |
@@ -716,7 +798,7 @@ bool UServiceExample::CanShowStore() const
 }
 ```
 
-These nodes answer false when Steam is not available. Check **Is Steam Ready** first if the difference matters.
+These nodes answer false when Steam is not available. Check **Is Steam Ready** first if the difference matters. If Steam was not running when the game started, call **Initialize Steam Client** to try again.
 
 ## 10. Every Steam call
 
@@ -730,19 +812,36 @@ Three things are good to know if you use the calls for web pages directly:
 
 What you create yourself, you release yourself: **Release HTTPRequest**, **Release Cookie Container**, **Remove Browser** and **Destroy Beacon**. If you forget, SteamCore does it when the game instance ends.
 
-**Do not call Set Game Performance Setting in a game that you release yet.** In our tests on real Steam, the Steam client itself closed with an error when a game ended some time after the call. We have not proven that this call is the reason. Your game gets nothing back from the call, so nothing is lost if you leave it out.
+### Calls from your own C++ threads
 
-**Set Dlc Context** was used in the same tests and has not been cleared. Call it only when the player really plays a DLC, and test the packaged game on real Steam: start and end it several times without restarting Steam.
+Call SteamCore from the game thread when you can. If your own thread calls SteamCore, stop it before the game closes, for example in `Shutdown` of your game instance, and wait until it has finished. A new call during the shutdown gives the default value, but a call that is already running when Steam closes can crash the game.
+
+### Three calls that are only in C++
+
+In some of our tests on real Steam, the Steam client itself closed with an error after a game had ended. This closes Steam for the player, not only your game. **The reason is not known yet, and the problem is not solved.** Until it is, three calls are not Blueprint nodes:
+
+| Function on `USteamCoreApps` | Why it is not a node |
+|---|---|
+| `SetGamePerformanceSetting` | Suspected. It was called in the tests where Steam closed. We only tried `NotSet` |
+| `SetDlcContext` | Suspected. It was called in the same tests |
+| `SetGameRenderResolution` | A precaution. Steam has not closed because of it in any test that we know of. It belongs to the same group of settings as `SetGamePerformanceSetting` |
+
+The three functions are still in C++ and work as before. The log gets one warning for each of them, the first time the game calls it. The warning does not contain the values that you send.
+
+- **Leave them out of a game that you release.** Your game gets nothing back from the two settings, so nothing is lost. Without `SetDlcContext`, Steam does not see which DLC the player is playing.
+- **If you must use one,** test the packaged game on real Steam first. Start and end it several times without restarting Steam. Steam can close during this test, so do not run other games or downloads. A test that goes well does not prove that the call is safe.
+- **A Blueprint that already has one of these nodes** shows an error when you compile. Remove the node. If you cannot do without it, call the function from a C++ function of your own.
 
 ## 11. When something does not work
 
 | Message or problem | Usual reason |
 |---|---|
-| … needs real Steam, and this play session uses the Steam simulator | Turn off **Enable Local Matchmaking in PIE**, see section 1 |
+| … local matchmaking in PIE runs without Steam … | Turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again, see section 1 |
 | … but it does not have … Update the Steam client if the game needs it | The player's Steam client is older than this part of Steam |
 | The URL does not start with https:// or http:// | Write the whole address |
 | Steam did not send the request. A request can only be sent once | Create a new request each time. **Send SteamCore HTTP Request** does it for you |
 | The cookie container is not open | It was released too early, or it was never created |
+| **Set Cookie** answers true, but the web server does not get the cookie | Write the host with its port when the address has one, and only the path under URL. See **Cookies** in section 2 |
 | There was no answer from the server | No connection, a wrong address, or Steam is in offline mode |
 | **Web pages are not available right now** in the widget | Steam is not running, or local matchmaking is on. The line below says which |
 | **There is no page to show** in the widget | The address is empty, or **Create Browser** is off and the widget has no browser |
@@ -760,5 +859,5 @@ What you create yourself, you release yourself: **Release HTTPRequest**, **Relea
 
 ## 12. Not tested yet
 
-- Only parts of this guide have been tested on real Steam. Web requests and web pages have been tested with a small web server on the same computer, but not with `https://` addresses. The finished **SteamCore Web Browser** widget has not been tested there. Adding events to the timeline has been tested, but not how they look in a recording. For music, parental locks and broadcasts, only reading the state has been tested. Showing or joining a party beacon, Remote Play with another screen, controlling the music and playing a video have not been tested. Cookies that the game sets itself did not reach the small web server in our tests. A direct call to Steam without SteamCore gave the same result. An ordinary web address has not been tried. Cookies that the web page sets work. Test the parts that you use in a packaged game before release, with two accounts for party beacons and Remote Play Together.
+- Only parts of this guide have been tested on real Steam. Web requests and web pages have been tested with a small web server on the same computer, but not with `https://` addresses. The finished **SteamCore Web Browser** widget has not been tested there. Adding events to the timeline has been tested, but not how they look in a recording. For music, parental locks and broadcasts, only reading the state has been tested. Showing or joining a party beacon, Remote Play with another screen, controlling the music and playing a video have not been tested. For web requests, cookies from the web server and cookies that the game sets have both been tested. For web pages, cookies from the web server work, but a cookie that the game set with **Set Cookie** on **SteamCore Browser Service** did not reach the small web server. A direct call to Steam without SteamCore gave the same result, and an ordinary web address has not been tried. Test the parts that you use in a packaged game before release, with two accounts for party beacons and Remote Play Together.
 - Web requests are made for dedicated servers too, through Steam's interface for game servers. That part has not been run on a server yet.

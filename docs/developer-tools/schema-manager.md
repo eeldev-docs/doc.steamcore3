@@ -14,7 +14,6 @@ Choose achievements, stats, leaderboards and inventory items from a list in Blue
 | Choose a name on a node | The field on the pin | No |
 | Choose a name in Class Defaults or in a level | The field in the Details panel | No |
 | Find names that are misspelled or removed | **Check Blueprints** in Schema Manager | No |
-| Use your own achievements, stats and leaderboards in local Play In Editor | **Use Schema Catalog for Local Test Players** in the settings | No |
 | Choose names on your own nodes and properties | The mark in section 8 | Yes, for C++ functions and properties |
 
 Schema Manager only exists in the editor. It never connects to Steam or the internet, and it never asks for a Web API key. It does not change anything in Steamworks.
@@ -41,6 +40,8 @@ When the player wins
                                  Amount: 1
   > Store SteamCore Stats
 ```
+
+![Blueprint graph: A minimal example, When the player wins](images/bp-schema-win.png)
 
 The node stores the API name, here `NumWins`. The readable name is only shown. The Blueprint works in the same way without the catalog.
 
@@ -71,7 +72,7 @@ Things to know:
 
 - A file that says its App ID must match the catalog. For a file that does not, you confirm that it belongs to your app.
 - One file with an error stops the whole import. The message names the file and usually the line.
-- If two files have different values for the same thing, the page says so and which value is used.
+- If two files have different values for the same thing, the page says so and which value is used. This also applies to names, descriptions and your own properties.
 - A stat that changes its type is marked. Nodes for the old type stop working with it.
 - **The names in the file are in** is shown for files with names in one language that do not say which one.
 - An empty cell in a table of texts removes the text for that language.
@@ -258,7 +259,7 @@ The file that you upload to Steamworks for the Inventory Service. See Valve's pa
 }
 ```
 
-A list without `appid` works too. Your own properties are kept. A bundle or a recipe that names an item that is missing is shown under **Things to look at**. In this example that is item 300.
+A list without `appid` works too. Your own properties are kept. `name_` and `description_` with one of Steam's languages, such as `name_swedish`, are texts in that language. Everything else, such as `name_color`, is kept as a property. The list shows the English name first, then `name`, then any other language. A bundle or a recipe that names an item that is missing is shown under **Things to look at**. In this example that is item 300.
 
 ### Data table exported as JSON (SteamCore PRO)
 
@@ -419,18 +420,12 @@ The check cannot see:
 
 The compiler gives no warning for an unknown name. Use this check before a release.
 
-## 7. Local test players
+## 7. In Play In Editor
 
-With **Enable Local Matchmaking in PIE**, local test players have example achievements, stats and leaderboards. Turn on **Use Schema Catalog for Local Test Players** in **Project Settings > Plugins > SteamCore 3 > Play In Editor** to use the ones in your catalog instead. It takes effect the next time you press Play.
+The catalog is a help when you build your game. It is never used while the game runs, neither in the editor nor in a packaged game.
 
-- Types, limits, default values and progress are used.
-- A stat without a type works as INT. Limits that do not fit together, and **Increment Only** on an AVGRATE stat, are left out. Schema Manager says how many.
-- [Leaderboards](../steam-features/leaderboards.md) keep their sort method, display type, **Trusted Writes** and **Friends Reads**, and start without scores. One without a sort method has the highest score first. Schema Manager says how many.
-- The catalog replaces all example names. If it has no leaderboards, local test players have none.
-- Inventory items are not simulated. They have their own example file, see [Steam Inventory](../steam-features/inventory.md).
-- It is never used with real Steam, and never in a packaged game.
-
-The setting is off at first.
+- With **Enable Local Matchmaking in PIE** on, there are no achievements, stats or leaderboards, and the nodes say so.
+- To test your names, publish them in Steamworks, turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again. The game then uses your own Steam account and what is published for your App ID.
 
 ## 8. Your own nodes and properties
 
@@ -464,9 +459,9 @@ The catalog itself cannot be read from game code. Your game should not depend on
 ## 9. Saving, backups and source control
 
 - Schema Manager writes a new file beside the catalog and then swaps them. If something fails, the old catalog is still there.
-- A copy of the old catalog is saved before every change, in `Saved/SteamCore3/Schema/Backups`. Choose **Restore Backup...**, choose a time and review the differences. Restoring saves a backup too.
+- A copy of the old catalog is saved before every change, in `Saved/SteamCore3/Schema/Backups`. Choose **Restore Backup...**, choose a time and review the differences. Restoring saves a backup too. The newest backup is first, also if the clock of the computer has been changed.
 - If the file is write protected, nothing is written and your import stays open. With source control, choose **Check Out the Catalog** and save again. A new catalog can be marked with **Mark for Add**. Nothing is submitted.
-- If somebody else changes the file while you review an import, their change is kept. The page is made again from the new file, and you save once more.
+- If somebody else changes the file while you review an import or a backup, their change is kept. The page is made again from the new file. If definitions will be removed, you confirm the new number before you save.
 - **Change App ID...** changes the App ID of the catalog and keeps the definitions. It does not change the App ID of the project.
 
 ## 10. Differences from SteamCore PRO

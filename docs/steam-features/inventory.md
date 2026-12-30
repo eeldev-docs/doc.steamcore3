@@ -45,6 +45,8 @@ When the player opens the bag
       On Failure > Print String             Info: Message
 ```
 
+![Blueprint graph: A minimal example, When the player opens the bag](images/bp-inv-first.png)
+
 **Refresh SteamCore Inventory** waits for Steam, so it can be placed in an event graph but not in a function. In a function, use **Refresh Inventory** and the event **On Items Changed** instead.
 
 ## 2. Words
@@ -113,15 +115,22 @@ Every change is one node that waits for Steam. None of them runs by itself: the 
 
 ```text
 When the player drinks a potion
-  > Consume SteamCore Item       Item ID: from the item
-                                 Quantity: 1
-      On Success > heal the player
-      On Failure > Print String  Info: Message
+  > Is Item Busy                 Target: Get SteamCoreInventorySubsystem
+                                 Item ID: from the item
+  > Branch
+      true  > do nothing. The first press is not finished
+      false > Consume SteamCore Item       Item ID: from the item
+                                           Quantity: 1
+                  On Success > heal the player
+                  On Failure > Print String  Info: Message
 ```
 
-Give the effect in **On Success**, not next to the node. Then a refused or lost call gives nothing for free.
+![Blueprint graph: Change items, When the player drinks a potion](images/bp-inv-consume.png)
 
-**Find Exchange Materials** finds the items for a recipe. It returns false when the player does not have enough.
+- Give the effect in **On Success**, not next to the node. Then a refused or lost call gives nothing for free.
+- **Ask Is Item Busy first.** Two equal requests become one, and **On Success** then runs once for each of them. Without the check, a player who presses twice quickly uses one potion and is healed twice.
+
+**Find Exchange Materials** finds the items for a recipe. It returns false when the player does not have enough. If an item fits more than one part of the recipe, the node finds a combination that works. It looks only at tags in the item definition. If your recipe needs a tag that is on the player's own item, choose the item yourself and give it to **Exchange SteamCore Items**.
 
 ```text
 When the player presses Craft
@@ -130,6 +139,8 @@ When the player presses Craft
                                         Materials: Materials
                                         Material Quantities: Material Quantities
 ```
+
+![Blueprint graph: Change items, When the player presses Craft](images/bp-inv-craft.png)
 
 A drop that is not ready is not an error. **Check SteamCore Item Drop** then runs **On Success** with an empty **Changed Items**. Call it at natural points, for example after a match. Steam counts the time, not the game.
 
@@ -150,7 +161,7 @@ A drop that is not ready is not an error. **Check SteamCore Item Drop** then run
 
 ### Repeated clicks and Cancel
 
-- Two equal requests become one. Both callers get the same answer, and Steam gets one call.
+- Two equal requests become one. Steam gets one call, and each caller gets its own **On Success**. If **On Success** gives the player something, ask **Is Item Busy** before the call, as in the example above, or turn off the button until the answer comes.
 - A request for an item that is already busy with something else is refused.
 - Each node has the output **Async Action**. Save it in a variable and call **Cancel** to stop waiting.
 - **Cancel** ends only your own node, with **Cancelled**. If a widget waits for the same refresh, it still gets its answer.
@@ -170,6 +181,8 @@ When the player presses Buy
       On Failure            > show Purchase: Message
 ```
 
+![Blueprint graph: Purchases, When the player presses Buy](images/bp-inv-buy.png)
+
 | State | Meaning |
 |---|---|
 | Starting | Steam has been asked |
@@ -181,7 +194,7 @@ When the player presses Buy
 - **Not Confirmed** does not mean that the player did not pay. Items that come within ten minutes after it still make the purchase **Confirmed** in **On Purchase Changed**. Later ones are shown after the next refresh.
 - One purchase can be open at a time, with at most 64 different items.
 - The Steam overlay must work. It does not work in the Unreal editor, so test purchases in a packaged build that is started from Steam.
-- Call **Load SteamCore Item Prices** first, and show the price before the player presses the button.
+- The inventory must be loaded before the player can buy. Call **Refresh SteamCore Inventory** first, then **Load SteamCore Item Prices**, and show the price before the player presses the button.
 - If the player buys the same item twice within a few minutes, a late delivery of the first purchase can be shown as the second. The inventory is still right.
 
 ## 6. The finished widgets
@@ -212,7 +225,7 @@ When the player presses Buy
 - Each action that changes something asks a question first. The focus starts on **Cancel**.
 - The search finds words in the name, the type and the tags, and the definition number.
 - **On Item Selected** runs when the player chooses an item. **On Item Activated** runs on a double click or an accept key. **Select Item** selects from your graph and does not send the event.
-- Arrows, Home, End, Tab and the D-pad work everywhere. Escape or B goes back from the details to the list.
+- Arrows, Home, End, Tab and the D-pad work everywhere. In the details, they and the right stick also scroll a long description. Escape or B goes back from the details to the list.
 - Closing the widget changes nothing. Requests belong to the game, not to the widget.
 
 ### The other parts
@@ -256,6 +269,8 @@ On Entry Changed
   > Set Text (Amount)            Get Quantity Text
 ```
 
+![Blueprint graph: Your own row, On Entry Changed](images/bp-inv-row.png)
+
 A **SteamCore Inventory Entry** or **SteamCore Item Icon** inside your row follows the row by itself.
 
 ### Your own question
@@ -284,6 +299,12 @@ Event Destruct
   > Unbind both events
 ```
 
+![Blueprint graph: A widget that is completely yours, Event Construct, part 1 of 3](images/bp-inv-own-1.png)
+
+![Blueprint graph: A widget that is completely yours, Event Construct, part 2 of 3](images/bp-inv-own-2.png)
+
+![Blueprint graph: A widget that is completely yours, Event Construct, part 3 of 3](images/bp-inv-own-3.png)
+
 | Event | When |
 |---|---|
 | On Status Changed | The state or the message changed |
@@ -303,7 +324,7 @@ Add `SteamCoreAPI` to your `Build.cs`, and `SteamCore3MultiplayerUI` if you use 
 void AMyCharacter::DrinkPotion(const FSteamCoreItemInstanceID& ItemID)
 {
 	USteamCoreInventorySubsystem* const Inventory = USteamCoreInventorySubsystem::Get(this);
-	if (!Inventory)
+	if (!Inventory || Inventory->IsItemBusy(ItemID))
 	{
 		return;
 	}
@@ -334,7 +355,6 @@ void AMyCharacter::DrinkPotion(const FSteamCoreItemInstanceID& ItemID)
 |---|---|---|
 | Load Item Icons from the Web | On | Loads icons from the addresses in the item schema |
 | Item Icon Hosts | Empty | Hosts that icons may come from, for example `cdn.example.com`. Empty allows every public https host |
-| Example Items for Local Test Players | Off | Gives local test players marked example items, see section 10 |
 
 Restart the editor after a change to the two icon settings.
 
@@ -440,6 +460,15 @@ On the server
       On Failure > Proof: Message
 ```
 
+![Blueprint graph: Show a server what a player owns, On the computer of the player, part 1 of 2](images/bp-inv-proof-client.png)
+
+![Blueprint graph: Show a server what a player owns, On the computer of the player, part 2 of 2](images/bp-inv-proof-server.png)
+
+- Give the player nothing unless **Verify SteamCore Item Proof** ends with **On Success**. On failure, **State** in **Proof > Info** says why:
+  - **Succeeded**: Steam answered, but the proof is too old or has no items. Ask the player for a new proof.
+  - **Failed**: the proof was refused. It can be changed, or belong to another player. Do not trust it. Only when **Result Name** is **ServiceUnavailable** is the problem at Steam, and then you can check again later.
+  - **Timed Out**, **IOFailure** and **Cancelled**: the proof was not checked. Check it again.
+  - **Not Started**: nothing was sent to Steam. Read the message.
 - Take **Player ID** from the connection that the server has checked, never from the message of the player.
 - Send only the items that the server needs. A proof for many items is large.
 - A proof shows what the player had when it was made. The player can use the item up and send the same proof again until it is too old. Do not use it as a receipt.
@@ -447,11 +476,11 @@ On the server
 
 ## 10. In the editor
 
-With **Enable Local Matchmaking in PIE** on, every window has its own local player. Steam Inventory works only with real Steam, so these players have no items, and the widget says so. Nothing is sent to Steam.
+With **Enable Local Matchmaking in PIE** on, the players are not Steam accounts. Steam Inventory works only with real Steam, so these players have no items, and the widget says so. Nothing is sent to Steam. To test with Steam, turn off **Enable Local Matchmaking in PIE**, start Steam and press Play again.
 
 ### Example items
 
-Turn on **Example Items for Local Test Players**, or call **Use Example Inventory**. Each player then gets five made-up items. You can use, split, combine, exchange and buy them. They are marked **Example items** in the widget, are never mixed with items from Steam, and are gone when you stop. They do not exist in a Shipping build.
+Call **Use Example Inventory**. It works with local matchmaking. Each player then gets five made-up items. You can use, split, combine, exchange and buy them. They are marked **Example items** in the widget, are never mixed with items from Steam, and are gone when you stop. They do not exist in a Shipping build.
 
 ### Your own source
 
@@ -496,6 +525,7 @@ Search the Output Log for `SteamCore Inventory` and `ISteamInventory`. The conso
 | Steam has no item definitions for this game | No schema is published for this App ID, or the App ID is wrong |
 | Steam did not accept the request | The player is not signed in, or the game has no item definitions |
 | A dedicated server has no player inventory | Make the call in the game of the player, and use an item proof |
+| The inventory is not loaded. Refresh the inventory first | A purchase or a change was made before the items were loaded. Call **Refresh SteamCore Inventory** when the game starts |
 | No Steam account is signed in | Steam is offline or not running |
 | Steam Inventory only works with real Steam | This is a local test player, see section 10 |
 | result InvalidParam | A wrong item, a wrong amount, or the schema does not allow it |

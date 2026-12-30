@@ -16,10 +16,11 @@ Find dedicated servers on Steam, show them in your game and join them. Players c
 | Our list with your own rows | **Server Entry Widget Class** on the browser | 4 |
 | A game with a password | Nothing for games that players host. Your own check for dedicated servers | 5 |
 | Your own check before a player joins | Turn off **Join Automatically** | 5 |
+| The whole party on the same server | Nothing extra in the browser. **Join as Party** in your own menu | 2, 6 |
 | A server list that is completely yours, with our way to join | The **SteamCore Multiplayer** subsystem | 6 |
 | Only the servers, without our menus | **Find SteamCore Servers** or the **SteamCore Server List** subsystem | 7 |
 
-This version is built in Unreal Engine 5.9. Finding a game server in Steam's server list has been tested on real Steam between two accounts. Joining a server from the list, and a real dedicated server program, have not been tested there yet.
+This version is built in Unreal Engine 5.9. The list has been tested on real Steam with a real dedicated server and two accounts on two computers on one network, with **Source** set to **LAN**: searching, filters, details, joining, and going from one server to another. **Steam's Internet list between two different networks has not been tested yet.**
 
 You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project Setup](../getting-started/project-setup.md) shows how to set them up. How to run a server that players can find is described in [Dedicated Servers](dedicated-servers.md).
 
@@ -35,6 +36,10 @@ You need the **SteamCore 3** plugin and your Steam App ID. [SteamCore 3 Project 
 | Player list before joining | No | Yes |
 | When the host leaves | The game ends | Does not apply |
 
+**A row in the list is not a reservation.** The last free place can be taken while the player is on the way. The host or the server always decides.
+
+[Quick Play](quick-play.md) looks for games that players host. It never joins a dedicated server.
+
 The browser shows lobbies until you change **Mode**. A menu that you made before this version works as it did.
 
 ### Where you can test
@@ -42,7 +47,7 @@ The browser shows lobbies until you change **Mode**. A menu that you made before
 | Where | What works |
 |---|---|
 | The Designer in UMG | Made-up servers marked **Preview**. Steam is never contacted |
-| Play In Editor with **Enable Local Matchmaking in PIE** on | Lobbies only. The page for dedicated servers says that it needs real Steam, and nothing is sent to Steam |
+| Play In Editor with **Enable Local Matchmaking in PIE** on | Games that players host, with **Direct Join**. There are no Steam lobbies. The page for dedicated servers says that it needs real Steam, and nothing is sent to Steam |
 | Play In Editor with it off, and Steam running | Search, filters, ping, players and rules, with your own Steam account |
 | The packaged game | Everything, also joining. Always test here before release |
 
@@ -82,6 +87,7 @@ The same options are in **Browser** on **SteamCore Multiplayer Menu**, so you ca
 | Show Server Details | The player can open a page with players and rules. On from the start |
 | Auto Search | Searches when the list is shown and when the player changes between the two kinds |
 | Join Automatically | Turn it off to handle Join yourself, see section 5 |
+| Play with Party | On from the start, on **SteamCore Server Browser**. When the player leads a [party](parties.md), **Join** takes the whole party along. The other members cannot join a game alone. Without a party it changes nothing |
 | Columns, Sort by, Sort Ascending | How the list looks. The player can sort by any column |
 | Server Entry Widget Class | Your own row, see section 4 |
 
@@ -156,6 +162,8 @@ On Join Requested (Server)
       True  > your own way to join your server
 ```
 
+![Blueprint graph: Passwords and your own checks, On Join Requested (Server)](images/bp-servers-password.png)
+
 **Never put a password in Travel Options.** They become a part of the address, and Unreal writes the address to the log on both computers. [Dedicated Servers](dedicated-servers.md#a-password-on-the-server) describes what a server with its own check needs.
 
 ## 6. Your own menu with our way to join
@@ -176,9 +184,15 @@ On Error (Error, Message)
   > show Message
 ```
 
+![Blueprint graph: Your own menu with our way to join, Search button, part 1 of 2](images/bp-servers-menu-1.png)
+
+![Blueprint graph: Your own menu with our way to join, Search button, part 2 of 2](images/bp-servers-menu-2.png)
+
 - **On Servers Updated** runs while the search goes on, at most once per frame. It never runs for lobbies.
 - **Join Server** asks the server how to connect, checks the answer and opens the connection. **Cancel** stops it at any time.
 - **Join Dedicated Server** does the same with your own travel options.
+- **Join as Party** does it for the whole party. The target is **Get SteamCorePartySubsystem**, and only the leader can call it. It has no travel options, and **On Party Error** has the reason when it returns false. See [Parties](parties.md).
+- [Reconnect and Rejoin](reconnect-and-rejoin.md) does not send the travel options from **Join Dedicated Server** again.
 - **Make Dedicated Server Info** turns a server from section 7 into one that **Join Server** accepts. You can use it for a server that you did not find in a search, for example one with a fixed address.
 - **Get Server Kind** says if the servers are lobbies or dedicated servers.
 
@@ -207,6 +221,8 @@ Event BeginPlay
         > Print String (Info.Message)
 ```
 
+![Blueprint graph: The first search, with one node, Event BeginPlay](images/bp-servers-first.png)
+
 Finding no servers is a success with an empty list. It is not a failure.
 
 ### Join a server that you found
@@ -218,11 +234,13 @@ Join pressed
       On Success (Info, Address)
         > Join Server              the one in SteamCore Server Join
             Address          Address
-            Travel Options   empty, or for example ?Name=Alice
+            Travel Options   empty, or for example ?Name=Anna
               Return Value False > show Problem
       On Failure (Info, Address)
         > show Address.Message
 ```
+
+![Blueprint graph: Join a server that you found, Join pressed](images/bp-servers-join.png)
 
 **Get SteamCore Server Address** asks the server for its rules and builds the address:
 
@@ -244,7 +262,7 @@ The node above gives you one answer. The **SteamCore Server List** subsystem kee
 | Node | Does |
 |---|---|
 | **Start Search** | Empties the list and starts a new search. A search that is running is cancelled first |
-| **Refresh Servers** | Asks the servers in the list again and keeps the list. If the list is empty, the last search starts again |
+| **Refresh Servers** | Asks the servers in the list again and keeps the list. If the list is empty, or the last search ended with **Limit Reached**, **Timed Out** or **Cancel Search**, a new search starts instead. The list is then emptied and the search gets a new number |
 | **Refresh Server** | Asks one server again. **Server Id** says which one |
 | **Cancel Search** | Stops the search. Servers that were found stay in the list |
 | **Clear Servers** | Stops the search and empties the list |
@@ -320,7 +338,7 @@ More filters means fewer answers to wait for. Prefer a filter over a very high *
 | **Timed Out** | There was no news for too long. The servers that were found stay |
 | **Cancelled** | You cancelled it, or a new search replaced it |
 | **Invalid Search** | A setting is wrong. **Message** says which one |
-| **Needs Real Steam** | The player is simulated, see section 1 |
+| **Needs Real Steam** | The game runs in the editor with **Enable Local Matchmaking in PIE** on. See section 1 |
 | **Unavailable** | Steam is not running, or went away |
 | **Rejected** | Steam did not start the search |
 
@@ -337,6 +355,8 @@ Details pressed
       On Failure (Info, Details)
         > show Info.Message
 ```
+
+![Blueprint graph: Players, rules and other details, Details pressed](images/bp-servers-details.png)
 
 The node asks four things at the same time: ping, players, rules and friends. A server can answer some and not others. That is still **On Success**, so look at **Players Known**, **Rules Known** and **Friends Known** before you show something. An empty list with **Players Known** on means that nobody plays.
 
@@ -356,9 +376,28 @@ What a server says about itself can be wrong on purpose. Do not trust a name, a 
 
 Search with **Source** set to **Favorites** or **History** to show them. Steam keeps the lists on the player's computer. SteamCore never changes them by itself, so call **Add Server to History** when a player has joined if you want a history.
 
-When the player has no saved servers, Steam never says that the search is finished. The search then ends as **Timed Out** with an empty list, after 20 seconds unless you set another **Timeout Seconds**. Show that as an empty list and not as an error. A shorter time makes the player wait less.
+When the player has no saved servers, Steam never says that the search is finished. SteamCore therefore reads the player's lists itself, and the search ends as **No Servers** with an empty list after about half a second. If SteamCore cannot be sure that the list is empty, for example because the player is offline, the normal search runs and can end as **Timed Out**.
+
+A search of **Favorites** or **History** asks every saved server. Servers that are turned off do not answer, so the search takes a few seconds and can also end as **No Servers**. The text in **Message** says how many servers did not answer.
+
+To search another **Source** while a search is running, call **Start Search** with it. It replaces the search that is running. In the ready-made browser, call **Cancel** before you change **Source**, because **Refresh** does nothing while a search is running.
 
 Steam needs both ports of the server. A server from **Make Server from Address** has only one, so use **Details > Server** from **Get SteamCore Server Details** for it instead.
+
+For example, in your own server browser:
+
+```text
+On Clicked (FavoriteButton)
+  > Set Server Favorite     Target: Get SteamCoreServerListSubsystem, Server, Favorite: on
+
+On Clicked (ShowFavoritesButton)
+  > Start Search            Search: Make SteamCore Server List Search, Source: Favorites
+
+When the player has joined
+  > Add Server to History   Server
+```
+
+![Blueprint graph: On Clicked (FavoriteButton)](images/bp-more-favorites.png)
 
 ## 11. C++
 
@@ -445,4 +484,4 @@ Open **Tools > SteamCore 3 > Diagnostics** in the editor, see [Steam Diagnostics
 Nothing happens until you search. The subsystems do not contact Steam, and there is nothing to turn off.
 
 - Keep **Mode** on **Lobbies**, and players never see dedicated servers.
-- If you do not use the widgets, leave `SteamCore3MultiplayerUI` out of your `Build.cs`. The server list in `SteamCoreAPI` works without it.
+- If you do not use the widgets in C++, leave `SteamCore3MultiplayerUI` out of your `Build.cs`. The server list in `SteamCoreAPI` works without it. This only removes the dependency from your own module. Unreal still loads the module when the plugin is on, and packages it with the game.

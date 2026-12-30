@@ -33,9 +33,13 @@ This part works without Steam and without any setup.
 Now add the icons from Steam:
 
 ```text
-Event Init (Game Instance)
+Event BeginPlay (Level Blueprint of your first map)
   > Start Steam Input            Target: SteamCore Input
 ```
+
+![Blueprint graph: A minimal example, Event BeginPlay (Level Blueprint of your first map)](images/bp-input-start.png)
+
+Do not use **Event Init** in the Game Instance for this. Unreal runs it before the subsystems exist, so **SteamCore Input** is empty there and nothing happens.
 
 Right-click in a graph and choose **Get SteamCoreInputSubsystem**. The placed node is called **SteamCore Input**. Connect it to **Target** on the other nodes. You can also turn on **Enable Steam Input** in **Project Settings > Plugins > SteamCore 3 > Steam Input** instead of calling the node.
 
@@ -59,7 +63,11 @@ For the first way there are no files to make. On the Steamworks partner site, op
 The names come from the in-game actions file in section 8. Write them in the same way there and here.
 
 ```text
-Event Init (Game Instance)
+Event BeginPlay (Level Blueprint of your first map)
+  > Set Up Steam Input           Target: Get Game Instance, cast to your own class
+
+Set Up Steam Input (a custom event in your Game Instance)
+  > Do Once
   > Set Action Set               Action Set: OnFoot
   > Add Digital Actions          Action Names: Jump, Interact
   > Add Analog Actions           Action Names: Move, Look
@@ -72,6 +80,14 @@ Handle Press (Player Index, Action Name, Controller)
       Jump     > ...
       Interact > ...
 ```
+
+![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 1 of 3](images/bp-input-setup-level.png)
+
+![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 2 of 3](images/bp-input-gi-1.png)
+
+![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 3 of 3](images/bp-input-gi-2.png)
+
+The events are in the Game Instance, so they also work after a map change. **Do Once** keeps the action set as it is when the player comes back to the first map.
 
 You can give names, sets and layers before Steam Input has started. SteamCore uses them as soon as it runs, and gives them to controllers that are connected later.
 
@@ -128,6 +144,8 @@ On Action Pressed (Player Index, Action Name, Controller)
                            > Assign Controller      Player Index: Get Num Local Player Controllers - 1
 ```
 
+![Blueprint graph: Several local players, On Action Pressed (Player Index, Action Name, Controller)](images/bp-input-players.png)
+
 A button that is held does not follow the controller to the new player. The old player gets the release, and the new player presses again.
 
 Each prompt widget follows the player who owns the widget. In a split screen, create the widget with the right Player Controller as **Owning Player**. For a shared screen, turn off **Use Owning Player** and set **Player Index**.
@@ -152,7 +170,7 @@ Your Input Actions, mapping contexts and settings stay as they are, and SteamCor
 2. Turn on forwarding and handle the event:
 
 ```text
-Event Init (Game Instance)
+Set Up Steam Input (the custom event from section 3)
   > Set Action Forwarding        Enabled: on
   > Bind Event to On Forward Action            Event: Forward Action
 
@@ -165,7 +183,9 @@ Forward Action (Action)
         Value:  X and Y from Value, Z 0
 ```
 
-The event comes in every frame while the action is used, and once more with the value 0. Modifiers and triggers of the Input Action work as usual. The value fits both buttons and sticks. The actions reach Enhanced Input in the same frame.
+![Blueprint graph: Enhanced Input, Set Up Steam Input (the custom event from section 3)](images/bp-input-enhanced.png)
+
+The event comes in every frame while the action is used, and once more with the value 0. **Remove Actions** also sends the value 0 for an action that the player is holding. Modifiers and triggers of the Input Action work as usual. The value fits both buttons and sticks. The actions reach Enhanced Input in the same frame.
 
 Keep the gamepad keys in your mapping contexts. They are for controllers that do not go through Steam Input. Section 5 tells how to check that nothing arrives twice.
 
@@ -181,6 +201,10 @@ OnControlMappingsRebuilt (Enhanced Input Local Player Subsystem)
       > Set Action Keys          Action Name: the name
                                  Keys: Make Steam Core Action Keys
 ```
+
+![Blueprint graph: Keys for the prompts, OnControlMappingsRebuilt (Enhanced Input Local Player Subsystem), part 1 of 2](images/bp-input-keys-1.png)
+
+![Blueprint graph: Keys for the prompts, OnControlMappingsRebuilt (Enhanced Input Local Player Subsystem), part 2 of 2](images/bp-input-keys-2.png)
 
 You can then leave **Keys** empty on the widgets.
 
@@ -290,13 +314,21 @@ Event Destruct
   > Unbind Event from On Prompts Changed
 ```
 
+![Blueprint graph: Your own prompt, Event Construct, part 1 of 2](images/bp-input-prompt-1.png)
+
+![Blueprint graph: Your own prompt, Event Construct, part 2 of 2](images/bp-input-prompt-2.png)
+
 **Prompt** has the action text, the text of the binding, the icon, every button that is bound to the action, the key and the type of controller. **Get Origin Glyph** gives the icon of one of these buttons, for an action with more than one.
 
 **Get Input Method** and **On Input Method Changed** tell if the player uses the keyboard and mouse, a gamepad, Steam Input or touch, for example to hide the cursor. Call **Watch Input Devices** once if your game has no prompt on the screen. If your game decides the device itself, tell SteamCore with **Set Input Device**.
 
-In Slate, use `SSteamCoreActionPrompt` and `SSteamCoreControllerGlyph` from the module `SteamCore3MultiplayerUI`:
+In Slate, use `SSteamCoreActionPrompt` and `SSteamCoreControllerGlyph` from the module `SteamCore3MultiplayerUI`. Add that module, `SteamCoreAPI`, `InputCore`, `Slate` and `SlateCore` to your `Build.cs`. `LOCTEXT` needs a `LOCTEXT_NAMESPACE` in your file.
 
 ```cpp
+#include "Input/SteamCoreInputSubsystem.h"
+#include "InputCoreTypes.h"
+#include "Slate/Input/SSteamCoreActionPrompt.h"
+
 FSteamCorePromptRequest Request;
 Request.ActionName = TEXT("Jump");
 Request.Keys.KeyboardKey = EKeys::SpaceBar;
@@ -503,7 +535,7 @@ Search the Output Log for `SteamCore Input`. **Get Input Status** has the same t
 | Steam could not read the action manifest | A quotation mark or a brace is missing, or the first line is wrong |
 | The action manifest ... does not exist | The path does not start in the project folder, or the folder is not in the package |
 | Unreal's own plugin Steam Controller is loaded | Turn it off, see section 5 |
-| Steam Input is not part of local PIE matchmaking | This is expected, see section 10 |
+| … local matchmaking in PIE runs without Steam … | This is expected, see section 10 |
 | The older ISteamController interface is in use | See section 14 |
 | sends Steam Input actions and gamepad buttons at the same time | The layout has both kinds, see section 5 |
 | player 0 has no controller | No controller is connected, or Steam Input is off for its type |

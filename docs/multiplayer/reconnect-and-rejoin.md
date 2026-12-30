@@ -35,6 +35,8 @@ Event BeginPlay
                    Enabled   on
 ```
 
+![Blueprint graph: Turn on automatic reconnect, Event BeginPlay](images/bp-reconnect-on.png)
+
 The options stay when the map changes, until the game closes. Calling the node again does not disturb a reconnect that is going on. Do not use **Event Init** in the Game Instance. Unreal runs it before the subsystems exist, so the node does nothing there.
 
 **Show Reconnect** in the menu shows the window. It does not turn on automatic reconnect. Only **Set Reconnect Options** does.
@@ -134,6 +136,8 @@ The host does not notice at once that a player is gone. Until it does, the playe
 - In a full game, the earlier connection takes the player's own place until then.
 - On Steam, a host that does not check player tickets can have the player twice for that time. If your Game Mode saves or gives out things when a player joins, check the player's ID there. [Authentication](authentication.md) describes the tickets.
 - To Unreal, the player leaves and a new player joins. A Game Mode that is based on **Game Mode** keeps the old Player State for five minutes and gives it back to the same player. One that is based on **Game Mode Base** does not. **Your game must restore the rest, such as the character, its position and its items.**
+- With [player choices](player-choices-and-map-vote.md#10-a-player-who-leaves-and-comes-back), the server gives back the team, the character and the other choices if they are still free. It remembers them for **Choice Return Time**, 120 seconds from the start.
+- With [match chat](match-players-and-chat.md#8-when-the-connection-is-lost-and-when-the-map-changes), the chat is paused meanwhile and opens again. Messages that were sent while the player was away do not come afterwards.
 
 ## 5. The order of the events
 
@@ -194,6 +198,10 @@ Hide Reconnect (Succeeded, Status)
   > Set Text (ReasonText)                   Status.Message
 ```
 
+![Blueprint graph: Your own window, Event Construct, part 1 of 2](images/bp-reconnect-window-1.png)
+
+![Blueprint graph: Your own window, Event Construct, part 2 of 2](images/bp-reconnect-window-2.png)
+
 | Value in Status | Means |
 |---|---|
 | Phase | **Waiting**, **Joining**, and then **Succeeded**, **Failed** or **Cancelled**. **None** before the first time |
@@ -211,6 +219,8 @@ Hide Reconnect (Succeeded, Status)
 On Clicked (RejoinButton)
   > Rejoin Last Game      Target: Get SteamCoreMultiplayerSubsystem
 ```
+
+![Blueprint graph: Rejoin Last Game, On Clicked (RejoinButton)](images/bp-reconnect-rejoin.png)
 
 It makes one attempt, without a countdown. It works when automatic reconnect is off, and also after **Leave Game**. The player cannot be in a game or a lobby.
 
@@ -305,11 +315,12 @@ Search the log for `LogSteamCoreMultiplayer`. When a connection breaks, it says 
 | It gives up too early on a LAN | The host still had the earlier connection. Make **Time Limit** longer, see section 4 |
 | **Rejoin Last Game** is not in the menu | There is no game to return to. **Can Rejoin Last Game** gives the reason |
 | The player comes back without score or items | Unreal sees a new player, see section 4. Your game must restore them |
+| The player comes back in another team | Another player has taken the place, or **Choice Return Time** is over. See [Player Choices and Map Vote](player-choices-and-map-vote.md#10-a-player-who-leaves-and-comes-back) |
 
 ## 11. Good to know
 
 - Automatic reconnect runs only while the game runs. A game that crashed or was closed cannot reconnect or rejoin.
-- No place is kept for a player who is away.
+- No place is kept for a player who is away. The server remembers the player's team and other choices for a while, but another player can take them.
 - **Get Last Error** says **Connection Lost** during the countdown. For the final answer, read **Get Reconnect Status**.
 - A dedicated server never reconnects to anything. The nodes are for players.
 - Automatic reconnect to a dedicated server does not send the **Travel Options** from **Join Dedicated Server** again. If your server needs them, let the player join with **Join Dedicated Server** instead.

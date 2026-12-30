@@ -15,6 +15,7 @@ Let your players talk to each other: in the lobby before the match, with everyon
 | One player with mute and volume | **SteamCore Voice Player Entry** | No |
 | Your own rows on our page | **Player Entry Widget Class** on SteamCore Voice Settings | No |
 | Your own rules for who hears whom | **SteamCore Voice Component** | No |
+| Voice for a group that stays together between the matches | **Talk with the party** in **SteamCore Party Panel**, or the node **Use Party Voice**, see [Parties](parties.md#11-voice-in-the-party) | No |
 | Voice chat that is completely yours | The **SteamCore Voice** subsystem | No |
 
 The microphone is never started by a widget, a component or a map. It starts when the player holds the talk button, starts the microphone test, or has chosen an open microphone and turned it on.
@@ -57,7 +58,7 @@ When the match has voice, it takes over and the lobby channel pauses, so nobody 
 
 ## 2. A first example
 
-1. Turn on **Project Settings > Plugins > SteamCore 3 > Voice > Enable Voice Chat**. Check that **Enable Local Matchmaking in PIE** is on too.
+1. Turn on **Project Settings > Plugins > SteamCore 3 > Voice > Enable Voice Chat**.
 2. Open your Player Controller Blueprint and add a talk button:
 
 ```text
@@ -66,14 +67,16 @@ V  (or your own Input Action)
   Released   > Stop Talking      Target: Get SteamCoreVoiceSubsystem
 ```
 
+![Blueprint graph: A first example, V (or your own Input Action)](images/bp-voice-talk.png)
+
 Right-click in a graph and choose **Get SteamCoreVoiceSubsystem**. The placed node is called **SteamCore Voice**.
 
 3. Do the same in your menu if the players should talk in the lobby.
 4. Drag **SteamCore Voice Settings** into a Widget Blueprint and show it, for example from your pause menu.
-5. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**. In **Advanced Settings**, keep **Run Under One Process** on.
-6. Press Play. Host a game in one window and join it in the other, as in [SteamCore Multiplayer UI](multiplayer-menu.md). Hold V.
+5. Package the game and start it on two computers with two Steam accounts, each with a microphone.
+6. Host a game on one computer and join it on the other, as in [SteamCore Multiplayer UI](multiplayer-menu.md). Hold V.
 
-Local matchmaking has no microphone. It sends a **test tone** instead, with a different pitch for each window. Click the window that should listen, because the editor plays the sound of the window that you clicked last. With more than two windows, turn on **Create Audio Device for Every Player** in the editor's play settings. To hold V in one window and listen in the other, use **Open microphone** in the voice settings of the window that talks, turn on **Microphone on**, and then click the other window.
+**Voice chat needs real Steam.** Steam records and compresses the sound. In local matchmaking in the editor there is no voice, and **Get Voice Status** says so. You can check there that your buttons and your settings page open and close as they should.
 
 **Automatic** is the lobby before the match, and **Default Match Channel** in the match.
 
@@ -95,10 +98,13 @@ B   Pressed  > Start Talking    Channel: Proximity
     Released > Stop Talking
 ```
 
+![Blueprint graph: Channels, V Pressed > Start Talking Channel: Team](images/bp-voice-channels.png)
+
 - A player talks in one channel at a time and can listen to all of them.
 - **Set Voice Channel Enabled** closes a channel for the local player only. The player then neither hears it nor talks in it.
-- **Get Voice Channels** gives the channels that can be used right now.
+- **Get Voice Channels** gives the channels that your project has turned on. It does not change when the player closes a channel or leaves the lobby. Use **Is Voice Channel Enabled** for the player's own choice, and **Get Voice Status** to see if voice works right now.
 - **Lobby** is never changed to another channel by itself. If you choose **Lobby** during a match, the player gets "This voice channel is closed at the moment." Choose **Automatic** if you want one button for both.
+- A [party](parties.md#11-voice-in-the-party) uses the channel **Lobby** too. When the player turns on **Use Party Voice**, the channel belongs to the party until the player turns it off or leaves the party. The player does not hear the lobby of the match during that time. Only players in the party are heard.
 
 ### Teams
 
@@ -110,7 +116,11 @@ On the server, when the player gets a team
   > Set Team                   New Team: 0, 1, 2 ...
 ```
 
+![Blueprint graph: Teams, On the server, when the player gets a team](images/bp-voice-team.png)
+
 The server adds the component a moment after the player has joined. If you set the team at once in **Event On Post Login**, add the component to your Player Controller Blueprint yourself, see section 5. A negative number means no team. Then the team channel cannot be used.
+
+If the players choose their team in the lobby, read it with **Get Approved Choices** and set the number here yourself. SteamCore does not connect the two, because a game can have teams that must not talk. See [Player Choices and Map Vote](player-choices-and-map-vote.md#3-use-the-choices-in-the-match).
 
 ### Nearby voice
 
@@ -133,6 +143,8 @@ The player turns the microphone on
 The player turns it off
   > Close Microphone
 ```
+
+![Blueprint graph: Push to talk, open microphone and the microphone test, The player chooses Open microphone](images/bp-voice-modes.png)
 
 - The choice of mode is remembered. The microphone itself is always off when the game starts again.
 - **Start Talking** works in both modes. While the button is held, the threshold is not used.
@@ -158,17 +170,21 @@ The player moves the slider
   > Set Microphone Gain      Gain: 1 does not change the sound. 0 to 4
 ```
 
+![Blueprint graph: Let the player choose a microphone in your game, The player opens your voice page, part 1 of 2](images/bp-voice-microphone-1.png)
+
+![Blueprint graph: Let the player choose a microphone in your game, The player opens your voice page, part 2 of 2](images/bp-voice-microphone-2.png)
+
 - **Use Steam Microphone** goes back to the one in Steam's settings. That is where every player starts.
 - The choice and the gain are remembered for each Steam account on this computer.
 - The gain only works for a microphone that is chosen in the game.
 - To show a level meter, call **Start Microphone Test** and read **Input Level** and **Input Peak** from **Get Status**, see below.
 - Choosing a microphone never starts a recording.
 - A microphone that is unplugged gives **Microphone Missing**. SteamCore tries again while the player talks. It does not change to another microphone by itself.
-- In local matchmaking and on a dedicated server there is nothing to choose, and **Can Choose Microphone** is false.
+- With local matchmaking and on a dedicated server there is nothing to choose, and **Can Choose Microphone** is false.
 
 **Input Level** and **Input Peak** are both 0 to 1, where 0 is -60 dB or less and 1 is the loudest sound that can be recorded. **Input Level** is the average, so it follows how loud the voice is. **Input Peak** is the loudest moment, so a short sound such as a knock shows there and hardly in the level. Draw the level as the bar and the peak as a line above it. A peak at 1 means that the microphone is too loud, and the voice may sound broken. Both fall evenly when it is quiet. Both are 0 again when the microphone test has ended, and when the microphone turns off after the player has talked.
 
-To mute a player from a scoreboard, use **Set Player Voice Muted by Player State**, **Is Player Voice Muted by Player State** and **Is Player Talking by Player State**.
+To mute a player from a scoreboard, use **Set Player Voice Muted by Player State**, **Is Player Voice Muted by Player State** and **Is Player Talking by Player State**. The finished [match player list](match-players-and-chat.md) has a button for it, and shows who talks.
 
 ## 5. The component, for your own rules
 
@@ -196,6 +212,8 @@ Can Hear (Speaker, Channel)
                     True   > Return   true
                     False  > Return   Parent: Can Hear (Speaker, Channel)
 ```
+
+![Blueprint graph: The component, for your own rules, Can Hear (Speaker, Channel)](images/bp-myvoicerules.png)
 
 - Call the parent function if you want to keep the rules for team and distance.
 - The server asks again at least five times a second. Call **Refresh Rules** when a change must work at once. **Set Team** does it by itself.
@@ -228,6 +246,8 @@ On Check State Changed (Mute)
   > Set Muted                  Is Checked
 ```
 
+![Blueprint graph: Your own player row, On Player Changed (New Player)](images/bp-voice-row.png)
+
 3. Choose the class in **Player Entry Widget Class** on **SteamCore Voice Settings**.
 
 - **On Player Changed** also runs when the player starts or stops talking. For a level meter, read **Get Voice Level** when you draw it.
@@ -255,6 +275,12 @@ On Talking Changed (Player, Is Talking, Channel)
   > update the row of Player
 ```
 
+![Blueprint graph: Voice chat that is completely yours, Event Construct, part 1 of 3](images/bp-voice-own-1.png)
+
+![Blueprint graph: Voice chat that is completely yours, Event Construct, part 2 of 3](images/bp-voice-own-2.png)
+
+![Blueprint graph: Voice chat that is completely yours, Event Construct, part 3 of 3](images/bp-voice-own-3.png)
+
 | You want to | Use |
 |---|---|
 | Know why voice does not work | **Get Voice Status**: State, Problem and a Message for the player |
@@ -266,17 +292,19 @@ On Talking Changed (Player, Is Talking, Channel)
 | Let the player turn everything off | **Set Voice Enabled** |
 | Send the voice through your own sound mix | **Set Voice Sound Class** |
 | Use a lobby that is not the latest one | **Set Voice Lobby** |
+| Talk with the party and not with the lobby of the match | **Use Party Voice** on the **SteamCore Player Party** subsystem |
 
 - Mute and volume belong to the Steam ID. They still apply when the player leaves and comes back, and the next time the game starts.
 - Mute works only for the player who mutes. The others still hear that player.
 - **Set Player Voice Muted By Game** is for your own rules, for example in a cutscene. It is not saved, and it does not change what the player has chosen. A player is heard only when neither of them mutes. It ends when another player signs in, when the online session ends, or when you turn it off.
-- **Sending** in the status is true only while voice really leaves the computer.
-- The player's choices are saved in the game's own user settings file on that computer. They are not saved in local matchmaking.
-- Lobby voice finds the lobby by itself, also a lobby that you made with **Create Lobby** or **Join Lobby**. Those nodes have the output **Async Action**. Save it in a variable and call **Cancel** if the player changes their mind.
+- **Sending** in the status is true while the player talks in an open channel. It is true also when nobody else is there to listen. Then no voice leaves the computer.
+- The player's choices are saved in the game's own user settings file on that computer.
+- Lobby voice finds the lobby by itself, also a lobby that you made with **Create Lobby** or **Join Lobby**. Those nodes have the output **Async Action**. Save it in a variable and call **Cancel** if the player changes their mind. The node ends at once. If Steam still lets the player into the lobby later, SteamCore leaves that lobby. The same happens when the node's time limit runs out.
+- Voice uses one lobby at a time. When it moves to another lobby, the players in the old lobby see that you no longer use voice chat there.
 
 ### Test with your own sound
 
-In local matchmaking, call **Set Voice Source** with **Game Data**, then **Start Talking**, and send sound with **Submit Voice Samples**. The samples are 16-bit mono, two bytes for each sample with the low byte first. Samples that you send while the player does not talk are thrown away.
+To send sound that your game makes, call **Set Voice Source** with **Game Data**, then **Start Talking**, and send sound with **Submit Voice Samples**. The samples are 16-bit mono, two bytes for each sample with the low byte first. Samples that you send while the player does not talk are thrown away.
 
 ## 8. In C++
 
@@ -330,14 +358,13 @@ If your code uses Unreal's `IOnlineVoice`, it controls this voice chat too. **St
 |---|---|---|
 | Enable Voice Chat | Off | Turns on the whole feature |
 | Add Voice to Players | On | The server gives every player controller a component |
-| Default Match Channel | Match | What **Automatic** means in a match |
+| Default Match Channel | Match | What **Automatic** means in a match. The channel must be open. If it is closed, the log gives a warning when the game starts, and **Start Talking** with **Automatic** does not work in a match |
 | Match Channel, Team Channel, Proximity Channel | On | Closes a channel for the whole game |
 | Proximity Range | 2500 cm | Beyond this distance nothing is sent or heard |
 | Full Volume Distance | 300 cm | Full volume up to this distance |
 | Lobby Voice During Match | Off | Keeps the lobby channel open next to the match |
 | Max Players In Lobby Voice | 16 | Lobby voice stops when more players than this use it in one lobby |
 | Activation Threshold | 0.35 | The first value for an open microphone. The player can change it |
-| Test Tone In Local Matchmaking | On | Sends a tone in the editor. Turn it off to send your own sound |
 | Lobby Message Channel | 3303 | The channel number in Steam Networking Messages. Change it if your game uses the same number |
 | Playback Buffer | 100 ms | Higher gives steadier sound and a longer delay |
 | Playback Sample Rate | 0 | 0 uses the rate that Steam prefers |
@@ -349,7 +376,7 @@ They are saved in `Config/DefaultEngine.ini`, in the section `[SteamCore3]`.
 
 Voice has no page of its own in Steamworks. You need the same as for multiplayer: your own App ID, and accounts that can start the game. The friends list, blocked players and the voice settings are the player's own in Steam.
 
-Before release, test the packaged game with two Steam accounts on two computers, each with a microphone. Local matchmaking shows that your buttons, channels and rules work. It does not test the microphone, Steam's voice compression or the network.
+Before release, test the packaged game with two Steam accounts on two computers, each with a microphone.
 
 ## 11. When something does not work
 
@@ -359,7 +386,7 @@ Show **Message** from **Get Voice Status** to the player. Look for `LogSteamCore
 |---|---|
 | Turned Off for Project | Turn on **Enable Voice Chat** in the project settings and start the game again |
 | Turned Off | The player has turned off voice chat. Call **Set Voice Enabled** or use the voice settings |
-| Steam Unavailable | Check that Steam is running and signed in. The message gives the exact reason |
+| Steam Unavailable | Check that Steam is running and signed in. The message gives the exact reason. With **Enable Local Matchmaking in PIE** on there is no Steam: turn it off, start Steam and press Play again |
 | Used by Other Window | Only one window of the game can use Steam's microphone. Stop talking in the other one |
 | No Lobby or Match | Join a lobby or a match first |
 | Channel Closed | The channel is off in the project settings or for this player, or the lobby channel pauses during the match |
@@ -394,7 +421,7 @@ Show **Message** from **Get Voice Status** to the player. Look for `LogSteamCore
 - A game has one microphone at a time. Split-screen players on one computer share the voice of the first player.
 - Only Windows lets the player choose a microphone in the game. Windows gives at most 31 characters of its name, so a long name is cut off. Recording from a chosen microphone has not been tested with a real device yet.
 - There is a short gap when the map changes and when the voice moves from the lobby to the match.
-- Steam's voice compression works on Windows with the Steam client running. A dedicated server passes the voice on without unpacking it and needs no sound. The server build has not been tested yet.
+- Steam's voice compression works on Windows with the Steam client running. A dedicated server passes the voice on without unpacking it and needs no sound. This has been tested on real Steam with a real dedicated server and two players, in a Development build.
 - SteamCore does not filter or record what the players say. The player has mute, and Steam has its own functions for blocking and reporting.
 
 ## 13. Leave the feature out

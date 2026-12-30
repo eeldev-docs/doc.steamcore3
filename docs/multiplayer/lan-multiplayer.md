@@ -16,7 +16,7 @@ Let players on the same local network find each other and play together without 
 | C++ | `IOnlineSession` with `bIsLANMatch` and `bIsLanQuery` | 5 |
 | A dedicated server on the local network | `-SteamCoreLan` | 6 |
 
-This version is built in Unreal Engine 5.9. It has automatic tests with a made-up network, and it has been run as separate processes on one computer, with a player who hosts and with the editor started as a dedicated server. Matches where a player hosts, open and with a password, have also been run between two real computers on one network. **A dedicated server has not been run between two computers yet**, so test it well before you release.
+This version is built in Unreal Engine 5.9. It has automatic tests with a made-up network, and it has been run as separate processes on one computer, with a player who hosts and with the editor started as a dedicated server. Matches where a player hosts, open and with a password, have also been run between two real computers on one network, and so has a dedicated server.
 
 You need the **SteamCore 3** plugin with **DefaultPlatformService** set to `SteamCore3`. [SteamCore 3 Project Setup](../getting-started/project-setup.md) sets it up.
 
@@ -31,7 +31,9 @@ You need the **SteamCore 3** plugin with **DefaultPlatformService** set to `Stea
 | Found through | Lobbies, or Steam's list of servers | A question on the local network |
 | Travels through | The net driver of your project, usually Steam's network | Unreal's IP net driver, always |
 | Who a player is | Proved by Steam | A made-up ID that **nobody has checked** |
-| Invitations, presence, friends, voice, lobby page | Yes | No |
+| Invitations, presence, friends, voice, lobby page, [parties](parties.md) | Yes | No |
+| [Player list and chat in the match](match-players-and-chat.md) | Yes | Yes, without pictures, profiles and Steam's text filter |
+| [Player choices](player-choices-and-map-vote.md) | In the lobby | With **Set Login Choice**. They are not restored for a player who comes back |
 
 A game instance is in a Steam session or in a LAN session, never in both. SteamCore never moves a player from one to the other by itself. If one does not work, you get the reason and decide what to do.
 
@@ -47,7 +49,7 @@ A host who wants to choose who comes in can use a password. It works on LAN with
 
 | Where | What works |
 |---|---|
-| Play In Editor, with **Enable Local Matchmaking in PIE** on or off | Hosting, searching and joining between the windows |
+| Play In Editor, with **Enable Local Matchmaking in PIE** on or off | Hosting, searching and joining between the windows. With the setting on, the games stay inside the editor and are not seen on the network, see [Local matchmaking](../getting-started/local-matchmaking.md) |
 | Several games on one computer | Everything. Each host takes its own ports |
 | Two computers | Everything, when the firewall lets the game through. See section 7 |
 
@@ -98,6 +100,10 @@ On Error (Error, Message)
   > show Message
 ```
 
+![Blueprint graph: Your own menu, Host button, part 1 of 2](images/bp-lan-menu-1.png)
+
+![Blueprint graph: Your own menu, Host button, part 2 of 2](images/bp-lan-menu-2.png)
+
 These are the same nodes and events as for Steam. Only **LAN** and **Find LAN Games** are new.
 
 | Node | Use it for |
@@ -136,9 +142,12 @@ Join button
   > Join Session               Search Result: the one the player chose
 ```
 
+![Blueprint graph: Unreal's session nodes, Event BeginPlay (the player controller of your menu map)](images/bp-lan-sessions.png)
+
 - **LAN Identity At Start** in the project settings does the same for the whole game, when Steam does not run.
 - While Steam runs, **Use LAN Identity** makes `GetUniquePlayerId` give the LAN ID until you call it with **Use** off. Turn it off before you use Steam sessions again.
 - The nodes in section 3 do not need it.
+- If the player chooses Host while a join still waits, end the join first. See **Host while the game connects** in [Blueprint Nodes and Helpers](../developer-tools/blueprint-nodes-and-helpers.md#4-sessions-with-your-own-values).
 
 ## 5. C++
 
@@ -175,11 +184,22 @@ void UMyGameInstance::OnCreateSessionComplete(FName SessionName, bool bSucceeded
 
 void UMyGameInstance::Find()
 {
+	const IOnlineSessionPtr Sessions = Online::GetSessionInterface(GetWorld());
+	Sessions->ClearOnFindSessionsCompleteDelegates(this);
+	Sessions->AddOnFindSessionsCompleteDelegate_Handle(FOnFindSessionsCompleteDelegate::CreateUObject(this, &UMyGameInstance::OnFindSessionsComplete));
 	Search = MakeShared<FOnlineSessionSearch>();
 	Search->bIsLanQuery = true;
 	Search->MaxSearchResults = 50;
 	Search->QuerySettings.Set(FName(TEXT("Mode")), FString(TEXT("Duel")), EOnlineComparisonOp::Equals);
-	Online::GetSessionInterface(GetWorld())->FindSessions(0, Search.ToSharedRef());
+	Sessions->FindSessions(0, Search.ToSharedRef());
+}
+
+void UMyGameInstance::OnFindSessionsComplete(bool bSucceeded)
+{
+	if (bSucceeded && Search.IsValid() && Search->SearchResults.Num() > 0)
+	{
+		Join(Search->SearchResults[0]);
+	}
 }
 
 void UMyGameInstance::Join(const FOnlineSessionSearchResult& Result)
@@ -201,7 +221,15 @@ void UMyGameInstance::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCom
 }
 ```
 
-`Search` is a `TSharedPtr<FOnlineSessionSearch>` in your class. When `OnFindSessionsComplete` comes, `Search->SearchResults` has the games. Without Steam, call `USteamCoreLanLibrary::UseLanIdentity(this, true)` first, as in section 4.
+`Search` is a `TSharedPtr<FOnlineSessionSearch>` in your class. When `OnFindSessionsComplete` comes, `Search->SearchResults` has the games. This example joins the first one. Show them in a list instead, and call `Join` with the one that the player chose.
+
+The calls above take the number of the local player, 0, and work without Steam as they are. For calls that take a player's ID, call `USteamCoreLanLibrary::UseLanIdentity(this, true)` first, as in section 4.
+
+Which of Unreal's session settings do what on Steam is in [Steam Online Subsystem](../developer-tools/online-subsystem.md#session-settings-on-steam). The calls and the delegates are used on the game thread.
+
+Call `DestroySession(NAME_GameSession)` when the player leaves, and also when the connection to the host is lost. `GEngine->OnNetworkFailure()` and `GEngine->OnTravelFailure()` tell you about that. Until the old session is destroyed, a new one with the same name is refused.
+
+`USteamCoreMultiplayerSubsystem` does all of this for you. See the C++ example in [SteamCore Multiplayer UI](multiplayer-menu.md), section 7. It uses `HostMatch true` and `FindMatches true` for the local network.
 
 **Create the session before the map opens.** SteamCore then opens the map with the IP net driver. A map that already listens through Steam cannot be used, and `CreateSession` says so.
 
@@ -225,10 +253,12 @@ void UMyGameInstance::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCom
 | `GreaterThan`, `GreaterThanEquals`, `LessThan`, `LessThanEquals` | Numbers. Text is compared in alphabetical order |
 | `Near` | Numbers. It sorts the results and hides nothing |
 
+**Find Sessions With Filters** can use the same comparisons, also **Near**.
+
 - `SEARCH_DEDICATED_ONLY`, `SEARCH_EMPTY_SERVERS_ONLY`, `SEARCH_NONEMPTY_SERVERS_ONLY`, `SEARCH_MINSLOTSAVAILABLE`, `SEARCH_USER` and `SEARCH_EXCLUDE_UNIQUEIDS` work.
 - `SEARCH_SECURE_SERVERS_ONLY` is refused, because a LAN session has no Valve Anti-Cheat.
 - `SEARCH_STEAMCORE_LAN_ADDRESS` (`SC3_LANADDRESS`) asks one address instead of the whole network.
-- `TimeoutInSeconds` is not used on LAN. **Search Time** in the project settings decides.
+- **Search Time** in the project settings decides how long a search waits. `TimeoutInSeconds` can make a search shorter, but not longer. 0 uses **Search Time**.
 
 ### Matchmaking and ping
 
@@ -241,13 +271,13 @@ void UMyGameInstance::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCom
 MyGameServer.exe Arena -log -SteamCoreLan -Port=7777
 ```
 
-With `-SteamCoreLan` the server listens with the IP net driver and does not start a Steam game server, also when **Start Game Server Automatically** is on. One server process uses either LAN or Steam.
+With `-SteamCoreLan` the server listens with the IP net driver and does not start a Steam game server, also when **Start Game Server Automatically** or **Wait For Game Server** is on. **Start Server** is refused, and its **Problem** says why. One server process uses either LAN or Steam.
 
 Create the session in `RegisterServer` as in [Dedicated Servers](dedicated-servers.md), section 8, with `bIsLANMatch` on. No player is needed. Players find the server with an ordinary LAN search.
 
 ## 7. Two computers
 
-Both computers need the same version of the game. Then check this:
+Both computers need the same version of the game, with the same build number and the same **Project Version**. [Versions and Compatibility](../getting-started/versions-and-compatibility.md), section 5, explains both. Then check this:
 
 | Check | Why |
 |---|---|
@@ -267,7 +297,7 @@ If the search finds nothing but the network works, try the host's IP address in 
 
 ### A VPN
 
-SteamCore talks only to local addresses: `10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x` and `169.254.x.x`. Some VPN programs use others. Add their network under **Allowed Networks**, for example `25.0.0.0/8`.
+SteamCore talks only to local addresses: `127.0.0.1` for the same computer, `10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x` and `169.254.x.x`. Some VPN programs use others. Add their network under **Allowed Networks**, for example `25.0.0.0/8`.
 
 ## 8. Settings
 
@@ -283,7 +313,16 @@ SteamCore talks only to local addresses: `10.x.x.x`, `172.16.x.x` to `172.31.x.x
 | **Game Name** | Only games with the same name and App ID find each other. Empty uses the project's name |
 | **Allowed Networks** | See section 7 |
 
-Games find each other only when the App ID, the game name and the build are the same. Two versions of your game never see each other. Unreal decides the build ID. You can set your own with `bUseBuildIdOverride` and `BuildIdOverride` under `[OnlineSubsystem]` in `DefaultEngine.ini`.
+Games find each other only when the App ID, the game name and the **build number** are the same.
+
+**The build number is not the version of your game.** It comes from the engine, so two versions of your game that are made with the same engine have the same build number, and see each other in a search. Two things keep them apart:
+
+| Value | What it does on LAN |
+|---|---|
+| `BuildIdOverride` with `bUseBuildIdOverride=True`, under `[OnlineSubsystem]` in `DefaultEngine.ini` | Your own build number. Games with different numbers do not find each other, and cannot join an old search result |
+| **Project Version**, under **Project Settings > Project > Description** | Unreal compares it when a player connects. Games with different versions still find each other, but the player is not let in |
+
+Raise both when a new version must not meet the old one. [Versions and Compatibility](../getting-started/versions-and-compatibility.md), section 5, has the steps.
 
 ## 9. The net driver
 
@@ -291,6 +330,14 @@ A LAN session chooses its own net driver when its map opens. Your `GameNetDriver
 
 - Map changes with **Open Level** and `ServerTravel` keep the choice, also seamless travel.
 - If your `GameNetDriver` is an IP driver, or has one as `DriverClassNameFallback`, that class is used. Otherwise Unreal's `IpNetDriver` is.
+- A class that inherits from `IpNetDriver` is an IP driver, whatever its name is. SteamCore's driver and Epic's Steam and EOS drivers are not. The log says when a LAN session uses another class than your `GameNetDriver`.
+- If your own class inherits from `IpNetDriver` but does not connect over IP, add it to `Config/DefaultEngine.ini`:
+
+  ```ini
+  [SteamCore3]
+  +NotIpNetDrivers=/Script/MyGame.MyRelayNetDriver
+  ```
+
 - To use your own IP driver, add a definition with the name `SteamCoreLanNetDriver`. A Steam driver there is refused.
 - Do not call `UWorld::Listen` yourself. It goes around the choice.
 
@@ -335,7 +382,8 @@ Search for `LogOnlineSession` and `LogSteamCoreMultiplayer` in the log, and open
 
 | Problem | Do this |
 |---|---|
-| No games are found | Go through section 7. Then try **Host Address** |
+| No games are found | Go through section 7. Then try **Host Address**. If `BuildIdOverride` or the engine is different, Diagnostics counts the answers `from another build of the game` |
+| Found, but the player reads *You and the host have different versions of the game.* | **Project Version** is different. Give both players the same version of the game |
 | Found on the same computer but not on another | The host's firewall, or the network is **Public** in Windows |
 | Found, but the player cannot connect | The game port is closed in the host's firewall |
 | LAN is turned off | Turn on **Enable LAN** |
@@ -343,6 +391,8 @@ Search for `LogOnlineSession` and `LogSteamCoreMultiplayer` in the log, and open
 | Every search port is busy | Raise **Number Of Search Ports**, or change **Search Port** |
 | A player is refused because the address is not local | Add the network under **Allowed Networks** |
 | The game is full, although a player just left | Unreal takes some seconds to notice a player who disappeared without leaving |
+| A player is refused with `incompatible_unique_net_id` | Set **DefaultPlatformService** to `SteamCore3` for the host and for every player. The log says it when the match is created or joined |
+| The host's computer got a new IP address during the match | The new address is used in searches after about 30 seconds. Search again |
 
 ## 14. Limits
 
@@ -351,6 +401,7 @@ Search for `LogOnlineSession` and `LogSteamCoreMultiplayer` in the log, and open
 - With Iris, your `IpNetDriver` settings are used for LAN too. An `ini` section for a driver definition with another name is not.
 - A search shows at most 256 games, and a game sends about 8 kilobytes of settings. The log says if something was left out.
 - No voice through Steam, no invitations and no lobby page.
+- No [party](parties.md). A party needs Steam, and it cannot host or join a LAN game together. The leader then reads *A party cannot play a LAN game together. Choose a game that uses Steam, or leave the party.* Leave the party, and let each player join the LAN game from the list.
 
 ## 15. Leave it out
 

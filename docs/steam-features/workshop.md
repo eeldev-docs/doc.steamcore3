@@ -48,6 +48,10 @@ When the player chooses an item
       On Failure > Print String             Info > Message
 ```
 
+![Blueprint graph: A minimal example, When the player opens your Workshop page, part 1 of 2](images/bp-shop-first-1.png)
+
+![Blueprint graph: A minimal example, When the player opens your Workshop page, part 2 of 2](images/bp-shop-first-2.png)
+
 Steam starts the download itself after a subscription. These nodes wait for Steam, so they can be placed in an event graph but not in a function.
 
 Opening a widget or starting a search never subscribes, downloads or publishes anything.
@@ -75,8 +79,8 @@ Event Construct
   > Set My Search                      the Search ID
 
 On Search Changed
-  > Search ID == My Search ?
-      true > Get Workshop Search Items   make one row for each item
+  > Get Workshop Search Items          Search ID: My Search
+  > For Each Loop                      make one row for each item
 
 When the player reaches the end of the list
   > Load More Workshop Items           Search ID: My Search
@@ -84,6 +88,12 @@ When the player reaches the end of the list
 Event Destruct
   > Close Workshop Search              Search ID: My Search
 ```
+
+The event also runs for your other open searches. Reading your own search again is cheap, because the items are already in the list.
+
+![Blueprint graph: Search and read, Event Construct, part 1 of 2](images/bp-shop-search-1.png)
+
+![Blueprint graph: Search and read, Event Construct, part 2 of 2](images/bp-shop-search-2.png)
 
 Several searches can be open at the same time, at most 32. An answer goes only to its own search. When you close a search, its late answer is thrown away.
 
@@ -144,6 +154,26 @@ Every node ends once. **Result** and **Message** say what happened. After **Time
 
 The queue is on the subsystem: **Get Workshop Downloads**, **Pause Workshop Downloads**, **Retry Workshop Download** and **Clear Finished Workshop Downloads**. A download that has not started after a minute ends as **Timed Out**, unless the downloads are paused.
 
+For example, the buttons of one item:
+
+```text
+On Clicked (UpButton)
+  > Vote for SteamCore Workshop Item       Item ID: from the item, Vote Up: on
+      On Failure > Print String            Info: Message
+
+On Clicked (FavoriteButton)
+  > Set SteamCore Workshop Favorite        Item ID: from the item, Favorite: on
+      On Failure > Print String            Info: Message
+
+On Clicked (DisableButton)
+  > Set Workshop Item Enabled              Target: Get SteamCoreWorkshopSubsystem
+                                           Item ID: from the item, Enabled: off
+```
+
+![Blueprint graph: On Clicked (UpButton), part 1 of 2](images/bp-more-vote-1.png)
+
+![Blueprint graph: On Clicked (UpButton), part 2 of 2](images/bp-more-vote-2.png)
+
 ## 5. Use the content in the game
 
 **SteamCore never opens, mounts or runs downloaded files.** It gives you the folder. What your game does with it is your responsibility, because every player can publish.
@@ -153,6 +183,8 @@ The queue is on the subsystem: **Get Workshop Downloads**, **Pause Workshop Down
 > For Each Loop
     > Installed Folder               read your own files here
 ```
+
+![Blueprint graph: Use the content in the game, Get Installed Workshop Items Only Ready to Play: on](images/bp-shop-installed.png)
 
 Check this before you use a file:
 
@@ -216,6 +248,10 @@ When the player presses "Publish now"
       On Failure  > Print String       Status > Message
 ```
 
+![Blueprint graph: Publish, When the player presses "Check files", part 1 of 2](images/bp-shop-publish-1.png)
+
+![Blueprint graph: Publish, When the player presses "Check files", part 2 of 2](images/bp-shop-publish-2.png)
+
 The **SteamCore Workshop Uploader** does all of this. It starts on **Back**, not on **Publish now**, so a quick double press publishes nothing.
 
 What happens after the confirmation:
@@ -230,6 +266,21 @@ A plan is valid for 30 minutes. One player can publish one item at a time.
 ### Update an item
 
 Set **Item ID** in the request. Only what you give is changed. An empty **Title** keeps the title, and an empty **Content Folder** keeps the files. For the description, tags, visibility and metadata, turn on **Change Description**, **Change Tags**, **Change Visibility** or **Change Metadata**. The player can update only own items of this game.
+
+In **SteamCore Workshop Uploader**, the tags that the item already has are chosen from the start. The tags are only sent when the player changes them, and the form then says which tags are replaced. The player can also remove all tags. A tag that is not in your list is shown too, so that it is not lost by mistake.
+
+```text
+When the player checks an update
+  > Prepare SteamCore Workshop Item     Request: Make SteamCoreWorkshopPublishRequest
+                                          Item ID: the item
+                                          Description: Now with a second floor
+                                          Change Description: on
+                                          Change Note: Version 2
+      On Success > Set Plan ID          then publish it as above
+      On Failure > Print String         Plan: Problem
+```
+
+![Blueprint graph: When the player checks an update](images/bp-more-update.png)
 
 ### When something goes wrong
 
@@ -280,7 +331,7 @@ The function can only refuse. It cannot allow something that SteamCore refuses. 
 | **SteamCore Workshop Download Queue** | What is downloaded, with **Pause all**, **Try again** and **Download first** |
 | **SteamCore Workshop Uploader** | The form, the plan, the progress and the ending |
 
-Everything works with mouse, keyboard and gamepad. A widget that is closed while Steam works does not stop the work. When it is opened again, it shows where the work is.
+Everything works with mouse, keyboard and gamepad. A widget that is closed while Steam works does not stop the work. When it is opened again, it shows where the work is. A long description can be read to the end with the arrows, **Page Up**, **Page Down**, **Home**, **End**, the D-pad or the right stick.
 
 **In the options of the browser:** **Lists** and **Sorts** are the buttons that are shown. **Tags** are the filters that the player can turn on. **Required Tags** and **Excluded Tags** are always used, and the player does not see them. Under **Details** you can hide each action, for example **Allow Vote**.
 
@@ -365,7 +416,7 @@ A [dedicated server](../multiplayer/dedicated-servers.md) can search and downloa
 
 ## 11. In the editor
 
-The Steam Workshop is not simulated. With **Enable Local Matchmaking in PIE** on, the local test players get the state **Not Supported Locally**, and the widgets say so. Nothing is sent to Steam.
+The Steam Workshop needs real Steam. With **Enable Local Matchmaking in PIE** on, the state is **Unavailable**, and the widgets say why. Nothing is sent to Steam.
 
 ### Your own source
 
@@ -434,6 +485,7 @@ The nodes under **SteamCore > UGC** are the functions of ISteamUGC, one to one. 
 - The nodes do not check your files. The rules in section 7 are only for the subsystem and the uploader.
 - Read items only after **Send Query UGCRequest** has succeeded, with an index from 0 to **Num Results Returned** minus 1. **Total Matching Results** is the number on all pages, not on this one. SteamCore refuses an index outside the result with a message, and nothing is sent to Steam.
 - **Get Num Supported Game Versions** and **Get Supported Game Version Data** only work for a query that was sent with SteamCore and has succeeded. Code that sends the query directly with the Steamworks SDK must read these two values with the SDK too.
+- **Get App Dependencies** gives at most 32 apps. Compare the number of **App IDs** with **Total Num App Dependencies** to see if some are missing.
 - Do not publish with the subsystem and the direct nodes at the same time.
 
 ### If you come from SteamCore PRO
