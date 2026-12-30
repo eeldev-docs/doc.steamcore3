@@ -1,0 +1,219 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name="ev_PlayerOpensBag"
+   CustomFunctionName="PlayerOpensBag"
+   NodeGuid=AFCCA2E07D4CBFC5753555D9D616BB4A
+   CustomProperties Pin (PinId=C133AA143869A79BCF0EBA8A1965859D,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=A65C8BDBB65EE704B0662B52F28D6150,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n2 CC82018145079956F509EE7777FDBCD5,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_AsyncAction Name="n2"
+   ProxyFactoryFunctionName="RefreshSteamCoreInventory"
+   ProxyFactoryClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventoryRequestAction'"
+   ProxyClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventoryRequestAction'"
+   NodePosX=224
+   NodePosY=15
+   NodeGuid=6A14D7C7421586344EC61A1F8EDDE43A
+   CustomProperties Pin (PinId=CC82018145079956F509EE7777FDBCD5,PinName="execute",PinType.PinCategory="exec",LinkedTo=(ev_PlayerOpensBag A65C8BDBB65EE704B0662B52F28D6150,),)
+   CustomProperties Pin (PinId=5D8AACFFC7FEB37BC2E0BA81E2F7473E,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=710E5414E4D2D9E813AF6DD044B8FB55,PinName="AsyncTaskProxy",PinFriendlyName="AsyncAction",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventoryRequestAction'",)
+   CustomProperties Pin (PinId=E7D7AE59BFA6551B34B558E773E68BFD,PinName="OnSuccess",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreInventoryRequestAction:OnSuccess", "On Success"),Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n4 FA5917F49E04D555F3A1CD85186014FE,),)
+   CustomProperties Pin (PinId=1C8F416614A1C18486D3593411A61DCD,PinName="OnFailure",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreInventoryRequestAction:OnFailure", "On Failure"),Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_0 719E821110A7E16B3886499DA53D0B65,),)
+   CustomProperties Pin (PinId=1C294A72E205E6D961EECFC6A5010957,PinName="Info",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryActionInfo'",PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n11 7FBFF6840ACC53B51B085CA1A4EFD7FD,),)
+   CustomProperties Pin (PinId=4B3750386FBD1A18E0AB103CDA4958E5,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n3"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'"
+   NodePosX=528
+   NodePosY=138
+   NodeGuid=1D38EB2BE3311CB29802CA8FFB83A107
+   CustomProperties Pin (PinId=7410A6068203292B7651FBFD63998C5A,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",LinkedTo=(n4 48DD866D5956D12EA0EC9B2A1A2ED074,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n4"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",MemberName="GetItems")
+   NodePosX=768
+   NodePosY=62
+   NodeGuid=77181B90822CEDA07A7983DF332D3B2B
+   CustomProperties Pin (PinId=FA5917F49E04D555F3A1CD85186014FE,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n2 E7D7AE59BFA6551B34B558E773E68BFD,),)
+   CustomProperties Pin (PinId=2BAB1A103CA8284352DEA6197EA729E2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n5 945360E0C7A0CECD610C9021860A3CFD,),)
+   CustomProperties Pin (PinId=48DD866D5956D12EA0EC9B2A1A2ED074,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",LinkedTo=(n3 7410A6068203292B7651FBFD63998C5A,),)
+   CustomProperties Pin (PinId=FE883AB392FB8BE7044D5E66BADD0778,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'",PinType.ContainerType=Array,LinkedTo=(n5 57C54F41CD3916DF297D3E7142E09881,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MacroInstance Name="n5"
+   MacroGraphReference=(MacroGraph="/Script/Engine.EdGraph'/Engine/EditorBlueprintResources/StandardMacros.StandardMacros:ForEachLoop'",GraphBlueprint="/Script/Engine.Blueprint'/Engine/EditorBlueprintResources/StandardMacros.StandardMacros'",GraphGuid=AF659ACF9767E6D2C3EDB3A549E0EE52)
+   NodePosX=1120
+   NodePosY=77
+   NodeGuid=8017DA77CAD7B3549BE873888E6D7773
+   CustomProperties Pin (PinId=945360E0C7A0CECD610C9021860A3CFD,PinName="Exec",PinType.PinCategory="exec",LinkedTo=(n4 2BAB1A103CA8284352DEA6197EA729E2,),)
+   CustomProperties Pin (PinId=57C54F41CD3916DF297D3E7142E09881,PinName="Array",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'",PinType.ContainerType=Array,LinkedTo=(n4 FE883AB392FB8BE7044D5E66BADD0778,),)
+   CustomProperties Pin (PinId=78FE2A15B75B0471F45627FD37CAFE4F,PinName="LoopBody",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_1 44E5ED688FF01B9B9EED4983AE705888,),)
+   CustomProperties Pin (PinId=643978E4F7CEC681DB442380CD55475E,PinName="Array Element",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'",LinkedTo=(n7 8D4696D71EF8B2F825AB9B2BFB83CD78,),)
+   CustomProperties Pin (PinId=4A2BFD71BC16C8A41570F0A614BFA31A,PinName="Array Index",Direction="EGPD_Output",PinType.PinCategory="int",)
+   CustomProperties Pin (PinId=2CC7A53E69BC92B720E359594BB84807,PinName="Completed",Direction="EGPD_Output",PinType.PinCategory="exec",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n6"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'"
+   NodePosX=144
+   NodePosY=408
+   NodeGuid=79A8C6A58E30A2615E286687AD1EF8C4
+   CustomProperties Pin (PinId=52CC1194258CF726BEB137B975361770,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",LinkedTo=(n8 073C54B5BF6CBA2DC79762FDD9A29A3C,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_BreakStruct Name="n7"
+   bMadeAfterOverridePinRemoval=True
+   ShowPinForProperties(0)=(PropertyName="ItemID",PropertyFriendlyName="Item ID",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(1)=(PropertyName="Definition",PropertyFriendlyName="Definition",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(2)=(PropertyName="Quantity",PropertyFriendlyName="Quantity",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(3)=(PropertyName="bNoTrade",PropertyFriendlyName="No Trade",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(4)=(PropertyName="bRemoved",PropertyFriendlyName="Removed",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(5)=(PropertyName="bConsumed",PropertyFriendlyName="Consumed",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(6)=(PropertyName="Flags",PropertyFriendlyName="Flags",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(7)=(PropertyName="Properties",PropertyFriendlyName="Properties",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'"
+   NodePosX=64
+   NodePosY=526
+   AdvancedPinDisplay=Hidden
+   NodeGuid=3CFEA1970C7F90EF4F14FD7834F7F430
+   CustomProperties Pin (PinId=8D4696D71EF8B2F825AB9B2BFB83CD78,PinName="SteamCoreInventoryItem",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'",PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n5 643978E4F7CEC681DB442380CD55475E,),)
+   CustomProperties Pin (PinId=327DACB6C6DD3C8D3CDE9F6C53E1930B,PinName="ItemID",PinFriendlyName=INVTEXT("Item ID"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemInstanceID'",)
+   CustomProperties Pin (PinId=6F59D7F6A72DD7B31B977C7F97783DB0,PinName="Definition",PinFriendlyName=INVTEXT("Definition"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDef'",LinkedTo=(n8 7BA272A5F48AEDDE597F87E998A45DC8,),)
+   CustomProperties Pin (PinId=D25D2F9605E4F79F2F39A0834604B715,PinName="Quantity",PinFriendlyName=INVTEXT("Quantity"),Direction="EGPD_Output",PinType.PinCategory="int",bAdvancedView=True,)
+   CustomProperties Pin (PinId=222D92D1FB60A22635C741F7B08171A8,PinName="bNoTrade",PinFriendlyName=INVTEXT("No Trade"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=0FABF29F8D846190B845E6721C01FC9D,PinName="bRemoved",PinFriendlyName=INVTEXT("Removed"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=0F0D0AB23F5B38F17BBE365ED90C0E50,PinName="bConsumed",PinFriendlyName=INVTEXT("Consumed"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=62D3A8DA49CC078AF66AFCAE41B49A8D,PinName="Flags",PinFriendlyName=INVTEXT("Flags"),Direction="EGPD_Output",PinType.PinCategory="int",bAdvancedView=True,)
+   CustomProperties Pin (PinId=AA0A051A503ED76BFFB9EDD5CE1EF15D,PinName="Properties",PinFriendlyName=INVTEXT("Properties"),Direction="EGPD_Output",PinType.PinCategory="string",PinType.PinValueType=(TerminalCategory="string"),PinType.ContainerType=Map,bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n8"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",MemberName="GetItemDefinition")
+   NodePosX=384
+   NodePosY=332
+   NodeGuid=E2F49CDDA5A321FCDBC15C49726AF52A
+   CustomProperties Pin (PinId=F7CCFE10FF59838C8F47B4BF69969D36,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_2 70707F048BE93E105CAAE01D982314B6,),)
+   CustomProperties Pin (PinId=1C3D996DE5B653DB8B52A25787233541,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n10 C27DA4288E22B2B1E148299A420D70F3,),)
+   CustomProperties Pin (PinId=073C54B5BF6CBA2DC79762FDD9A29A3C,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreInventorySubsystem'",LinkedTo=(n6 52CC1194258CF726BEB137B975361770,),)
+   CustomProperties Pin (PinId=7BA272A5F48AEDDE597F87E998A45DC8,PinName="Definition",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDef'",PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n7 6F59D7F6A72DD7B31B977C7F97783DB0,),)
+   CustomProperties Pin (PinId=E398D3BADD9FA2015F919FC37A6E7F38,PinName="Info",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDefinition'",LinkedTo=(n9 77DEE8BFF5E3AFBB4385A359CC5AEDA8,),)
+   CustomProperties Pin (PinId=1D4E6D30F13DC4A2256794FAEDDA2666,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="bool",DefaultValue="false",AutogeneratedDefaultValue="false",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_BreakStruct Name="n9"
+   bMadeAfterOverridePinRemoval=True
+   ShowPinForProperties(0)=(PropertyName="Definition",PropertyFriendlyName="Definition",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(1)=(PropertyName="bKnown",PropertyFriendlyName="Known",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(2)=(PropertyName="Type",PropertyFriendlyName="Type",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(3)=(PropertyName="Name",PropertyFriendlyName="Name",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(4)=(PropertyName="Description",PropertyFriendlyName="Description",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(5)=(PropertyName="DisplayType",PropertyFriendlyName="Display Type",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(6)=(PropertyName="IconURL",PropertyFriendlyName="Icon URL",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(7)=(PropertyName="LargeIconURL",PropertyFriendlyName="Large Icon URL",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(8)=(PropertyName="bHasNameColor",PropertyFriendlyName="Has Name Color",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(9)=(PropertyName="NameColor",PropertyFriendlyName="Name Color",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(10)=(PropertyName="bHasBackgroundColor",PropertyFriendlyName="Has Background Color",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(11)=(PropertyName="BackgroundColor",PropertyFriendlyName="Background Color",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(12)=(PropertyName="bTradable",PropertyFriendlyName="Tradable",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(13)=(PropertyName="bMarketable",PropertyFriendlyName="Marketable",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(14)=(PropertyName="bHidden",PropertyFriendlyName="Hidden",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(15)=(PropertyName="Tags",PropertyFriendlyName="Tags",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(16)=(PropertyName="Recipes",PropertyFriendlyName="Recipes",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(17)=(PropertyName="Contents",PropertyFriendlyName="Contents",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDefinition'"
+   NodePosX=736
+   NodePosY=423
+   AdvancedPinDisplay=Hidden
+   NodeGuid=5DDB3FC382385B2843FD0311D11C735D
+   CustomProperties Pin (PinId=77DEE8BFF5E3AFBB4385A359CC5AEDA8,PinName="SteamCoreItemDefinition",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDefinition'",PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n8 E398D3BADD9FA2015F919FC37A6E7F38,),)
+   CustomProperties Pin (PinId=6859E9F269F6328E117D5BB5D6FB5F83,PinName="Definition",PinFriendlyName=INVTEXT("Definition"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemDef'",)
+   CustomProperties Pin (PinId=026F361148495A956CF30BD65F93A027,PinName="bKnown",PinFriendlyName=INVTEXT("Known"),Direction="EGPD_Output",PinType.PinCategory="bool",)
+   CustomProperties Pin (PinId=98A72D3CF01A83C8978B1D62DFF0B4B1,PinName="Type",PinFriendlyName=INVTEXT("Type"),Direction="EGPD_Output",PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCoreAPI.ESteamCoreItemType'",bAdvancedView=True,)
+   CustomProperties Pin (PinId=D9B49628C9A0B7D72BF5F27D700394E5,PinName="Name",PinFriendlyName=INVTEXT("Name"),Direction="EGPD_Output",PinType.PinCategory="string",LinkedTo=(n10 0EBE2E5E6ACDCBEA2B1B963AAD0E34AD,),bAdvancedView=True,)
+   CustomProperties Pin (PinId=FD60624715BC15EEAE07D05F6AB934CD,PinName="Description",PinFriendlyName=INVTEXT("Description"),Direction="EGPD_Output",PinType.PinCategory="string",bAdvancedView=True,)
+   CustomProperties Pin (PinId=1009FC315D20A35942D01D597A7CE97B,PinName="DisplayType",PinFriendlyName=INVTEXT("Display Type"),Direction="EGPD_Output",PinType.PinCategory="string",bAdvancedView=True,)
+   CustomProperties Pin (PinId=D863565FF8744F448A5FA7E7B9E19070,PinName="IconURL",PinFriendlyName=INVTEXT("Icon URL"),Direction="EGPD_Output",PinType.PinCategory="string",bAdvancedView=True,)
+   CustomProperties Pin (PinId=A7B35A25B1868003F5736A81526CFB77,PinName="LargeIconURL",PinFriendlyName=INVTEXT("Large Icon URL"),Direction="EGPD_Output",PinType.PinCategory="string",bAdvancedView=True,)
+   CustomProperties Pin (PinId=75F71B9B0FF767C9E04B34D6304880BB,PinName="bHasNameColor",PinFriendlyName=INVTEXT("Has Name Color"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=7F79A0714D28FDA637613F4626A6C6B5,PinName="NameColor",PinFriendlyName=INVTEXT("Name Color"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",bAdvancedView=True,)
+   CustomProperties Pin (PinId=0A3B2B6E6D6E814911A526DA9D1529DE,PinName="bHasBackgroundColor",PinFriendlyName=INVTEXT("Has Background Color"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=6B7CD2F7C6F70E2F023D6DD6CBFE08A9,PinName="BackgroundColor",PinFriendlyName=INVTEXT("Background Color"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",bAdvancedView=True,)
+   CustomProperties Pin (PinId=85C567E2CF8119A5F403C526B53BBA43,PinName="bTradable",PinFriendlyName=INVTEXT("Tradable"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=12E4FBF4A44C95B9020208EE645CD281,PinName="bMarketable",PinFriendlyName=INVTEXT("Marketable"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=CAF385504822658A47003BF4C8A4891E,PinName="bHidden",PinFriendlyName=INVTEXT("Hidden"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=763CE51CBB217E80EA535707D4B0A36D,PinName="Tags",PinFriendlyName=INVTEXT("Tags"),Direction="EGPD_Output",PinType.PinCategory="string",bAdvancedView=True,)
+   CustomProperties Pin (PinId=408FFE719FA9FFC960C40CABC9FCF9C8,PinName="Recipes",PinFriendlyName=INVTEXT("Recipes"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemRecipe'",PinType.ContainerType=Array,bAdvancedView=True,)
+   CustomProperties Pin (PinId=8231F459CDE2176D5212B536EC2E0D08,PinName="Contents",PinFriendlyName=INVTEXT("Contents"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreItemMaterial'",PinType.ContainerType=Array,bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n10"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=1056
+   NodePosY=347
+   AdvancedPinDisplay=Hidden
+   EnabledState=DevelopmentOnly
+   NodeGuid=0E2EB1F96C8CB930843E0699F16108E1
+   CustomProperties Pin (PinId=C27DA4288E22B2B1E148299A420D70F3,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n8 1C3D996DE5B653DB8B52A25787233541,),)
+   CustomProperties Pin (PinId=D41F421A8AC34F588D11362162BE8FE6,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=30E74B614AF90D87B836262CB25C9413,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",DefaultObject="/Script/Engine.Default__KismetSystemLibrary",bHidden=True,)
+   CustomProperties Pin (PinId=0B23ADCA85315FF5A17B47EF564DE96A,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=0EBE2E5E6ACDCBEA2B1B963AAD0E34AD,PinName="InString",PinType.PinCategory="string",DefaultValue="Hello",AutogeneratedDefaultValue="Hello",LinkedTo=(n9 D9B49628C9A0B7D72BF5F27D700394E5,),)
+   CustomProperties Pin (PinId=C951BC576F54CBC5BB47D5D214116775,PinName="bPrintToScreen",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=56F0140B711734226425B2F5046358E9,PinName="bPrintToLog",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=1496A347B5D5C190A3506A54D8213182,PinName="TextColor",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",DefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",AutogeneratedDefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",bAdvancedView=True,)
+   CustomProperties Pin (PinId=98829B2AFE2331F039C178131176547C,PinName="Duration",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="2.000000",AutogeneratedDefaultValue="2.000000",bAdvancedView=True,)
+   CustomProperties Pin (PinId=C40410061936F6FAB519097A57BA32A7,PinName="Key",PinType.PinCategory="name",PinType.bIsConst=True,DefaultValue="None",AutogeneratedDefaultValue="None",bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_BreakStruct Name="n11"
+   bMadeAfterOverridePinRemoval=True
+   ShowPinForProperties(0)=(PropertyName="Action",PropertyFriendlyName="Action",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(1)=(PropertyName="Result",PropertyFriendlyName="Result",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(2)=(PropertyName="ResultCode",PropertyFriendlyName="Result Code",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(3)=(PropertyName="Message",PropertyFriendlyName="Message",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(4)=(PropertyName="bNeedsRefresh",PropertyFriendlyName="Needs Refresh",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(5)=(PropertyName="ChangedItems",PropertyFriendlyName="Changed Items",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(6)=(PropertyName="Time",PropertyFriendlyName="Time",CategoryName="SteamCore 3|Inventory",bShowPin=True,bCanToggleVisibility=True)
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryActionInfo'"
+   NodePosX=528
+   NodePosY=771
+   AdvancedPinDisplay=Hidden
+   NodeGuid=E293F651F4DD9F4868DE00AE8CD98E3B
+   CustomProperties Pin (PinId=7FBFF6840ACC53B51B085CA1A4EFD7FD,PinName="SteamCoreInventoryActionInfo",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryActionInfo'",PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n2 1C294A72E205E6D961EECFC6A5010957,),)
+   CustomProperties Pin (PinId=4E50BF28FF12577C07394CC21F51780B,PinName="Action",PinFriendlyName=INVTEXT("Action"),Direction="EGPD_Output",PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCoreAPI.ESteamCoreInventoryAction'",)
+   CustomProperties Pin (PinId=3D052446456857883D2493C266EC190C,PinName="Result",PinFriendlyName=INVTEXT("Result"),Direction="EGPD_Output",PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCoreAPI.ESteamCoreInventoryActionResult'",)
+   CustomProperties Pin (PinId=DFE7784781EAA17AE4D1311F57F1E346,PinName="ResultCode",PinFriendlyName=INVTEXT("Result Code"),Direction="EGPD_Output",PinType.PinCategory="int",bAdvancedView=True,)
+   CustomProperties Pin (PinId=916B6206E3FDC9C9033011141FACEFC7,PinName="Message",PinFriendlyName=INVTEXT("Message"),Direction="EGPD_Output",PinType.PinCategory="string",LinkedTo=(n12 C39D83119B4837CA078FC235F8AD626B,),bAdvancedView=True,)
+   CustomProperties Pin (PinId=9E12EFA3DC15975D63BE3F70CFA5BB66,PinName="bNeedsRefresh",PinFriendlyName=INVTEXT("Needs Refresh"),Direction="EGPD_Output",PinType.PinCategory="bool",bAdvancedView=True,)
+   CustomProperties Pin (PinId=8024047C9AC2AC2A75BE4CF760392875,PinName="ChangedItems",PinFriendlyName=INVTEXT("Changed Items"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreInventoryItem'",PinType.ContainerType=Array,bAdvancedView=True,)
+   CustomProperties Pin (PinId=52F27F8D25AD28884F8CD19BB4E7D4CC,PinName="Time",PinFriendlyName=INVTEXT("Time"),Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.DateTime'",bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n12"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=880
+   NodePosY=695
+   AdvancedPinDisplay=Hidden
+   EnabledState=DevelopmentOnly
+   NodeGuid=577EBD86BC87C246F754DCAFFD6E3E52
+   CustomProperties Pin (PinId=8A47AFE48AA82FF3813D2972F7F22B5F,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_0 197C6E214E7888A3FEAB88F35689D25F,),)
+   CustomProperties Pin (PinId=ACC6342C4199FABEA2A130D847149FF0,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=2626FC17B4FCD28394D31AAAA526AAEF,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",DefaultObject="/Script/Engine.Default__KismetSystemLibrary",bHidden=True,)
+   CustomProperties Pin (PinId=1379DBDC05444F3D65EAFCC4D4B141B7,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=C39D83119B4837CA078FC235F8AD626B,PinName="InString",PinType.PinCategory="string",DefaultValue="Hello",AutogeneratedDefaultValue="Hello",LinkedTo=(n11 916B6206E3FDC9C9033011141FACEFC7,),)
+   CustomProperties Pin (PinId=E4BBDA3475E542495A4E616336622361,PinName="bPrintToScreen",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=B42C648D3A763C5E4788261CE6E882B7,PinName="bPrintToLog",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=5F429022CD1A1757C9AEBF7C53A1B5A8,PinName="TextColor",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",DefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",AutogeneratedDefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",bAdvancedView=True,)
+   CustomProperties Pin (PinId=7B3C5128D81EAC3CA7B22320D5DDF87E,PinName="Duration",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="2.000000",AutogeneratedDefaultValue="2.000000",bAdvancedView=True,)
+   CustomProperties Pin (PinId=247590E9560B083AFB06AF03D223FA21,PinName="Key",PinType.PinCategory="name",PinType.bIsConst=True,DefaultValue="None",AutogeneratedDefaultValue="None",bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K2Node_Knot_0"
+   NodePosX=473
+   NodePosY=729
+   NodeGuid=141DD532AC9535FA0BF155CD35EFAD30
+   CustomProperties Pin (PinId=719E821110A7E16B3886499DA53D0B65,PinName="InputPin",PinType.PinCategory="exec",LinkedTo=(n2 1C8F416614A1C18486D3593411A61DCD,),bDefaultValueIsIgnored=True,)
+   CustomProperties Pin (PinId=197C6E214E7888A3FEAB88F35689D25F,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n12 8A47AFE48AA82FF3813D2972F7F22B5F,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K2Node_Knot_1"
+   NodePosX=1329
+   NodePosY=299
+   NodeGuid=982197B5EEDFB083C5656EF90B1575CA
+   CustomProperties Pin (PinId=44E5ED688FF01B9B9EED4983AE705888,PinName="InputPin",PinType.PinCategory="exec",LinkedTo=(n5 78FE2A15B75B0471F45627FD37CAFE4F,),bDefaultValueIsIgnored=True,)
+   CustomProperties Pin (PinId=199CD6A95B5DA2B69DF39E0DF6CDCD2C,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_2 271A41BC6A4FF62849136752CEA2424F,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K2Node_Knot_2"
+   NodePosX=323
+   NodePosY=299
+   NodeGuid=749C8B7AAA207ADEF07E5D06AAD06D9F
+   CustomProperties Pin (PinId=271A41BC6A4FF62849136752CEA2424F,PinName="InputPin",PinType.PinCategory="exec",LinkedTo=(K2Node_Knot_1 199CD6A95B5DA2B69DF39E0DF6CDCD2C,),bDefaultValueIsIgnored=True,)
+   CustomProperties Pin (PinId=70707F048BE93E105CAAE01D982314B6,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n8 F7CCFE10FF59838C8F47B4BF69969D36,),)
+End Object

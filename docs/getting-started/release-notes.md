@@ -134,13 +134,14 @@ These parts are new, and all of them are off until you turn them on. They have n
 - The old lobby no longer shows voice chat for a player whose voice has moved to another lobby.
 - The log warns when **Default Match Channel** for voice is a closed channel.
 
-**Cloud saves, stats, inventory and input**
+**Cloud saves, stats, inventory, Workshop and input**
 
 - The player is asked when the save in the cloud was not made from the save on the computer. Before, the save on the computer could be replaced without a question. Players who play offline on two computers can get more questions than before.
 - The log says when a file was not written to Steam Cloud because the game ended. Local files are replaced in one step, so a crash does not leave the game without the file.
 - A read of a leaderboard after a stored score always gets a new answer from Steam.
 - The state of an achievement is updated before **On Achievement Unlocked**.
 - **Find Exchange Materials** finds combinations when one item fits several parts of a recipe.
+- New nodes: **Equal (Workshop Search ID)** tells whether an event belongs to your own search, and **Is Valid (Workshop Search ID)** whether the search was opened. See [Workshop](../steam-features/workshop.md#3-search-and-read).
 - **Remove Actions** releases an action that is forwarded and held.
 - The results of **Query SteamCore Player Presence**, **Read Player Achievements**, **Create SteamCore Item Proof** and **Verify SteamCore Item Proof** have **Info** with the state of the call. **Create SteamCore Browser** has **Get Info**. You can now tell a time limit from an answer.
 

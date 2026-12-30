@@ -179,6 +179,9 @@ After the restart the editor checks the result once and shows it on the page and
 1. In your menu map, use one of these. Sections 2 and 3 in [SteamCore Multiplayer UI](../multiplayer/multiplayer-menu.md) show them in detail:
    - drag **SteamCore Multiplayer Menu** from the UMG Palette into your own widget and add the match map to **Maps**, or
    - call **Show Steam Multiplayer Menu** from **Event BeginPlay** in the Level Blueprint and choose the match map as **Map**.
+
+   ![Blueprint graph: Event BeginPlay opens the multiplayer menu](../multiplayer/images/bp-menu-first.png)
+
 2. Open the menu next to the Play button. Set **Number of Players** to 2 and **Net Mode** to **Play Standalone**. In **Advanced Settings**, keep **Run Under One Process** on and **Launch Separate Server** off.
 3. Press Play. Each player gets a window and a name, for example **Player 3F2A**.
 4. In the first window, choose **Host Game** and then **Host**. That window opens the match map.
@@ -273,4 +276,4 @@ Keep `IpNetDriver` as the fallback. Local matches in the editor use it.
 - Unreal writes a whole section again if you change a list in Project Settings, for example the net drivers under **Engine > General Settings**. The values stay the same, but Unreal removes comments in that section and writes the lines in its own form.
 - The values for the packaged game are checked for Windows, Linux and Mac. A difference on Linux or Mac is shown under **Technical details**.
 - A command-line switch, for example `-NetDriverOverrides=` or `-ini:Engine:`, applies to that editor process only. Project Setup shows it when it matters.
-- Only Unreal Engine 5.9 on Windows has been tested. The code follows the same version rules as the rest of the plugin, but other versions have not been built or tested with Project Setup. In Unreal Engine 4.27 there is no page for SteamCore 3 in Project Settings.
+- Only Unreal Engine 5.9 on Windows has been tested. The code follows the same version rules as the rest of the plugin, but Project Setup has not been tested in other versions. In Unreal Engine 4.27 there is no page for SteamCore 3 in Project Settings.

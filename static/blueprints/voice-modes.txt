@@ -1,0 +1,86 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_0"
+   DelegatePropertyName="OnClicked"
+   DelegateOwnerClass="/Script/CoreUObject.Class'/Script/UMG.Button'"
+   ComponentPropertyName="OpenButton"
+   EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+   bInternalEvent=True
+   CustomFunctionName="BndEvt__WBP_voice_modes_OpenButton_K2Node_ComponentBoundEvent_0_OnButtonClickedEvent__DelegateSignature"
+   NodeGuid=5A32FF3157E0B0746CCFF59361FE26F3
+   CustomProperties Pin (PinId=32085A89E911CEA6DA92BC86FC567A20,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=C2D9FDB17993E020907B2EF99BB0F2A8,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 B224F740BCDAC7D267A6DFAB860E3F54,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_1"
+   DelegatePropertyName="OnClicked"
+   DelegateOwnerClass="/Script/CoreUObject.Class'/Script/UMG.Button'"
+   ComponentPropertyName="OnButton"
+   EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+   bInternalEvent=True
+   CustomFunctionName="BndEvt__WBP_voice_modes_OnButton_K2Node_ComponentBoundEvent_1_OnButtonClickedEvent__DelegateSignature"
+   NodePosY=210
+   NodeGuid=CA356585D6A42DE8E2BFC78D10F272CC
+   CustomProperties Pin (PinId=21E597764E42115B59F307077795D7F8,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=258077E05AC0AECBE69C07788185C34C,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n6 51E456424EF83FB69CC6955C3354523E,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_2"
+   DelegatePropertyName="OnClicked"
+   DelegateOwnerClass="/Script/CoreUObject.Class'/Script/UMG.Button'"
+   ComponentPropertyName="OffButton"
+   EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/UMG'",MemberName="OnButtonClickedEvent__DelegateSignature")
+   bInternalEvent=True
+   CustomFunctionName="BndEvt__WBP_voice_modes_OffButton_K2Node_ComponentBoundEvent_2_OnButtonClickedEvent__DelegateSignature"
+   NodePosY=420
+   NodeGuid=608F0D0701156AAB75E1F570B0544F6C
+   CustomProperties Pin (PinId=6F3D888C4E2ABFD95645DC05FE71B55A,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=5ABACB159AD34867B078C3B1B9B92414,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n9 CB19DB98DFB83852255A5C3B773D4AD8,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n2"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'"
+   NodePosX=272
+   NodePosY=61
+   NodeGuid=4A32327E1A6171E72ACDB29F7DE897E7
+   CustomProperties Pin (PinId=E7F7249A6A4FCC4854C824B36CBA60F5,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n3 1D84B6D36247598AE583F4506EA6EB52,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n3"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",MemberName="SetInputMode")
+   NodePosX=512
+   NodePosY=-15
+   NodeGuid=DA0AD2939DC1FB289A2110F9D9199A19
+   CustomProperties Pin (PinId=B224F740BCDAC7D267A6DFAB860E3F54,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_ComponentBoundEvent_0 C2D9FDB17993E020907B2EF99BB0F2A8,),)
+   CustomProperties Pin (PinId=90DB9EE27A3F524BAA52EE11FC640593,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=1D84B6D36247598AE583F4506EA6EB52,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n2 E7F7249A6A4FCC4854C824B36CBA60F5,),)
+   CustomProperties Pin (PinId=AB63E13C17195BC08C297E3A30CD3706,PinName="InputMode",PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCore3Voice.ESteamCoreVoiceInputMode'",DefaultValue="OpenMicrophone",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n5"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'"
+   NodePosX=256
+   NodePosY=271
+   NodeGuid=D55AD80376443836C4D0507CDC812FA5
+   CustomProperties Pin (PinId=3ECEBB9AD35EACECCE0808DAFD20E65F,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n6 F9B4CBA1FA063167ED0B90A88040679D,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n6"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",MemberName="OpenMicrophone")
+   NodePosX=496
+   NodePosY=195
+   NodeGuid=D24BCF7B165D5973921D684F920BCD70
+   CustomProperties Pin (PinId=51E456424EF83FB69CC6955C3354523E,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_ComponentBoundEvent_1 258077E05AC0AECBE69C07788185C34C,),)
+   CustomProperties Pin (PinId=8FBF032B571ED2D71F761A1A8373E746,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=F9B4CBA1FA063167ED0B90A88040679D,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n5 3ECEBB9AD35EACECCE0808DAFD20E65F,),)
+   CustomProperties Pin (PinId=A46261E010428D9B60551607F1F7D3E6,PinName="Channel",PinType.PinCategory="byte",PinType.PinSubCategoryObject="/Script/CoreUObject.Enum'/Script/SteamCore3Voice.ESteamCoreVoiceChannel'",DefaultValue="Automatic",AutogeneratedDefaultValue="Automatic",)
+   CustomProperties Pin (PinId=527B7204AA1F284909BDD9128D7826C8,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="bool",DefaultValue="false",AutogeneratedDefaultValue="false",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n8"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'"
+   NodePosX=272
+   NodePosY=481
+   NodeGuid=28B15934C13E4BC8D69292F2E6F56388
+   CustomProperties Pin (PinId=24847671E164B5ADA342439B8666CFE7,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n9 2D952B10816C27C3582279BAA061F4B9,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n9"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",MemberName="CloseMicrophone")
+   NodePosX=512
+   NodePosY=405
+   NodeGuid=4A92F6C6A2E5ED4671C28CB2559570C2
+   CustomProperties Pin (PinId=CB19DB98DFB83852255A5C3B773D4AD8,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_ComponentBoundEvent_2 5ABACB159AD34867B078C3B1B9B92414,),)
+   CustomProperties Pin (PinId=7277F657CBA2B0E26DC3D4F6186453F3,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=2D952B10816C27C3582279BAA061F4B9,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3Voice.SteamCoreVoiceSubsystem'",LinkedTo=(n8 24847671E164B5ADA342439B8666CFE7,),)
+End Object

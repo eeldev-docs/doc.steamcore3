@@ -79,8 +79,10 @@ Event Construct
   > Set My Search                      the Search ID
 
 On Search Changed
-  > Get Workshop Search Items          Search ID: My Search
-  > For Each Loop                      make one row for each item
+  > Branch                             Condition: Search ID == My Search
+      True
+        > Get Workshop Search Items    Search ID: My Search
+        > For Each Loop                make one row for each item
 
 When the player reaches the end of the list
   > Load More Workshop Items           Search ID: My Search
@@ -89,7 +91,7 @@ Event Destruct
   > Close Workshop Search              Search ID: My Search
 ```
 
-The event also runs for your other open searches. Reading your own search again is cheap, because the items are already in the list.
+The event also runs for your other open searches, so compare its **Search ID** with your own. The node is **Equal (Workshop Search ID)** and shows `==`.
 
 ![Blueprint graph: Search and read, Event Construct, part 1 of 2](images/bp-shop-search-1.png)
 
@@ -184,7 +186,7 @@ On Clicked (DisableButton)
     > Installed Folder               read your own files here
 ```
 
-![Blueprint graph: Use the content in the game, Get Installed Workshop Items Only Ready to Play: on](images/bp-shop-installed.png)
+![Blueprint graph: Use the content in the game, Get Installed Workshop Items](images/bp-shop-installed.png)
 
 Check this before you use a file:
 

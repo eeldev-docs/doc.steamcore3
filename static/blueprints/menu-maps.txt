@@ -1,0 +1,58 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="n1"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct")
+   bOverrideFunction=True
+   NodeGuid=25158C9E6BE7F17B61B0516269CA4D6C
+   CustomProperties Pin (PinId=F896553F66941919650B4A9D89AA1508,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct"),)
+   CustomProperties Pin (PinId=DB22780A388C7823DF4BC8A50FB3218E,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n6 EA6D68D690C7832353022ED80A13EBC7,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MakeStruct Name="n2"
+   bMadeAfterOverridePinRemoval=True
+   ShowPinForProperties(0)=(PropertyName="Map",PropertyFriendlyName="Map",CategoryName="SteamCore 3|Multiplayer",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(1)=(PropertyName="DisplayName",PropertyFriendlyName="Display Name",CategoryName="SteamCore 3|Multiplayer",bShowPin=True,bCanToggleVisibility=True)
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'"
+   NodePosX=240
+   NodePosY=115
+   NodeGuid=6EA245C3C5C56844A5A7BEAFD0B37330
+   CustomProperties Pin (PinId=1DDC08EC56B78B836041DD1E7BC55DAF,PinName="SteamCoreMapOption",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",LinkedTo=(n5 2116233BFB78D2D50B1E3E927DC443D6,),)
+   CustomProperties Pin (PinId=38F0638BD0159119E43BFABC26BD308C,PinName="Map",PinFriendlyName=INVTEXT("Map"),PinType.PinCategory="softobject",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.World'",PinType.bIsUObjectWrapper=True,DefaultValue="/Game/Maps/Arena.Arena",)
+   CustomProperties Pin (PinId=4847CD0DCE1D2E58F74E5FB60F784C66,PinName="DisplayName",PinFriendlyName=INVTEXT("Display Name"),PinType.PinCategory="text",DefaultTextValue=NSLOCTEXT("", "09F27E76BA251EAD092E2D3C89F6FC93", "Arena"),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MakeStruct Name="n3"
+   bMadeAfterOverridePinRemoval=True
+   ShowPinForProperties(0)=(PropertyName="Map",PropertyFriendlyName="Map",CategoryName="SteamCore 3|Multiplayer",bShowPin=True,bCanToggleVisibility=True)
+   ShowPinForProperties(1)=(PropertyName="DisplayName",PropertyFriendlyName="Display Name",CategoryName="SteamCore 3|Multiplayer",bShowPin=True,bCanToggleVisibility=True)
+   StructType="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'"
+   NodePosX=224
+   NodePosY=251
+   NodeGuid=0A8F66282CDF07B7F2A8367F0C6E7FD9
+   CustomProperties Pin (PinId=EB8B38BEDF65E1AA6021C369110CE7CC,PinName="SteamCoreMapOption",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",LinkedTo=(n5 5F8CCB778E80914EB3248B495F8A90BB,),)
+   CustomProperties Pin (PinId=0AF10089DAA081B61CC4E6F28E91E47C,PinName="Map",PinFriendlyName=INVTEXT("Map"),PinType.PinCategory="softobject",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.World'",PinType.bIsUObjectWrapper=True,DefaultValue="/Game/Maps/Harbour.Harbour",)
+   CustomProperties Pin (PinId=B1DFCEF5079A0F278D13F41532F0FDF6,PinName="DisplayName",PinFriendlyName=INVTEXT("Display Name"),PinType.PinCategory="text",DefaultTextValue=NSLOCTEXT("", "CE546F8677BF187AB7BF7ECD06689ED5", "Harbour"),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="n4"
+   VariableReference=(MemberName="Menu",MemberGuid=7F9AEA7BBEC409E0553A6FC81A310236,bSelfContext=True)
+   NodePosX=640
+   NodePosY=61
+   NodeGuid=A7089D5B51E42E5C4E5C26B74B57550E
+   CustomProperties Pin (PinId=5DD18F19BA1C859B705CE1040CB30CA6,PinName="Menu",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreMultiplayerMenu'",LinkedTo=(n6 D036B97D87E1CDBA03DF3A85D1976893,),)
+   CustomProperties Pin (PinId=9DF2F11F277F4BD3B1C2279B05AA6932,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_MakeArray Name="n5"
+   NumInputs=2
+   NodePosX=624
+   NodePosY=115
+   NodeGuid=0BDC071D35B2663EB661DA9052851A05
+   CustomProperties Pin (PinId=21548BC39F58F8A054D1764D57E5C41E,PinName="Array",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",PinType.ContainerType=Array,PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n6 D1B3F7C644CB2B02E904C13D2A74DBDE,),)
+   CustomProperties Pin (PinId=2116233BFB78D2D50B1E3E927DC443D6,PinName="[0]",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",LinkedTo=(n2 1DDC08EC56B78B836041DD1E7BC55DAF,),)
+   CustomProperties Pin (PinId=5F8CCB778E80914EB3248B495F8A90BB,PinName="[1]",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",LinkedTo=(n3 EB8B38BEDF65E1AA6021C369110CE7CC,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n6"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreMultiplayerMenu'",MemberName="SetMaps")
+   NodePosX=800
+   NodePosY=-15
+   NodeGuid=3588D48C2AE0FD9EE3C4A4A65B744709
+   CustomProperties Pin (PinId=EA6D68D690C7832353022ED80A13EBC7,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n1 DB22780A388C7823DF4BC8A50FB3218E,),)
+   CustomProperties Pin (PinId=7BDB7D45751B655F4662E08C9BD680A0,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=D036B97D87E1CDBA03DF3A85D1976893,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreMultiplayerMenu'",LinkedTo=(n4 5DD18F19BA1C859B705CE1040CB30CA6,),)
+   CustomProperties Pin (PinId=D1B3F7C644CB2B02E904C13D2A74DBDE,PinName="InMaps",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCore3MultiplayerUI.SteamCoreMapOption'",PinType.ContainerType=Array,PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(n5 21548BC39F58F8A054D1764D57E5C41E,),bDefaultValueIsIgnored=True,)
+End Object

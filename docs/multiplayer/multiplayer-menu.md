@@ -335,11 +335,9 @@ Leave button
   > Leave Game             Open Return Map: on
 ```
 
-![Blueprint graph: A menu that is completely yours, Host button, part 1 of 3](images/bp-menu-own-1.png)
+![Blueprint graph: A menu that is completely yours, Host button, part 1 of 2](images/bp-menu-own-1.png)
 
-![Blueprint graph: A menu that is completely yours, Host button, part 2 of 3](images/bp-menu-own-2.png)
-
-![Blueprint graph: A menu that is completely yours, Host button, part 3 of 3](images/bp-menu-own-3.png)
+![Blueprint graph: A menu that is completely yours, Host button, part 2 of 2](images/bp-menu-own-2.png)
 
 | Event | When |
 |---|---|
@@ -764,7 +762,7 @@ If the player starts Steam after the game, **Retry** connects to Steam and repea
 
 ## 12. Unreal Engine 4.27
 
-Unreal Engine 4.27 is not supported yet. The components work there, but the plugin's socket module does not compile. These things are different in 4.27:
+Unreal Engine 4.27 is not supported yet. The plugin builds there in a Development build, but no game has been played with this version. See [Known limitations](../getting-started/known-limitations.md#1-only-unreal-engine-59-has-been-tested). These things are different in 4.27:
 
 - There is no page for SteamCore 3 in Project Settings. The settings are in `Config/DefaultEngine.ini`, and the editor must be restarted after a change:
 

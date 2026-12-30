@@ -16,6 +16,9 @@ Use two Play In Editor (PIE) windows on one computer. You need a menu map and a 
 1. [Install the plugin](./getting-started/installation.md). Then enable **SteamCore 3** under **Edit > Plugins** and restart Unreal Editor.
 2. Open **Tools > SteamCore 3 > Project Setup**. Choose **Configure Project…**, select **Local multiplayer in PIE** and choose **Review Changes**. If your project already uses another online service, [check which settings will change](./getting-started/project-setup.md#3-what-the-wizard-changes) before you apply them. Apply the changes and restart.
 3. In the menu map's Level Blueprint, connect **Event BeginPlay** to **Show Steam Multiplayer Menu**. Connect **Get Player Controller** with index `0` to **Owning Player** and set **Map** to your match map.
+
+   ![Blueprint graph: Event BeginPlay opens the multiplayer menu](./multiplayer/images/bp-menu-first.png)
+
 4. In the Play menu, set **Number of Players** to `2` and **Net Mode** to **Play Standalone**. Under **Advanced Settings**, enable **Run Under One Process** and disable **Launch Separate Server**.
 5. Press **Play**. In the first window, choose **Host Game** and then **Host**. In the second, choose **Find Games**, select the match and choose **Join**.
 
@@ -27,6 +30,8 @@ Local play uses the IP network driver. To verify Steam connectivity, follow the 
 
 | What you want to do | Where to start |
 | --- | --- |
+| See SteamCore 3 in a finished game | [Example project](./getting-started/example-project.md) |
+| Copy a Blueprint example into your own project | [Use the Blueprint examples](./getting-started/blueprint-examples.md) |
 | Know what works without Steam in the editor | [Local matchmaking](./getting-started/local-matchmaking.md) |
 | Save player progress | [Cloud saves](./steam-features/cloud-saves.md) and [stats and achievements](./steam-features/stats-and-achievements.md) |
 | Sell DLC, lock a map that needs a DLC, or make a demo | [DLC and demo](./steam-features/dlc-and-demo.md) |

@@ -394,7 +394,7 @@ Show Game State (State)
 
 ![Blueprint graph: Step 3: the menu, Show Party, part 2 of 3](images/bp-party-menu-show-2.png)
 
-![Blueprint graph: Step 3: the menu, Show Party, part 3 of 3](images/bp-party-menu-buttons.png)
+![Blueprint graph: Step 3: the menu, Show Party, part 3 of 3](images/bp-party-menu-show-3.png)
 
 | Button | On when | Reason to show when it is off |
 |---|---|---|
@@ -450,11 +450,13 @@ Check Invite (Invite)
       True                     > Set Visibility (InviteBox)   Collapsed
 ```
 
-![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 1 of 3](images/bp-party-menu-invites-1.png)
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 1 of 4](images/bp-party-menu-invites-1.png)
 
-![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 2 of 3](images/bp-party-menu-invites-2.png)
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 2 of 4](images/bp-party-menu-invites-2.png)
 
-![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 3 of 3](images/bp-party-menu-invites-3.png)
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 3 of 4](images/bp-party-menu-invites-3.png)
+
+![Blueprint graph: Step 3: the menu, Show Invite (Invite), part 4 of 4](images/bp-party-menu-invites-4.png)
 
 **Decline Party Invite** answers no to the invitation, also after the question. To let the player stay in the party and keep the invitation, only hide `InviteBox`.
 

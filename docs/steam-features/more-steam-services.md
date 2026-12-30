@@ -161,9 +161,9 @@ When you no longer need them
   > Release Cookie Container            Cookie Container: My Cookies
 ```
 
-![Blueprint graph: Cookies, Event BeginPlay in the Level Blueprint of your, part 1 of 2](images/bp-http-cookie-level.png)
+![Blueprint graph: Cookies, Event BeginPlay in the Level Blueprint](images/bp-http-cookie-level.png)
 
-![Blueprint graph: Cookies, Event BeginPlay in the Level Blueprint of your, part 2 of 2](images/bp-http-cookie-gi.png)
+![Blueprint graph: Cookies, the events in your Game Instance](images/bp-http-cookie-gi.png)
 
 **Do Once** keeps the same container when the player comes back to the first map. Without it you get a new, empty one each time. The cookies are only in memory. They are gone when you release the container or the game ends. With **Allow Responses to Modify** off, only the cookies that you add with **Set Cookie** are sent.
 
@@ -335,7 +335,7 @@ On Navigation Requested (Browser, URL, Is Redirect, Allowed by Default)
       Allow    URL starts with https://example.com/
 ```
 
-![Blueprint graph: When the page asks for something, On Navigation Requested (Browser, URL, Is Redirect, Allowed by Default](images/bp-web-navigation.png)
+![Blueprint graph: When the page asks for something, On Navigation Requested](images/bp-web-navigation.png)
 
 ### What else a browser can do
 
@@ -438,11 +438,9 @@ When the party is full, or you stop looking
   > Destroy Beacon                  Beacon: My Beacon
 ```
 
-![Blueprint graph: Show your party, When the player opens the party, part 1 of 3](images/bp-beacon-host-1.png)
+![Blueprint graph: Show your party, When the player opens the party, part 1 of 2](images/bp-beacon-host-1.png)
 
-![Blueprint graph: Show your party, When the player opens the party, part 2 of 3](images/bp-beacon-host-2.png)
-
-![Blueprint graph: Show your party, When the player opens the party, part 3 of 3](images/bp-beacon-host-3.png)
+![Blueprint graph: Show your party, When the player opens the party, part 2 of 2](images/bp-beacon-host-2.png)
 
 **Get Beacon Location Data** with **Name** gives the name of a chat group for your menu.
 
@@ -531,9 +529,9 @@ On Steam Remote Play Session Connected (Data)
   > BGet Session Client Resolution                     gives Resolution X and Resolution Y
 ```
 
-![Blueprint graph: Fit the game to the screen, Event BeginPlay in the Level Bl, part 1 of 2](images/bp-remote-level.png)
+![Blueprint graph: Fit the game to the screen, Event BeginPlay in the Level Blueprint](images/bp-remote-level.png)
 
-![Blueprint graph: Fit the game to the screen, Event BeginPlay in the Level Bl, part 2 of 2](images/bp-remote-gi.png)
+![Blueprint graph: Fit the game to the screen, the events in your Game Instance](images/bp-remote-gi.png)
 
 Do not use **Event Init** in the Game Instance. Unreal runs it before the subsystems exist, so **Get SteamCoreRemotePlayEvents** gives nothing there. The custom event is in the Game Instance because a Level Blueprint disappears when the map changes, and its events with it.
 

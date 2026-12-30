@@ -1,0 +1,98 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_ComponentBoundEvent Name="K2Node_ComponentBoundEvent_0"
+   DelegatePropertyName="OnBrowserOpened"
+   DelegateOwnerClass="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreWebBrowser'"
+   ComponentPropertyName="Page"
+   EventReference=(MemberParent="/Script/CoreUObject.Package'/Script/SteamCore3MultiplayerUI'",MemberName="SteamCoreWebBrowserEvent__DelegateSignature")
+   bInternalEvent=True
+   CustomFunctionName="BndEvt__WBP_web_menu_Page_K2Node_ComponentBoundEvent_0_SteamCoreWebBrowserEvent__DelegateSignature"
+   NodePosY=201
+   NodeGuid=DDBBFAAE39177AE8BC53354F01083604
+   CustomProperties Pin (PinId=6F09D4629AEE85260123FFA9164A968C,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=3295B5D9A6532D610FAB897FC581274A,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n5 8240CD38E18CF8C58D9B36189030C746,),)
+   CustomProperties Pin (PinId=6A02A75917E30260A14F58624DBA06E6,PinName="Browser",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",LinkedTo=(n5 049ACFA9E56831EEF35DB9050B0A8325,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name="K2Node_CustomEvent_0"
+   CustomFunctionName="PageLoaded"
+   NodePosY=459
+   NodeGuid=15951148BF97CE0FE53E943F80AA669E
+   CustomProperties Pin (PinId=978989C1EC0157B827E0148C486F43C0,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=6945DBF91D089EBC7AD47DCF4CA055EA,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n8 EF999A76339D1EA57A7AF5AEA0852C47,),)
+   CustomProperties Pin (PinId=27EADAE827CBFC2C99C23483EE778096,PinName="Browser",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",)
+   CustomProperties Pin (PinId=3AE97E3B327226FE7240B9EB1F5778D5,PinName="URL",Direction="EGPD_Output",PinType.PinCategory="string",LinkedTo=(n8 DFB28DB2C8B3DAAF296E48D774D94716,),)
+   CustomProperties UserDefinedPin (PinName="Browser",PinType=(PinCategory="object",PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'"),DesiredPinDirection=EGPD_Output)
+   CustomProperties UserDefinedPin (PinName="URL",PinType=(PinCategory="string"),DesiredPinDirection=EGPD_Output)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="n1"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct")
+   bOverrideFunction=True
+   NodeGuid=B4B5AA00C08FE5E72E0487F25D14D959
+   CustomProperties Pin (PinId=491A329E50BDE3ADD084B74BDFAE4171,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/UMG.UserWidget'",MemberName="Construct"),)
+   CustomProperties Pin (PinId=FB1D8A5EFA84B7CA37AF576C2B49D0D1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 E4CFD0B80B927629420517430B03DB80,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="n2"
+   VariableReference=(MemberName="Page",MemberGuid=F0F36739BEEE27F0EE013797D850CB22,bSelfContext=True)
+   NodePosX=224
+   NodePosY=61
+   NodeGuid=5E3F3098F7BBCEAA33D2D5B97A5E29B1
+   CustomProperties Pin (PinId=81FB25496A7D4B20F9BA4BB1BB592A95,PinName="Page",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreWebBrowser'",LinkedTo=(n3 8805FBCBB0832B91F3FF8D238E44C606,),)
+   CustomProperties Pin (PinId=EB460CE95154CAB44E616E7DD5D81EA5,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n3"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreWebBrowser'",MemberName="LoadURL")
+   NodePosX=384
+   NodePosY=-15
+   NodeGuid=A8390CF213B7CD17E5BBFB2AA328FC35
+   CustomProperties Pin (PinId=E4CFD0B80B927629420517430B03DB80,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n1 FB1D8A5EFA84B7CA37AF576C2B49D0D1,),)
+   CustomProperties Pin (PinId=6E6F51FAC2C31349260358C492AAD6C1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=8805FBCBB0832B91F3FF8D238E44C606,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCore3MultiplayerUI.SteamCoreWebBrowser'",LinkedTo=(n2 81FB25496A7D4B20F9BA4BB1BB592A95,),)
+   CustomProperties Pin (PinId=FDA4AA47F3B5381597492AA41B454F73,PinName="URL",PinType.PinCategory="string",DefaultValue="https://example.com/news",)
+   CustomProperties Pin (PinId=E9D1FB66BA4F1B10E1256DB6F92A74E0,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="bool",DefaultValue="false",AutogeneratedDefaultValue="false",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableSet Name="n5"
+   VariableReference=(MemberName="Browser",MemberGuid=E7B20F9A871C74051EBD73BE42733034,bSelfContext=True)
+   NodePosX=288
+   NodePosY=217
+   NodeGuid=40CEEFAF26488D627B82ED39D388759B
+   CustomProperties Pin (PinId=8240CD38E18CF8C58D9B36189030C746,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_ComponentBoundEvent_0 3295B5D9A6532D610FAB897FC581274A,),)
+   CustomProperties Pin (PinId=A8C4429FDC4C6DF3ED2BABE6E22082FC,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n6 0CE04A04D8FF71B0C28EC8274F05909C,),)
+   CustomProperties Pin (PinId=049ACFA9E56831EEF35DB9050B0A8325,PinName="Browser",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",LinkedTo=(K2Node_ComponentBoundEvent_0 6A02A75917E30260A14F58624DBA06E6,),)
+   CustomProperties Pin (PinId=4E8399749E1C76082E163DE48ACA40D8,PinName="Output_Get",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",LinkedTo=(n6 81880756F10D35C2E440FFA07CF1D683,),)
+   CustomProperties Pin (PinId=68C46891EC26880A47955DDDB06F61AB,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_AddDelegate Name="n6"
+   DelegateReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",MemberName="OnLoadFinished")
+   NodePosX=848
+   NodePosY=201
+   NodeGuid=3069A559EE19D2D52678E1AB9A29D9F4
+   CustomProperties Pin (PinId=0CE04A04D8FF71B0C28EC8274F05909C,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n5 A8C4429FDC4C6DF3ED2BABE6E22082FC,),)
+   CustomProperties Pin (PinId=B6DBCF58DE085E2ED2FF3F97FE1A77D1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=81880756F10D35C2E440FFA07CF1D683,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "BaseMCDelegateSelfPinName", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreBrowser'",LinkedTo=(n5 4E8399749E1C76082E163DE48ACA40D8,),)
+   CustomProperties Pin (PinId=DAF52457899E3788C830D2DCFD62D1FA,PinName="Delegate",PinFriendlyName=NSLOCTEXT("K2Node", "PinFriendlyDelegatetName", "Event"),PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Package'/Script/SteamCoreAPI'",MemberName="SteamCoreBrowserURLDelegate__DelegateSignature"),PinType.bIsReference=True,PinType.bIsConst=True,LinkedTo=(K2Node_CreateDelegate_0 51EDDCA91A6F7ADF6786E48D13AFDC59,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n8"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=208
+   NodePosY=474
+   AdvancedPinDisplay=Hidden
+   EnabledState=DevelopmentOnly
+   NodeGuid=6B929CB35FE5C1B9354094B2756AACF1
+   CustomProperties Pin (PinId=EF999A76339D1EA57A7AF5AEA0852C47,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_CustomEvent_0 6945DBF91D089EBC7AD47DCF4CA055EA,),)
+   CustomProperties Pin (PinId=99A388B210E0A35FCCAA210FF3008442,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=0619B7B200D74E7F61C7892BC4143ED1,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",DefaultObject="/Script/Engine.Default__KismetSystemLibrary",bHidden=True,)
+   CustomProperties Pin (PinId=7BDB1DB9D820C758531FEF715BB82A7D,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=DFB28DB2C8B3DAAF296E48D774D94716,PinName="InString",PinType.PinCategory="string",DefaultValue="Hello",AutogeneratedDefaultValue="Hello",LinkedTo=(K2Node_CustomEvent_0 3AE97E3B327226FE7240B9EB1F5778D5,),)
+   CustomProperties Pin (PinId=81978266454453B371FE9331670D100B,PinName="bPrintToScreen",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=D7C932F703646F20A7710813CB6C237A,PinName="bPrintToLog",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=2560B114C8CFA18A0E80D2FCEA5923DD,PinName="TextColor",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",DefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",AutogeneratedDefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",bAdvancedView=True,)
+   CustomProperties Pin (PinId=14AB562906AEAEE047B2894D6FB8E5A6,PinName="Duration",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="2.000000",AutogeneratedDefaultValue="2.000000",bAdvancedView=True,)
+   CustomProperties Pin (PinId=CF301E0151943DCD064FBA17EE30F79F,PinName="Key",PinType.PinCategory="name",PinType.bIsConst=True,DefaultValue="None",AutogeneratedDefaultValue="None",bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CreateDelegate Name="K2Node_CreateDelegate_0"
+   SelectedFunctionName="PageLoaded"
+   SelectedFunctionGuid=15951148BF97CE0FE53E943F80AA669E
+   NodePosX=496
+   NodePosY=277
+   NodeGuid=779D659C9DC06F9E852800AA8E535EBC
+   CustomProperties Pin (PinId=A9A8EB3C516D6EEA0F714E5B95939C85,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "CreateDelegate_ObjectInputName", "Object"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",)
+   CustomProperties Pin (PinId=51EDDCA91A6F7ADF6786E48D13AFDC59,PinName="OutputDelegate",PinFriendlyName=NSLOCTEXT("K2Node", "CreateDelegate_DelegateOutName", "Event"),Direction="EGPD_Output",PinType.PinCategory="delegate",LinkedTo=(n6 DAF52457899E3788C830D2DCFD62D1FA,),)
+End Object

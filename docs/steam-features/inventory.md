@@ -453,16 +453,14 @@ On the computer of the player
       On Success > Run on Server event   Data: Proof > Data
 
 On the server
-  > Verify SteamCore Item Proof      Player ID: the Steam ID of the player
+  > Verify SteamCore Item Proof      Player ID: Get Steam ID from Player Controller
                                      Proof Data: Data
                                      Max Age Seconds: 300
       On Success > use Proof: Items
       On Failure > Proof: Message
 ```
 
-![Blueprint graph: Show a server what a player owns, On the computer of the player, part 1 of 2](images/bp-inv-proof-client.png)
-
-![Blueprint graph: Show a server what a player owns, On the computer of the player, part 2 of 2](images/bp-inv-proof-server.png)
+![Blueprint graph: Show a server what a player owns](images/bp-inv-proof.png)
 
 - Give the player nothing unless **Verify SteamCore Item Proof** ends with **On Success**. On failure, **State** in **Proof > Info** says why:
   - **Succeeded**: Steam answered, but the proof is too old or has no items. Ask the player for a new proof.

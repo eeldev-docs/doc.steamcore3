@@ -1,0 +1,4417 @@
+{
+ "pictures": {
+  "bp-auth-changed": "auth-changed",
+  "bp-auth-encrypted": "auth-encrypted",
+  "bp-auth-events-1": "auth-events",
+  "bp-auth-events-2": "auth-events",
+  "bp-auth-ticket-1": "auth-ticket",
+  "bp-auth-ticket-2": "auth-ticket",
+  "bp-auth-verify": "auth-verify",
+  "bp-auth-web": "auth-web",
+  "bp-beacon-host-1": "beacon-host",
+  "bp-beacon-host-2": "beacon-host",
+  "bp-beacon-join": "beacon-join",
+  "bp-board-pro": "board-pro",
+  "bp-board-read": "board-read",
+  "bp-board-submit": "board-submit",
+  "bp-board-widget": "board-widget",
+  "bp-choices-change": "choices-change",
+  "bp-choices-nolobby": "choices-nolobby",
+  "bp-choices-row-1": "choices-row",
+  "bp-choices-row-2": "choices-row",
+  "bp-choices-start-1": "choices-start-choose-player-start",
+  "bp-choices-start-2": "choices-start-get-default-pawn-class-for-controller",
+  "bp-choices-view-1": "choices-view",
+  "bp-choices-view-2": "choices-view",
+  "bp-choices-view-3": "choices-view",
+  "bp-choices-view-4": "choices-view",
+  "bp-cloud-backup": "cloud-backup",
+  "bp-cloud-conflict-1": "cloud-conflict",
+  "bp-cloud-conflict-2": "cloud-conflict",
+  "bp-cloud-delete": "cloud-delete",
+  "bp-cloud-file-1": "cloud-file",
+  "bp-cloud-file-2": "cloud-file",
+  "bp-cloud-list": "cloud-list",
+  "bp-cloud-load-1": "cloud-load",
+  "bp-cloud-load-2": "cloud-load",
+  "bp-cloud-migrate": "cloud-migrate-migrate-save",
+  "bp-cloud-save-1": "cloud-save",
+  "bp-cloud-save-2": "cloud-save",
+  "bp-cloud-shared-1": "cloud-shared",
+  "bp-cloud-shared-2": "cloud-shared",
+  "bp-cloud-withoutsteam": "cloud-withoutsteam",
+  "bp-diag-menu": "diag-menu",
+  "bp-diag-own": "diag-own",
+  "bp-diag-view-1": "diag-view",
+  "bp-diag-view-2": "diag-view",
+  "bp-diag-view-3": "diag-view",
+  "bp-diag-view-4": "diag-view",
+  "bp-dlc-demo": "dlc-demo",
+  "bp-dlc-fullgame-1": "dlc-fullgame",
+  "bp-dlc-fullgame-2": "dlc-fullgame",
+  "bp-dlc-fullgame-3": "dlc-fullgame",
+  "bp-dlc-fullgame-4": "dlc-fullgame",
+  "bp-dlc-fullgame-yes": "dlc-fullgame-yes",
+  "bp-dlc-harbor": "dlc-harbor",
+  "bp-dlc-lock": "dlc-lock",
+  "bp-dlc-open": "dlc-open",
+  "bp-dlc-own-1": "dlc-own",
+  "bp-dlc-own-2": "dlc-own",
+  "bp-dlc-row": "dlc-row",
+  "bp-dlc-server-1": "dlc-server",
+  "bp-dlc-server-2": "dlc-server",
+  "bp-dlc-store": "dlc-store",
+  "bp-friends-join": "friends-join",
+  "bp-friends-keys-1": "friends-keys",
+  "bp-friends-keys-2": "friends-keys",
+  "bp-friends-notification": "friends-notification",
+  "bp-friends-page-1": "friends-page",
+  "bp-friends-page-2": "friends-page",
+  "bp-friends-page-3": "friends-page",
+  "bp-friends-page-4": "friends-page",
+  "bp-friends-page-5": "friends-page",
+  "bp-friends-page-6": "friends-page",
+  "bp-friends-row-1": "friends-row",
+  "bp-friends-row-2": "friends-row",
+  "bp-gamerow": "gamerow",
+  "bp-http-cookie-gi": "http-cookie-gi",
+  "bp-http-cookie-level": "http-cookie-level",
+  "bp-http-download-1": "http-download",
+  "bp-http-download-2": "http-download",
+  "bp-http-news": "http-news",
+  "bp-http-post": "http-post",
+  "bp-input-enhanced": "input-enhanced",
+  "bp-input-gi-1": "input-gi",
+  "bp-input-gi-2": "input-gi",
+  "bp-input-keys-1": "input-keys",
+  "bp-input-keys-2": "input-keys",
+  "bp-input-players": "input-players",
+  "bp-input-prompt-1": "input-prompt",
+  "bp-input-prompt-2": "input-prompt",
+  "bp-input-setup-level": "input-setup-level",
+  "bp-input-start": "input-start",
+  "bp-inv-buy": "inv-buy",
+  "bp-inv-consume": "inv-consume",
+  "bp-inv-craft": "inv-craft",
+  "bp-inv-first": "inv-first",
+  "bp-inv-own-1": "inv-own",
+  "bp-inv-own-2": "inv-own",
+  "bp-inv-own-3": "inv-own",
+  "bp-inv-proof": "inv-proof",
+  "bp-inv-row": "inv-row",
+  "bp-lan-menu-1": "lan-menu",
+  "bp-lan-menu-2": "lan-menu",
+  "bp-lan-sessions": "lan-sessions",
+  "bp-lobby-create": "lobby-create",
+  "bp-lobby-enter-1": "lobby-enter",
+  "bp-lobby-enter-2": "lobby-enter",
+  "bp-lobby-menu": "lobby-menu",
+  "bp-lobby-page-buttons": "lobby-page-buttons",
+  "bp-lobby-page-state-1": "lobby-page-state",
+  "bp-lobby-page-state-2": "lobby-page-state",
+  "bp-lobby-page-state-3": "lobby-page-state",
+  "bp-lobby-row-1": "lobby-row",
+  "bp-lobby-row-2": "lobby-row",
+  "bp-match-chatrule-1": "match-chatrule",
+  "bp-match-chatrule-2": "match-chatrule-can-hear",
+  "bp-match-hud": "match-hud",
+  "bp-match-keys": "match-keys",
+  "bp-match-kick": "match-kick",
+  "bp-match-kickrule-1": "match-kickrule",
+  "bp-match-kickrule-2": "match-kickrule-can-remove",
+  "bp-match-row-1": "match-row",
+  "bp-match-row-2": "match-row",
+  "bp-match-row-3": "match-row",
+  "bp-match-view-1": "match-view",
+  "bp-match-view-2": "match-view",
+  "bp-match-view-3": "match-view",
+  "bp-match-view-4": "match-view",
+  "bp-menu-closed": "menu-closed",
+  "bp-menu-first": "menu-first",
+  "bp-menu-gameonly": "menu-gameonly",
+  "bp-menu-hostrequest": "menu-hostrequest",
+  "bp-menu-joinrequest": "menu-joinrequest",
+  "bp-menu-maps": "menu-maps",
+  "bp-menu-own-1": "menu-own",
+  "bp-menu-own-2": "menu-own",
+  "bp-menu-serverrow": "menu-serverrow",
+  "bp-menu-show": "menu-show",
+  "bp-more-aroundme-1": "more-aroundme",
+  "bp-more-aroundme-2": "more-aroundme",
+  "bp-more-avatar": "more-avatar",
+  "bp-more-cloudcancel": "more-cloudcancel",
+  "bp-more-cloudstatus": "more-cloudstatus",
+  "bp-more-computer": "more-computer",
+  "bp-more-favorites": "more-favorites",
+  "bp-more-httpcancel": "more-httpcancel",
+  "bp-more-icon": "more-icon",
+  "bp-more-lobbyhost": "more-lobbyhost",
+  "bp-more-oldsave": "more-oldsave",
+  "bp-more-scoreresult": "more-scoreresult",
+  "bp-more-statsstatus": "more-statsstatus",
+  "bp-more-update": "more-update",
+  "bp-more-vote-1": "more-vote",
+  "bp-more-vote-2": "more-vote",
+  "bp-music-cutscene": "music-cutscene",
+  "bp-mymenu-1": "mymenu",
+  "bp-mymenu-2": "mymenu",
+  "bp-mymenu-3": "mymenu",
+  "bp-myvoicerules": "myvoicerules-can-hear",
+  "bp-net-cancel": "net-cancel",
+  "bp-net-connect": "net-connect",
+  "bp-net-fakeip-1": "net-fakeip",
+  "bp-net-fakeip-2": "net-fakeip-give-token",
+  "bp-net-listen": "net-listen",
+  "bp-net-messages-1": "net-messages",
+  "bp-net-messages-2": "net-messages",
+  "bp-net-messages-3": "net-messages-is-player-in-my-lobby",
+  "bp-net-ping": "net-ping",
+  "bp-net-send": "net-send",
+  "bp-net-signal-1": "net-signal",
+  "bp-net-signal-2": "net-signal",
+  "bp-nodes-bans": "nodes-bans",
+  "bp-nodes-bind": "nodes-bind",
+  "bp-nodes-first": "nodes-first",
+  "bp-nodes-host": "nodes-host",
+  "bp-nodes-lobby": "nodes-lobby",
+  "bp-nodes-options": "nodes-options",
+  "bp-nodes-pins": "nodes-pins",
+  "bp-nodes-search": "nodes-search",
+  "bp-nodes-stats": "nodes-stats",
+  "bp-nodes-travel": "nodes-travel",
+  "bp-nodes-travelkeep": "nodes-travelkeep",
+  "bp-parental": "parental",
+  "bp-party-invitefriends": "party-invitefriends",
+  "bp-party-maps": "party-maps",
+  "bp-party-menu-create": "party-menu-create",
+  "bp-party-menu-game": "party-menu-game",
+  "bp-party-menu-invites-1": "party-menu-invites",
+  "bp-party-menu-invites-2": "party-menu-invites",
+  "bp-party-menu-invites-3": "party-menu-invites",
+  "bp-party-menu-invites-4": "party-menu-invites",
+  "bp-party-menu-join": "party-menu-join",
+  "bp-party-menu-play-1": "party-menu-play",
+  "bp-party-menu-play-2": "party-menu-play",
+  "bp-party-menu-ready": "party-menu-ready",
+  "bp-party-menu-results-1": "party-menu-results",
+  "bp-party-menu-results-2": "party-menu-results",
+  "bp-party-menu-show-1": "party-menu-show",
+  "bp-party-menu-show-2": "party-menu-show",
+  "bp-party-menu-show-3": "party-menu-show",
+  "bp-party-menu-start": "party-menu-start",
+  "bp-party-notification": "party-notification",
+  "bp-party-row-1": "party-row",
+  "bp-party-row-2": "party-row",
+  "bp-party-voice": "party-voice",
+  "bp-partymemberrow": "partymemberrow",
+  "bp-partyplayerrow": "partyplayerrow",
+  "bp-password-buttons": "password-buttons",
+  "bp-password-events-1": "password-events",
+  "bp-password-events-2": "password-events",
+  "bp-password-lobby-1": "password-lobby",
+  "bp-password-lobby-2": "password-lobby",
+  "bp-password-menu": "password-menu",
+  "bp-password-session": "password-session",
+  "bp-quick-events-1": "quick-events",
+  "bp-quick-events-2": "quick-events",
+  "bp-quick-events-3": "quick-events",
+  "bp-quick-one": "quick-one",
+  "bp-reconnect-on": "reconnect-on",
+  "bp-reconnect-rejoin": "reconnect-rejoin",
+  "bp-reconnect-window-1": "reconnect-window",
+  "bp-reconnect-window-2": "reconnect-window",
+  "bp-remote-gi": "remote-gi",
+  "bp-remote-input": "remote-input",
+  "bp-remote-level": "remote-level",
+  "bp-schema-win": "schema-win",
+  "bp-server-change": "server-change",
+  "bp-server-invite-1": "server-invite",
+  "bp-server-invite-2": "server-invite",
+  "bp-server-join": "server-join",
+  "bp-server-start": "server-start",
+  "bp-server-state": "server-state",
+  "bp-servers-details": "servers-details",
+  "bp-servers-first": "servers-first",
+  "bp-servers-join": "servers-join",
+  "bp-servers-menu-1": "servers-menu",
+  "bp-servers-menu-2": "servers-menu",
+  "bp-servers-password": "servers-password",
+  "bp-shop-first-1": "shop-first",
+  "bp-shop-first-2": "shop-first",
+  "bp-shop-installed": "shop-installed",
+  "bp-shop-publish-1": "shop-publish",
+  "bp-shop-publish-2": "shop-publish",
+  "bp-shop-search-1": "shop-search",
+  "bp-shop-search-2": "shop-search",
+  "bp-social-first-1": "social-first",
+  "bp-social-first-2": "social-first",
+  "bp-social-overlay": "social-overlay",
+  "bp-social-presence": "social-presence",
+  "bp-start-owner": "start-owner",
+  "bp-stats-friend": "stats-friend",
+  "bp-stats-hud-1": "stats-hud",
+  "bp-stats-hud-2": "stats-hud",
+  "bp-stats-link": "stats-link",
+  "bp-stats-rate": "stats-rate",
+  "bp-stats-row": "stats-row",
+  "bp-stats-win": "stats-win",
+  "bp-timeline-match": "timeline-match",
+  "bp-timeline-range": "timeline-range",
+  "bp-timeline-show": "timeline-show",
+  "bp-util-avatar": "util-avatar",
+  "bp-util-bigpicture": "util-bigpicture",
+  "bp-util-filter": "util-filter",
+  "bp-util-floating": "util-floating",
+  "bp-util-messages": "util-messages",
+  "bp-util-screenshot-1": "util-screenshot",
+  "bp-util-screenshot-2": "util-screenshot",
+  "bp-video-url": "video-url",
+  "bp-voice-channels": "voice-channels",
+  "bp-voice-microphone-1": "voice-microphone",
+  "bp-voice-microphone-2": "voice-microphone",
+  "bp-voice-modes": "voice-modes",
+  "bp-voice-own-1": "voice-own",
+  "bp-voice-own-2": "voice-own",
+  "bp-voice-own-3": "voice-own",
+  "bp-voice-row": "voice-row",
+  "bp-voice-talk": "voice-talk",
+  "bp-voice-team": "voice-team",
+  "bp-vote-row": "vote-row",
+  "bp-web-menu": "web-menu",
+  "bp-web-navigation": "web-navigation",
+  "bp-web-screen": "web-screen"
+ },
+ "graphs": {
+  "auth-changed": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "auth-encrypted": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Bytes",
+       "Array of Bytes"
+      ]
+     ]
+    }
+   ]
+  },
+  "auth-events": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "auth-ticket": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "ReceiverSteamId",
+       "Steam ID"
+      ],
+      [
+       "Ticket",
+       "Steam Core Auth Ticket"
+      ],
+      [
+       "Bytes",
+       "Array of Bytes"
+      ]
+     ]
+    }
+   ]
+  },
+  "auth-verify": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "auth-web": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "LogInButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Ticket",
+       "Steam Core Auth Ticket"
+      ]
+     ]
+    }
+   ]
+  },
+  "beacon-host": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "MyBeacon",
+       "Steam Core Party Beacon ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "beacon-join": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "board-pro": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Kills",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "board-read": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "board-submit": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Score",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "board-widget": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Submit",
+       "SteamCore Submit Score"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Score",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "choices-change": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Player",
+       "Player Controller"
+      ]
+     ]
+    }
+   ]
+  },
+  "choices-nolobby": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server Info"
+      ]
+     ]
+    }
+   ]
+  },
+  "choices-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Choice Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "NextButton",
+       "Button"
+      ],
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Value",
+       "Text"
+      ],
+      [
+       "Places",
+       "Text"
+      ],
+      [
+       "Reason",
+       "Text"
+      ],
+      [
+       "Picture",
+       "Image"
+      ]
+     ]
+    }
+   ]
+  },
+  "choices-start-choose-player-start": {
+   "kind": "override",
+   "name": "Choose Player Start",
+   "label": "Function Choose Player Start in a Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "choices-start-get-default-pawn-class-for-controller": {
+   "kind": "override",
+   "name": "Get Default Pawn Class For Controller",
+   "label": "Function Get Default Pawn Class For Controller in a Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_Engineer",
+       "Character Blueprint in the Content folder"
+      ],
+      [
+       "BP_Medic",
+       "Character Blueprint in the Content folder"
+      ],
+      [
+       "BP_Scout",
+       "Character Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "choices-view": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "BlueTeamButton",
+       "Button"
+      ],
+      [
+       "StartVoteButton",
+       "Button"
+      ],
+      [
+       "MapButton",
+       "Button"
+      ],
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlayerId",
+       "Steam ID"
+      ],
+      [
+       "Index",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-backup": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "VersionId",
+       "Guid"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-conflict": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-delete": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "DeleteButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-file": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "cloud-list": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "cloud-load": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Coins",
+       "Integer"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-migrate-migrate-save": {
+   "kind": "function",
+   "name": "Migrate Save",
+   "label": "Function Migrate Save in a Save Game Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Coins",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-save": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "cloud-shared": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "cloud-withoutsteam": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "diag-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "diag-own": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "DiagnosticsButton",
+       "Button"
+      ],
+      [
+       "Panel",
+       "SteamCore Diagnostics Panel"
+      ]
+     ]
+    }
+   ]
+  },
+  "diag-view": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "ReportButton",
+       "Button"
+      ],
+      [
+       "CopyButton",
+       "Button"
+      ],
+      [
+       "DiagButton",
+       "Button"
+      ],
+      [
+       "ReportText",
+       "Text"
+      ],
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "LastReport",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-demo": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "dlc-fullgame": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "DemoAppID",
+       "Integer"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-fullgame-yes": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "DemoSave",
+       "Save Game"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-harbor": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "HarborAppID",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-lock": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Harbor",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-open": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_DlcMenu",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-own": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Dlc",
+       "Steam Core DLC"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Dlc Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "BuyButton",
+       "Button"
+      ],
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "State",
+       "Text"
+      ],
+      [
+       "Message",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-server": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Harbor",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "dlc-store": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "BuyButton",
+       "Button"
+      ],
+      [
+       "Message",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "AppID",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "friends-join": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "FriendsList",
+       "SteamCore Friends List"
+      ]
+     ]
+    }
+   ]
+  },
+  "friends-keys": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "friends-notification": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Notification",
+       "SteamCore Invite Notification"
+      ]
+     ]
+    }
+   ]
+  },
+  "friends-page": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "InviteButton",
+       "Button"
+      ],
+      [
+       "AcceptButton",
+       "Button"
+      ],
+      [
+       "DeclineButton",
+       "Button"
+      ],
+      [
+       "InviteText",
+       "Text"
+      ],
+      [
+       "InvitePanel",
+       "Vertical Box"
+      ],
+      [
+       "StateText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Selected",
+       "Steam Core Friend"
+      ]
+     ]
+    }
+   ]
+  },
+  "friends-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Friend Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Status",
+       "Text"
+      ],
+      [
+       "Picture",
+       "Image"
+      ],
+      [
+       "Frame",
+       "Border"
+      ]
+     ]
+    }
+   ]
+  },
+  "gamerow": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "NameText",
+       "Text"
+      ],
+      [
+       "PlayersText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server Info"
+      ]
+     ]
+    }
+   ]
+  },
+  "http-cookie-gi": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Instance Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "MyCookies",
+       "Steam Core HTTPCookie Container"
+      ]
+     ]
+    }
+   ]
+  },
+  "http-cookie-level": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MyGameInstance",
+       "Game Instance Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "http-download": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Download",
+       "Steam Core HTTPRequest"
+      ],
+      [
+       "BodyData",
+       "Array of Bytes"
+      ]
+     ]
+    }
+   ]
+  },
+  "http-news": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "http-post": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "input-enhanced": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "InputActions",
+       "Map of Strings to Input Action"
+      ]
+     ]
+    }
+   ]
+  },
+  "input-gi": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Instance Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "input-keys": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "InputActions",
+       "Map of Strings to Input Action"
+      ],
+      [
+       "Keyboard",
+       "Key"
+      ],
+      [
+       "Gamepad",
+       "Key"
+      ]
+     ]
+    }
+   ]
+  },
+  "input-players": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Instance Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "input-prompt": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Glyph",
+       "Image"
+      ],
+      [
+       "BindingText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "MyPlayer",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "input-setup-level": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MyGameInstance",
+       "Game Instance Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "input-start": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "inv-buy": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "BuyButton",
+       "Button"
+      ],
+      [
+       "Message",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Definition",
+       "Steam Core Item Def"
+      ]
+     ]
+    }
+   ]
+  },
+  "inv-consume": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "ItemID",
+       "Steam Core Item Instance ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "inv-craft": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Output",
+       "Steam Core Item Def"
+      ]
+     ]
+    }
+   ]
+  },
+  "inv-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "inv-own": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Message",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "inv-proof": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Items",
+       "Array of Steam Core Item Instance ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "inv-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Inventory Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Amount",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "lan-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "SearchButton",
+       "Button"
+      ],
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Chosen",
+       "Steam Core Server Info"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "lan-sessions": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Chosen",
+       "Blueprint Session Result"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-create": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "CreateButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-enter": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "LobbyView",
+       "SteamCore Lobby"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ],
+      [
+       "Harbour",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-page-buttons": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "ReadyButton",
+       "Button"
+      ],
+      [
+       "StartButton",
+       "Button"
+      ],
+      [
+       "SendButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ],
+      [
+       "MessageBox",
+       "Text Box"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-page-state": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "StartButton",
+       "Button"
+      ],
+      [
+       "ReasonText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Maps",
+       "Array of Steam Core Map Option"
+      ],
+      [
+       "GameModes",
+       "Array of Steam Core Game Mode Option"
+      ]
+     ]
+    }
+   ]
+  },
+  "lobby-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Lobby Member Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Status",
+       "Text"
+      ],
+      [
+       "Crown",
+       "Image"
+      ],
+      [
+       "Picture",
+       "Image"
+      ],
+      [
+       "Frame",
+       "Border"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-chatrule": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Functions or events",
+     "items": [
+      [
+       "CanHear",
+       "in another picture on this page"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-chatrule-can-hear": {
+   "kind": "function",
+   "name": "Can Hear",
+   "label": "Function Can Hear in a Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "match-hud": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_MatchHud",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-keys": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Chat",
+       "Steam Core Match Chat"
+      ],
+      [
+       "PlayerList",
+       "Steam Core Match Player List"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-kick": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "KickButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlayerKey",
+       "Guid"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-kickrule": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Functions or events",
+     "items": [
+      [
+       "CanRemove",
+       "in another picture on this page"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-kickrule-can-remove": {
+   "kind": "function",
+   "name": "Can Remove",
+   "label": "Function Can Remove in a Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Moderators",
+       "Array of Player Controller"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Match Player Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "KickButton",
+       "Button"
+      ],
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Ping",
+       "Text"
+      ],
+      [
+       "Team",
+       "Text"
+      ],
+      [
+       "Picture",
+       "Image"
+      ],
+      [
+       "Speaker",
+       "Image"
+      ],
+      [
+       "Frame",
+       "Border"
+      ]
+     ]
+    }
+   ]
+  },
+  "match-view": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "SendButton",
+       "Button"
+      ],
+      [
+       "MessageBox",
+       "Text Box"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "LastMessage",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-closed": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Menu",
+       "SteamCore Multiplayer Menu"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-gameonly": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "menu-hostrequest": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Menu",
+       "SteamCore Multiplayer Menu"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-joinrequest": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Menu",
+       "SteamCore Multiplayer Menu"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlayerLevel",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-maps": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Menu",
+       "SteamCore Multiplayer Menu"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ],
+      [
+       "Harbour",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-own": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "SearchButton",
+       "Button"
+      ],
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Chosen",
+       "Steam Core Server Info"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-serverrow": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Server Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Players",
+       "Text"
+      ],
+      [
+       "Frame",
+       "Border"
+      ]
+     ]
+    }
+   ]
+  },
+  "menu-show": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_MyMenuScreen",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-aroundme": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "more-avatar": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Picture",
+       "Image"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Player",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-cloudcancel": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "LoadAction",
+       "Steam Core Load Game From Steam Cloud"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MySave",
+       "Save Game Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-cloudstatus": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "CloudText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-computer": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "more-favorites": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "FavoriteButton",
+       "Button"
+      ],
+      [
+       "ShowFavoritesButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server List Entry"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-httpcancel": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "CancelButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Request",
+       "Steam Core HTTP Request"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-icon": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Icon",
+       "Image"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-lobbyhost": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "RemoveButton",
+       "Button"
+      ],
+      [
+       "HostButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlayerId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-oldsave": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "more-scoreresult": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Score",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-statsstatus": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-update": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "ItemID",
+       "Steam Core Published File Id"
+      ],
+      [
+       "PlanID",
+       "Guid"
+      ]
+     ]
+    }
+   ]
+  },
+  "more-vote": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "UpButton",
+       "Button"
+      ],
+      [
+       "FavoriteButton",
+       "Button"
+      ],
+      [
+       "DisableButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Item",
+       "Steam Core Workshop Item"
+      ]
+     ]
+    }
+   ]
+  },
+  "music-cutscene": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "WasPlaying",
+       "Boolean"
+      ]
+     ]
+    }
+   ]
+  },
+  "mymenu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "SearchButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ],
+      [
+       "MessageText",
+       "Text"
+      ],
+      [
+       "Games",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_GameRow",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "myvoicerules-can-hear": {
+   "kind": "override",
+   "name": "Can Hear",
+   "label": "Function Can Hear in a SteamCore Voice Component Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "OutOfRound",
+       "Boolean"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MyVoiceRules",
+       "SteamCore Voice Component Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-cancel": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "BackButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "HostIdentity",
+       "Steam Core Networking Identity"
+      ],
+      [
+       "JoinAction",
+       "Steam Core Connect P2P and Wait Action"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-connect": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "HostSteamId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-fakeip": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Functions or events",
+     "items": [
+      [
+       "GiveToken",
+       "in another picture on this page"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-fakeip-give-token": {
+   "kind": "function",
+   "name": "Give Token",
+   "label": "Function Give Token in a Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "net-listen": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "net-messages": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "OtherSteamId",
+       "Steam ID"
+      ]
+     ]
+    },
+    {
+     "title": "Functions or events",
+     "items": [
+      [
+       "IsPlayerInMyLobby",
+       "in another picture on this page"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-messages-is-player-in-my-lobby": {
+   "kind": "function",
+   "name": "Is Player In My Lobby",
+   "label": "Function Is Player In My Lobby in a Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "net-ping": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "LobbyId",
+       "Steam ID"
+      ],
+      [
+       "HostLocation",
+       "String"
+      ]
+     ]
+    }
+   ]
+  },
+  "net-send": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "net-signal": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PeerIdentity",
+       "Steam Core Networking Identity"
+      ],
+      [
+       "Outgoing",
+       "Array of Bytes"
+      ],
+      [
+       "Incoming",
+       "Array of Bytes"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-bans": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "SavedBans",
+       "Array of Steam Core Ban"
+      ],
+      [
+       "Friends",
+       "Array of Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-bind": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "InvitesButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "InviteBinding",
+       "Steam Core Event Binding"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "nodes-host": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "nodes-lobby": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "LobbyId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-options": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "nodes-pins": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Friends",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_FriendRow",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-search": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "nodes-stats": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "nodes-travel": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Harbour",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "nodes-travelkeep": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "NewPlayerState",
+       "Player State"
+      ],
+      [
+       "Score",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "parental": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "StoreButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-invitefriends": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "InviteList",
+       "SteamCore Party Invite Friends"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-maps": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Panel",
+       "SteamCore Party Panel"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-create": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "CreateButton",
+       "Button"
+      ],
+      [
+       "Players",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_PartyPlayerRow",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-game": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinGameButton",
+       "Button"
+      ],
+      [
+       "ReturnButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-invites": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "AcceptButton",
+       "Button"
+      ],
+      [
+       "DeclineButton",
+       "Button"
+      ],
+      [
+       "InviteText",
+       "Text"
+      ],
+      [
+       "InviteBox",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "InviteId",
+       "String"
+      ],
+      [
+       "LeaveParty",
+       "Boolean"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-join": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server Info"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-play": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "QuickPlayButton",
+       "Button"
+      ],
+      [
+       "CancelButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-ready": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "ReadyButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-results": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "MessageText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-show": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Members",
+       "Vertical Box"
+      ],
+      [
+       "MessageText",
+       "Text"
+      ],
+      [
+       "CreateButton",
+       "Button"
+      ],
+      [
+       "ReadyButton",
+       "Button"
+      ],
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "QuickPlayButton",
+       "Button"
+      ],
+      [
+       "JoinGameButton",
+       "Button"
+      ],
+      [
+       "ReturnButton",
+       "Button"
+      ],
+      [
+       "LeaveButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_PartyMemberRow",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-menu-start": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "InviteBox",
+       "Vertical Box"
+      ],
+      [
+       "MessageText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Functions or events",
+     "items": [
+      [
+       "ShowParty",
+       "in another picture on this page"
+      ],
+      [
+       "ShowPlayers",
+       "in another picture on this page"
+      ],
+      [
+       "ShowInvite",
+       "in another picture on this page"
+      ],
+      [
+       "ShowLeft",
+       "in another picture on this page"
+      ],
+      [
+       "ShowState",
+       "in another picture on this page"
+      ],
+      [
+       "ShowStart",
+       "in another picture on this page"
+      ],
+      [
+       "ShowResult",
+       "in another picture on this page"
+      ],
+      [
+       "CheckInvite",
+       "in another picture on this page"
+      ],
+      [
+       "AskToLeave",
+       "in another picture on this page"
+      ],
+      [
+       "ShowError",
+       "in another picture on this page"
+      ],
+      [
+       "ShowQuickPlayResult",
+       "in another picture on this page"
+      ],
+      [
+       "ShowGameState",
+       "in another picture on this page"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-notification": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Notification",
+       "SteamCore Party Invite Notification"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Party Member Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Crown",
+       "Image"
+      ],
+      [
+       "Status",
+       "Text"
+      ],
+      [
+       "Picture",
+       "Image"
+      ],
+      [
+       "Frame",
+       "Border"
+      ]
+     ]
+    }
+   ]
+  },
+  "party-voice": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "PartyVoice",
+       "Check Box"
+      ]
+     ]
+    }
+   ]
+  },
+  "partymemberrow": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "NameText",
+       "Text"
+      ],
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Member",
+       "Steam Core Party Member"
+      ]
+     ]
+    }
+   ]
+  },
+  "partyplayerrow": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "InviteButton",
+       "Button"
+      ],
+      [
+       "NameText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Player",
+       "Steam Core Party Player"
+      ]
+     ]
+    }
+   ]
+  },
+  "password-buttons": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "ConfirmButton",
+       "Button"
+      ],
+      [
+       "CancelButton",
+       "Button"
+      ],
+      [
+       "PasswordBox",
+       "Text Box"
+      ],
+      [
+       "Text",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Request",
+       "Steam Core Access Request"
+      ]
+     ]
+    }
+   ]
+  },
+  "password-events": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Text",
+       "Text"
+      ],
+      [
+       "Box",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Request",
+       "Steam Core Access Request"
+      ]
+     ]
+    }
+   ]
+  },
+  "password-lobby": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "SetButton",
+       "Button"
+      ],
+      [
+       "OpenButton",
+       "Button"
+      ],
+      [
+       "AskBox",
+       "Vertical Box"
+      ],
+      [
+       "NewPasswordBox",
+       "Text Box"
+      ]
+     ]
+    }
+   ]
+  },
+  "password-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "HostButton",
+       "Button"
+      ],
+      [
+       "JoinButton",
+       "Button"
+      ],
+      [
+       "PasswordBox",
+       "Text Box"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Options",
+       "Steam Core Host Options"
+      ],
+      [
+       "Chosen",
+       "Steam Core Server Info"
+      ]
+     ]
+    }
+   ]
+  },
+  "password-session": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Password",
+       "String"
+      ]
+     ]
+    }
+   ]
+  },
+  "quick-events": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "PlayButton",
+       "Button"
+      ],
+      [
+       "CancelButton",
+       "Button"
+      ],
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "quick-one": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "PlayButton",
+       "Button"
+      ],
+      [
+       "StatusText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Maps",
+     "items": [
+      [
+       "Arena",
+       "or a map of your own"
+      ]
+     ]
+    }
+   ]
+  },
+  "reconnect-on": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "reconnect-rejoin": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "RejoinButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "reconnect-window": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "NowButton",
+       "Button"
+      ],
+      [
+       "CancelButton",
+       "Button"
+      ],
+      [
+       "CountText",
+       "Text"
+      ],
+      [
+       "ReasonText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "remote-gi": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Instance Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "remote-input": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "remote-level": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "BP_MyGameInstance",
+       "Game Instance Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "schema-win": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "server-change": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "server-invite": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "InviteButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Address",
+       "Steam Core Server Address"
+      ],
+      [
+       "FriendId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "server-join": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server List Entry"
+      ]
+     ]
+    }
+   ]
+  },
+  "server-start": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "server-state": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": true,
+   "needs": []
+  },
+  "servers-details": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "DetailsButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server List Entry"
+      ]
+     ]
+    }
+   ]
+  },
+  "servers-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "servers-join": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "JoinButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Server",
+       "Steam Core Server List Entry"
+      ]
+     ]
+    }
+   ]
+  },
+  "servers-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "SearchButton",
+       "Button"
+      ],
+      [
+       "JoinButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Chosen",
+       "Steam Core Server Info"
+      ]
+     ]
+    }
+   ]
+  },
+  "servers-password": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Browser",
+       "SteamCore Server Browser"
+      ]
+     ]
+    }
+   ]
+  },
+  "shop-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "shop-installed": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "shop-publish": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "CheckButton",
+       "Button"
+      ],
+      [
+       "PublishButton",
+       "Button"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlanID",
+       "Guid"
+      ]
+     ]
+    }
+   ]
+  },
+  "shop-search": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "MySearch",
+       "Steam Core Workshop Search ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "social-first": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "List",
+       "Vertical Box"
+      ]
+     ]
+    },
+    {
+     "title": "Other Blueprints",
+     "items": [
+      [
+       "WBP_FriendRow",
+       "Widget Blueprint in the Content folder"
+      ]
+     ]
+    }
+   ]
+  },
+  "social-overlay": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "PlayerId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "social-presence": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "start-owner": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "stats-friend": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "FriendId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "stats-hud": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Message",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "stats-link": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Level Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "stats-rate": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Points",
+       "Float"
+      ],
+      [
+       "RoundSeconds",
+       "Float"
+      ]
+     ]
+    }
+   ]
+  },
+  "stats-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Achievement Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Status",
+       "Text"
+      ],
+      [
+       "Progress",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "stats-win": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "timeline-match": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "timeline-range": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "BossFight",
+       "Steam Core Timeline Event Handle"
+      ]
+     ]
+    }
+   ]
+  },
+  "timeline-show": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Moment",
+       "Steam Core Timeline Event Handle"
+      ]
+     ]
+    }
+   ]
+  },
+  "util-avatar": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Picture",
+       "Image"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Player",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "util-bigpicture": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "util-filter": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "SenderId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "util-floating": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "util-messages": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "util-screenshot": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Capture",
+       "Scene Capture Component 2D"
+      ],
+      [
+       "Target",
+       "Texture Render Target 2D"
+      ],
+      [
+       "LastScreenshot",
+       "Integer"
+      ],
+      [
+       "PlayerId",
+       "Steam ID"
+      ]
+     ]
+    }
+   ]
+  },
+  "video-url": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "VideoAppID",
+       "Integer"
+      ]
+     ]
+    }
+   ]
+  },
+  "voice-channels": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "voice-microphone": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "SteamButton",
+       "Button"
+      ],
+      [
+       "RowButton",
+       "Button"
+      ],
+      [
+       "GainSlider",
+       "Slider"
+      ],
+      [
+       "MicrophoneList",
+       "Vertical Box"
+      ],
+      [
+       "ProblemText",
+       "Text"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "ChosenId",
+       "String"
+      ]
+     ]
+    }
+   ]
+  },
+  "voice-modes": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "OpenButton",
+       "Button"
+      ],
+      [
+       "OnButton",
+       "Button"
+      ],
+      [
+       "OffButton",
+       "Button"
+      ]
+     ]
+    }
+   ]
+  },
+  "voice-own": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": true,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "MicrophoneSign",
+       "Image"
+      ],
+      [
+       "ErrorText",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "voice-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Voice Player Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Mute",
+       "Check Box"
+      ],
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Status",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "voice-talk": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Player Controller Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "voice-team": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Game Mode Base Blueprint",
+   "asks": false,
+   "needs": []
+  },
+  "vote-row": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint with the parent class Steam Core Vote Entry Widget",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "VoteButton",
+       "Button"
+      ],
+      [
+       "Name",
+       "Text"
+      ],
+      [
+       "Votes",
+       "Text"
+      ],
+      [
+       "Mark",
+       "Text"
+      ],
+      [
+       "Reason",
+       "Text"
+      ]
+     ]
+    }
+   ]
+  },
+  "web-menu": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Page",
+       "SteamCore Web Browser"
+      ]
+     ]
+    },
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Browser",
+       "Steam Core Browser"
+      ]
+     ]
+    }
+   ]
+  },
+  "web-navigation": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Widget Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Widgets",
+     "items": [
+      [
+       "Page",
+       "SteamCore Web Browser"
+      ]
+     ]
+    }
+   ]
+  },
+  "web-screen": {
+   "kind": "events",
+   "name": "Event Graph",
+   "label": "Actor Blueprint",
+   "asks": false,
+   "needs": [
+    {
+     "title": "Variables",
+     "items": [
+      [
+       "Page",
+       "Steam Core Browser"
+      ],
+      [
+       "Screen",
+       "Material Instance Dynamic"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

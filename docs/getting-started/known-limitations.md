@@ -29,12 +29,12 @@ Each part says who it is about, when it happens, what you can do and what you ca
 | | Quick Play does not reserve places, and two groups can both become hosts | 15 |
 | | Automatic reconnect is off from the start, and a match never moves to a new host | 16 |
 
-## 1. Only Unreal Engine 5.9 has been built
+## 1. Only Unreal Engine 5.9 has been tested
 
 | | |
 |---|---|
 | Who | Projects in another version of Unreal Engine |
-| When | When you build or open the project. Unreal Engine 4.27 and 5.0 to 5.4 miss things that the plugin's code needs, so it does not compile there. Versions 5.5 to 5.8 have not been built |
+| When | When you build or run the project. In Unreal Engine 4.27 the plugin builds for the editor and the game in a Development build on Windows, and the editor loads it. No game has been played there, and Steam, Shipping and packaging have not been tried. Versions 5.0 to 5.8 have not been built |
 | What you can do | Use Unreal Engine 5.9 |
 | Alternatives | None in this version. Some guides describe differences in other engine versions. They prepare for later support and are not a promise |
 

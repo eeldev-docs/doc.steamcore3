@@ -2,6 +2,7 @@
 // Note: type annotations allow type checking and IDEs autocompletion
 
 import {themes as prismThemes} from 'prism-react-renderer';
+import blueprintExamples from './src/remark/blueprintExamples.js';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -19,6 +20,19 @@ const config = {
   organizationName: 'eeldev-docs', // Usually your GitHub org/user name.
   projectName: 'doc.steamcore3', // Usually your repo name.
   plugins: [require.resolve("docusaurus-plugin-image-zoom")],
+  themes: [
+    [
+      require.resolve("@easyops-cn/docusaurus-search-local"),
+      /** @type {import("@easyops-cn/docusaurus-search-local").PluginOptions} */
+      ({
+        hashed: true,
+        docsRouteBasePath: '/',
+        indexBlog: false,
+        highlightSearchTermsOnTargetPage: true,
+        ignoreCssSelectors: ['.eel-blueprint__bar', '.eel-blueprint__help'],
+      }),
+    ],
+  ],
   deploymentBranch: 'deployment',
   trailingSlash: false,
   customFields: {
@@ -36,6 +50,7 @@ const config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
+          beforeDefaultRemarkPlugins: [blueprintExamples],
         },
         blog: false,
         theme: {

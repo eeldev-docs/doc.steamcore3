@@ -1,0 +1,53 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_CustomEvent Name="ev_PlayerSaysYes"
+   CustomFunctionName="PlayerSaysYes"
+   NodeGuid=6FB211AC6CFEEC049634640CB2CE3356
+   CustomProperties Pin (PinId=5DC909C4D992F221A666A5D900FD4AD7,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",)
+   CustomProperties Pin (PinId=E0614102A68F01915C233F6F589A5900,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 4B5F2E806323ED0A144DBDC11A41FFF3,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="n2"
+   VariableReference=(MemberName="DemoSave",MemberGuid=C0C0C768B7608C5F6A8369AE73DD965B,bSelfContext=True)
+   NodePosX=224
+   NodePosY=91
+   NodeGuid=05DD73E6E0F512929E0B6D0807915C62
+   CustomProperties Pin (PinId=33699B02E1AEA14ADCF7AA40D7F035A9,PinName="DemoSave",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.SaveGame'",LinkedTo=(n3 2AC01971B2ED204D5031338D32BEDFA6,),)
+   CustomProperties Pin (PinId=AA12C5979A1375AE7A5089D9F78BD349,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",bHidden=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_AsyncAction Name="n3"
+   ProxyFactoryFunctionName="SaveGameToSteamCloud"
+   ProxyFactoryClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreSaveGameToCloudAction'"
+   ProxyClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreSaveGameToCloudAction'"
+   NodePosX=384
+   NodePosY=15
+   AdvancedPinDisplay=Hidden
+   NodeGuid=A1A14EECA5B800001EC2D52FA4D1C24D
+   CustomProperties Pin (PinId=4B5F2E806323ED0A144DBDC11A41FFF3,PinName="execute",PinType.PinCategory="exec",LinkedTo=(ev_PlayerSaysYes E0614102A68F01915C233F6F589A5900,),)
+   CustomProperties Pin (PinId=8A02B28805761D8BE3C055561AD51AE1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=B17FF4E586CB2BDA00016E0EC20C25B4,PinName="AsyncTaskProxy",PinFriendlyName="AsyncAction",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreSaveGameToCloudAction'",)
+   CustomProperties Pin (PinId=583B00F26971B008FE4829F8AE83563F,PinName="OnSuccess",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreSaveGameToCloudAction:OnSuccess", "On Success"),Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n4 5A08F9B15A0FEC5CE3A8949CFAFE309D,),)
+   CustomProperties Pin (PinId=9EB0C82BDF25560CF0D114834F0585DA,PinName="OnSavedLocally",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreSaveGameToCloudAction:OnSavedLocally", "On Saved Locally"),Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=7DB9FF39370AB5760474DD0C5332B84E,PinName="OnConflict",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreSaveGameToCloudAction:OnConflict", "On Conflict"),Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=4B1DB9580996B673E8BFB66BF75CFE3B,PinName="OnFailure",PinFriendlyName=NSLOCTEXT("UObjectDisplayNames", "SteamCoreSaveGameToCloudAction:OnFailure", "On Failure"),Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=620612AFCBEEFDB49ACC5A069AD4E305,PinName="Info",Direction="EGPD_Output",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/SteamCoreAPI.SteamCoreCloudSaveInfo'",PinType.bIsReference=True,PinType.bIsConst=True,)
+   CustomProperties Pin (PinId=F66B46B43C2EAECDE1904283F33E988B,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=2AC01971B2ED204D5031338D32BEDFA6,PinName="SaveGame",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.SaveGame'",LinkedTo=(n2 33699B02E1AEA14ADCF7AA40D7F035A9,),)
+   CustomProperties Pin (PinId=5A63F942D73C0171B79A21DAA059A5EB,PinName="SlotName",PinType.PinCategory="string",DefaultValue="Slot 1",)
+   CustomProperties Pin (PinId=F8D74EC759A2508A1DF9C1BBFF74544E,PinName="Description",PinType.PinCategory="string",bAdvancedView=True,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n4"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=736
+   NodePosY=77
+   AdvancedPinDisplay=Hidden
+   EnabledState=DevelopmentOnly
+   NodeGuid=F312A301768B7B57926E32D535F77297
+   CustomProperties Pin (PinId=5A08F9B15A0FEC5CE3A8949CFAFE309D,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n3 583B00F26971B008FE4829F8AE83563F,),)
+   CustomProperties Pin (PinId=740F993FA06A298CF28DE28E7646E3E9,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=0A96A13140DFD127F47939B78B5E00DC,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",DefaultObject="/Script/Engine.Default__KismetSystemLibrary",bHidden=True,)
+   CustomProperties Pin (PinId=51ED781CC02726300D9DA619A8A4F720,PinName="WorldContextObject",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",PinType.bIsConst=True,bHidden=True,)
+   CustomProperties Pin (PinId=20F2F29AB6AE3C303EBEF33E73B6BDAC,PinName="InString",PinType.PinCategory="string",DefaultValue="Play",AutogeneratedDefaultValue="Hello",)
+   CustomProperties Pin (PinId=804E895F689583EDE387AB1A0F8F19E2,PinName="bPrintToScreen",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=20C4E3D8435BF654EE2119842D9A950D,PinName="bPrintToLog",PinType.PinCategory="bool",DefaultValue="true",AutogeneratedDefaultValue="true",bAdvancedView=True,)
+   CustomProperties Pin (PinId=31499160DCA53FA70D2E23E2B40CB89C,PinName="TextColor",PinType.PinCategory="struct",PinType.PinSubCategoryObject="/Script/CoreUObject.ScriptStruct'/Script/CoreUObject.LinearColor'",DefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",AutogeneratedDefaultValue="(R=0.000000,G=0.660000,B=1.000000,A=1.000000)",bAdvancedView=True,)
+   CustomProperties Pin (PinId=A0C5D86D47E117B2F17A21136D725561,PinName="Duration",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="2.000000",AutogeneratedDefaultValue="2.000000",bAdvancedView=True,)
+   CustomProperties Pin (PinId=E98F484B4B6D5893443E2EB2DB90DA30,PinName="Key",PinType.PinCategory="name",PinType.bIsConst=True,DefaultValue="None",AutogeneratedDefaultValue="None",bAdvancedView=True,)
+End Object

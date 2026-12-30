@@ -39,6 +39,9 @@
   --ifm-navbar-shadow: none;
   --ifm-navbar-link-color: var(--eel-text-muted);
   --ifm-navbar-link-hover-color: var(--eel-text);
+  --ifm-navbar-search-input-color: var(--eel-text);
+  --ifm-navbar-search-input-placeholder-color: var(--eel-text-muted);
+  --search-local-hit-active-color: var(--eel-bg);
 
   --ifm-menu-color: var(--eel-text-muted);
   --ifm-menu-color-active: var(--eel-accent);
@@ -461,4 +464,104 @@ a.breadcrumbs__link:hover {
   display: block;
   margin: 0 calc(-1 * var(--ifm-pre-padding));
   padding: 0 var(--ifm-pre-padding);
+}
+
+/* Blueprint pictures with a copy button */
+
+.eel-blueprint {
+  margin-bottom: var(--ifm-leading);
+  border: 1px solid var(--eel-border);
+  border-radius: 8px;
+  background: var(--eel-surface);
+  overflow: hidden;
+}
+
+.eel-blueprint__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  color: var(--eel-text-muted);
+  font-size: 0.9rem;
+}
+
+.eel-blueprint__copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--eel-border);
+  border-radius: 6px;
+  background: var(--eel-bg);
+  color: var(--eel-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.eel-blueprint__copy:hover {
+  background: var(--eel-surface-hover);
+  border-color: var(--eel-text-muted);
+}
+
+.eel-blueprint__copy svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+.eel-blueprint__help:not(:empty) {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--eel-border);
+  font-size: 0.95rem;
+}
+
+.eel-blueprint__help p {
+  margin-bottom: 0.6rem;
+}
+
+.eel-blueprint__help p:last-child {
+  margin-bottom: 0;
+}
+
+.eel-blueprint__help dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.eel-blueprint__help dt {
+  color: var(--eel-text);
+  font-weight: 500;
+}
+
+.eel-blueprint__help dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  color: var(--eel-text-muted);
+}
+
+.eel-blueprint > p {
+  margin: 0;
+  border-top: 1px solid var(--eel-border);
+}
+
+.eel-blueprint > p > img {
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 576px) {
+  .eel-blueprint__help dl {
+    grid-template-columns: 1fr;
+  }
+
+  .eel-blueprint__help dt:not(:first-child) {
+    margin-top: 0.5rem;
+  }
 }

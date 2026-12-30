@@ -187,7 +187,7 @@ Read Player Achievements         Player ID: the friend's Steam ID
   > On Failure                   Player: Message
 ```
 
-![Blueprint graph: The achievements of another player, Read Player Achievements Player ID: the friend's Steam ID](images/bp-stats-friend.png)
+![Blueprint graph: The achievements of another player, Read Player Achievements](images/bp-stats-friend.png)
 
 A hidden achievement that the other player has unlocked is shown in full, also when your player has not unlocked it.
 

@@ -33,7 +33,7 @@ This part works in the editor without any setup.
 ```text
 When the player saves
   > Create Save Game Object        Save Game Class: BP_MySave
-  > Cast to BP_MySave  > Set Coins
+  > Set Coins                      Target: the object
   > Save Game to Steam Cloud       Save Game: the object
                                    Slot Name: Slot 1
       On Success         > Print String    Saved
@@ -221,7 +221,7 @@ When the player has chosen a backup
       On Success  > Load Game from Steam Cloud
 ```
 
-![Blueprint graph: Backups and damaged files, Does Game Exist in Steam Cloud Slot Name: Slot 1](images/bp-cloud-backup.png)
+![Blueprint graph: Backups and damaged files, Does Game Exist in Steam Cloud](images/bp-cloud-backup.png)
 
 The save that was there becomes a backup, so the player can change their mind. Give autosaves a slot of their own. Otherwise they push out the backups.
 

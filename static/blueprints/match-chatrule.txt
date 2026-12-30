@@ -1,0 +1,33 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="n1"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay")
+   bOverrideFunction=True
+   NodeGuid=8B2A1AAC1D21C4031AC8FF14DFE9B5FF
+   CustomProperties Pin (PinId=32C6500FE12927191934B296B594853B,PinName="OutputDelegate",Direction="EGPD_Output",PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay"),)
+   CustomProperties Pin (PinId=922F38DC37FC208E0EDF023CD3FCF0ED,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(n3 46CD9EF911EE37C4303CD2D1C26CADB8,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_GetSubsystem Name="n2"
+   CustomClass="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchSubsystem'"
+   NodePosX=336
+   NodePosY=61
+   NodeGuid=D8245EA800C3E8697E171413A32F8772
+   CustomProperties Pin (PinId=72C2CF36388385CEE2D650D1584608D2,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchSubsystem'",LinkedTo=(n3 7B4E7B993A1DD4E2DF1F9E59572B397A,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="n3"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchSubsystem'",MemberName="SetChatRule")
+   NodePosX=576
+   NodePosY=-15
+   NodeGuid=A8EDF55D487B04C0C7FDA9DD112AB268
+   CustomProperties Pin (PinId=46CD9EF911EE37C4303CD2D1C26CADB8,PinName="execute",PinType.PinCategory="exec",LinkedTo=(n1 922F38DC37FC208E0EDF023CD3FCF0ED,),)
+   CustomProperties Pin (PinId=639FEB552A009F0287663867E51EE6A4,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",)
+   CustomProperties Pin (PinId=7B4E7B993A1DD4E2DF1F9E59572B397A,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "Target", "Target"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/SteamCoreAPI.SteamCoreMatchSubsystem'",LinkedTo=(n2 72C2CF36388385CEE2D650D1584608D2,),)
+   CustomProperties Pin (PinId=0729E891F0446687514B24A1C33204E2,PinName="Rule",PinType.PinCategory="delegate",PinType.PinSubCategoryMemberReference=(MemberParent="/Script/CoreUObject.Package'/Script/SteamCoreAPI'",MemberName="SteamCoreChatRuleDelegate__DelegateSignature"),LinkedTo=(K2Node_CreateDelegate_0 EA5CA4E63DA9C3FF5EC9F66E60D10D3B,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CreateDelegate Name="K2Node_CreateDelegate_0"
+   SelectedFunctionName="CanHear"
+   SelectedFunctionGuid=A4DA48D7065A1A1E9857B8CA02A44012
+   NodePosX=224
+   NodePosY=147
+   NodeGuid=3CADA1E3F960E7B71C2CF61C7EC60A19
+   CustomProperties Pin (PinId=474F1C9CFDB5EBA535F6A17F585713E3,PinName="self",PinFriendlyName=NSLOCTEXT("K2Node", "CreateDelegate_ObjectInputName", "Object"),PinType.PinCategory="object",PinType.PinSubCategoryObject="/Script/CoreUObject.Class'/Script/CoreUObject.Object'",)
+   CustomProperties Pin (PinId=EA5CA4E63DA9C3FF5EC9F66E60D10D3B,PinName="OutputDelegate",PinFriendlyName=NSLOCTEXT("K2Node", "CreateDelegate_DelegateOutName", "Event"),Direction="EGPD_Output",PinType.PinCategory="delegate",LinkedTo=(n3 0729E891F0446687514B24A1C33204E2,),)
+End Object

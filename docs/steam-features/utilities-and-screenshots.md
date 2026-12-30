@@ -150,9 +150,7 @@ On Avatar Image Loaded (Data)                  Target: Get SteamCoreFriendsEvent
   > Set Brush from Texture
 ```
 
-![Blueprint graph: A friend's picture, Show the picture of a player, part 1 of 2](images/bp-util-avatar-1.png)
-
-![Blueprint graph: A friend's picture, Show the picture of a player, part 2 of 2](images/bp-util-avatar-2.png)
+![Blueprint graph: A friend's picture, Show the picture of a player](images/bp-util-avatar.png)
 
 - **Read Image** gives false and a **Message** when it cannot read the picture. The picture is then empty.
 - The pixels are copied, so you can keep the texture as long as you like. Make it once for each player, not every frame.

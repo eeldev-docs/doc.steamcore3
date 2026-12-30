@@ -81,11 +81,11 @@ Handle Press (Player Index, Action Name, Controller)
       Interact > ...
 ```
 
-![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 1 of 3](images/bp-input-setup-level.png)
+![Blueprint graph: Your own actions, Event BeginPlay in the Level Blueprint](images/bp-input-setup-level.png)
 
-![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 2 of 3](images/bp-input-gi-1.png)
+![Blueprint graph: Your own actions, the events in your Game Instance, part 1 of 2](images/bp-input-gi-1.png)
 
-![Blueprint graph: Your own actions, Event BeginPlay (Level Blueprint of your first map), part 3 of 3](images/bp-input-gi-2.png)
+![Blueprint graph: Your own actions, the events in your Game Instance, part 2 of 2](images/bp-input-gi-2.png)
 
 The events are in the Game Instance, so they also work after a map change. **Do Once** keeps the action set as it is when the player comes back to the first map.
 
